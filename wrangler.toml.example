@@ -1,0 +1,12 @@
+name = "sky-glob-portal"
+main = "code.js"
+compatibility_date = "2026-12-17"
+
+[[kv_namespaces]]
+binding = "SKY_GLOB_DATA"
+id = "你的 KV 命名空间 ID"
+
+[triggers]
+crons = ["0 3 * * 1"]
+
+# 密钥用 wrangler secret put ADMIN_PASSWORD 设置，不要写在这里
