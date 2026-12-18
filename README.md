@@ -1,37 +1,39 @@
 # Sky Glob · Edge Hub
 
-把常用的互联网，收进一页。一个跑在 Cloudflare Workers 上的个人导航台，单文件部署，KV 存配置与素材、D1 存文章与统计。
+English · [简体中文](README.zh-CN.md)
 
-**在线演示：https://pbizk.com/**
+Your whole web, on one page. A personal start page running on Cloudflare Workers — single-file deployment, KV for config and assets, D1 for articles and stats.
 
-## 功能
+**Live demo: https://pbizk.com/**
 
-- 43 个精选站点，5 个分类（AI 与开发 / 云与域名 / 网络与代理 / 实用工具 / 创作与灵感），站点详情页、分类落地页
-- 命令面板（Ctrl+K）、搜索建议、bang 命令（!gh / !yt / !bd…）、拼音首字母与模糊搜索
-- 常用直达 Dock（热度排序 + 置顶）、星标/热度/最近访问 KV 云端同步
-- 11 套皮肤 + 夜间自动切换、13 种语言（新访客默认英文）
-- 小工具抽屉（二维码/密码/时间戳/JSON/Base64/颜色）、番茄钟、便签、分享图
-- 域名探针与 Nezha 节点状态联动、美元汇率、世界时钟、三天天气预报
-- 管理后台：站点增删、导入导出（JSON/Chrome 书签）、版本历史、TOTP 两步验证、登录限流与日志
-- 原创内容：建站指南 8 篇、连载小说《觉醒协议》；每 6 小时站点巡检，连续 3 次打不开自动废弃并 Telegram 通知
-- SEO/GEO：sitemap、llms.txt、JSON-LD、IndexNow 自动推送、RSS
-- PWA + 新标签页扩展（extension/ 目录）、全设备响应式（手机/平板/电脑）
+## Features
 
-## 部署
+- 43 curated sites in 5 categories (AI & Dev / Cloud & Domains / Network & Proxy / Utilities / Creative), with per-site detail pages and category landing pages
+- Command palette (Ctrl+K), search suggestions, bang commands (!gh / !yt / !bd…), pinyin-initial and fuzzy search
+- Quick-access Dock (heat-ranked + pinned), stars/heat/recent visits synced to KV
+- 11 skins + night auto-switch, 13 languages (English by default for new visitors)
+- Toolbox drawer (QR code / password / timestamp / JSON / Base64 / color), Pomodoro, sticky note, share image
+- Domain-probe and Nezha node status, USD exchange rates, world clock, 3-day weather forecast
+- Original content: 8 site-building guides and a serialized novel; health patrol every 6 hours, sites unreachable 3 times in a row are auto-discarded with a Telegram alert
+- Admin panel: site CRUD, import/export (JSON / Chrome bookmarks), version history, TOTP 2FA, login rate-limiting and logs
+- SEO/GEO: sitemap, llms.txt, JSON-LD, IndexNow auto-push, RSS
+- PWA + new-tab extension (extension/), fully responsive (phone / tablet / desktop)
 
-1. 在 Cloudflare 创建一个 Worker，把 `code.js` 全部粘贴进去部署。
-2. 绑定一个 KV 命名空间（绑定名 `SKY_GLOB_KV` 或 `SKY_GLOB_DATA` 均可）。
-3. 设置环境变量（Secret）`ADMIN_PASSWORD` 为你的管理密码。
-4. 可选：Cron 触发器 `0 */6 * * *`（每 6 小时站点巡检）；可选绑定 D1 数据库（绑定名 `SKY_GLOB_DB`）存文章与访问统计，不绑则自动回退 KV/内置内容；在后台填 Telegram / Nezha Token 开启告警与节点状态。
+## Deploy
 
-## 代部署服务
+1. Create a Worker on Cloudflare and paste all of `code.js` into it.
+2. Bind a KV namespace (binding name `SKY_GLOB_KV` or `SKY_GLOB_DATA`).
+3. Set the `ADMIN_PASSWORD` secret to your admin password.
+4. Optional: cron trigger `0 */6 * * *` (health patrol every 6 hours); bind a D1 database (`SKY_GLOB_DB`) for articles and visit stats — without it, the site falls back to KV and built-in content. Fill in Telegram / Nezha tokens in the admin panel to enable alerts and node status.
 
-想要同款导航站或域名探针监控、懒得自己折腾的，可以找我代部署：
-Telegram `@SKY_GLOB` · 邮箱 `j2eework@hotmail.com`
+## Deployment service
 
-## 目录
+Want your own start page or domain-probe monitor without the hassle? I offer a deployment service:
+Telegram `@SKY_GLOB` · Email `j2eework@hotmail.com`
 
-- `code.js` — Worker 主程序（单文件，含全部页面与 API）
-- `extension/` — Chrome/Edge 新标签页扩展
-- `PRODUCT.md` / `PROMOTION.md` — 产品化与推广笔记
-- `patches/` — 历次功能补丁脚本（开发记录）
+## Layout
+
+- `code.js` — the Worker (single file, all pages and APIs)
+- `extension/` — Chrome/Edge new-tab extension
+- `PRODUCT.md` / `PROMOTION.md` — product and promotion notes
+- `patches/` — feature patch scripts (development history)
