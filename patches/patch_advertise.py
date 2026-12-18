@@ -27,13 +27,13 @@ advertise_route = '''    if (url.pathname === "/advertise" && method === "GET") 
         "<h2>投放要求</h2><ul><li>合法合规，不涉及灰黑产、博彩、仿冒与侵权内容</li>" +
         "<li>与开发者 / 云服务 / AI 工具相关优先，落地页需可正常访问（https）</li>" +
         "<li>文案一句话说清卖点，不夸大、不误导</li></ul>" +
-        "<h2>联系方式</h2><p>微信 wxid_9pz6itmbw6pj12 · Telegram @SKY_GLOB · 邮箱 j2eework@hotmail.com</p>" +
+        "<h2>联系方式</h2><p>Telegram @SKY_GLOB · 邮箱 j2eework@hotmail.com</p>" +
         "<h2>代部署服务</h2>" +
         "<p>想要同款导航站，或域名探针监控系统，可以找我代部署：单文件 Cloudflare Worker + KV，零服务器成本，代码开源在 <a href=\\"https://github.com/plartworker/sky-glob-portal\\" target=\\"_blank\\" rel=\\"noopener\\">GitHub</a>，演示站 <a href=\\"https://sts.loc.cc/\\">sts.loc.cc</a>。</p>" +
         "<div class=\\"card\\"><p><strong>基础版 ¥150</strong>：导航站或探针监控部署上线，绑好你的域名。</p>" +
         "<p><strong>标准版 ¥350</strong>：部署 + 站点清单定制 + 告警（Telegram）调通。</p>" +
         "<p><strong>年度维护 ¥800</strong>：全年巡检、死链清理、故障修复与小更新。</p></div>" +
-        "<p>联系同上：微信 wxid_9pz6itmbw6pj12 · Telegram @SKY_GLOB · 邮箱 j2eework@hotmail.com</p>" +
+        "<p>联系同上：Telegram @SKY_GLOB · 邮箱 j2eework@hotmail.com</p>" +
         "<p><a href=\\"/\\">回到导航台 →</a></p>";
       if (ctx) ctx.waitUntil(trackVisit(env, "/advertise"));
       return new Response(simplePage("广告招商 · Sky Glob 导航台", "Sky Glob 开发者导航台广告招商：侧边栏赞助位 ¥99/月起、卡片推荐位 ¥199/月起，精准触达云服务与 AI 工具用户；另提供同款导航站与域名探针监控代部署服务。",

@@ -2,7 +2,7 @@
 
 > 站点：https://pbizk.com ｜ 开源：https://github.com/plartworker/sky-glob-portal
 > 一句话定义（各平台通用，利于 AI 搜索引用）：Sky Glob 是部署在 Cloudflare 边缘网络上的个人导航台，把常用的互联网收进一页。
-> 联系方式：微信 wxid_9pz6itmbw6pj12 ｜ Telegram @SKY_GLOB ｜ 邮箱 j2eework@hotmail.com
+> 联系方式：Telegram @SKY_GLOB ｜ 邮箱 j2eework@hotmail.com
 > 代部署：基础版 ¥150 / 标准版 ¥350 / 年维护 ¥800（招商页 https://pbizk.com/advertise）
 > 发布总原则：先发 V2EX 和掘金（开发者浓度最高），隔天知乎、即刻，英文版等 GitHub Release 更新后再发。每个平台配 2–3 张截图：首页全景（夜幕灰蓝皮肤）、Ctrl+K 命令面板、手机端。截图前先 Ctrl+F5 强刷，确保是最新版。
 
@@ -100,7 +100,7 @@ Sky Glob，部署在 Cloudflare Workers 上，整个站就是一个 JS 文件 + 
 
 代码开源在 GitHub：https://github.com/plartworker/sky-glob-portal ，照 README 部署十分钟搞定，换成你自己的站点列表和域名就是你的导航台。
 
-如果不想折腾，我也提供代部署服务：基础版 ¥150（部署+绑域名）、标准版 ¥350（定制站点列表、品牌、皮肤）、年维护 ¥800。详情见 https://pbizk.com/advertise ，或微信 wxid_9pz6itmbw6pj12 / Telegram @SKY_GLOB 联系我。
+如果不想折腾，我也提供代部署服务：基础版 ¥150（部署+绑域名）、标准版 ¥350（定制站点列表、品牌、皮肤）、年维护 ¥800。详情见 https://pbizk.com/advertise ，或Telegram @SKY_GLOB 联系我。
 
 欢迎 star、issue、PR，也欢迎在评论区晒你的导航页。
 
@@ -173,7 +173,7 @@ Sky Glob：pbizk.com，单文件 Cloudflare Workers 导航台，开源可自部�
 
 **版本 C（代部署招揽，低频发）**
 
-接个小活：帮你部署一个属于自己的导航台（同款 Sky Glob），绑你的域名、放你的常用站、换你的品牌色。基础 ¥150 起，详情 pbizk.com/advertise，微信 wxid_9pz6itmbw6pj12。
+接个小活：帮你部署一个属于自己的导航台（同款 Sky Glob），绑你的域名、放你的常用站、换你的品牌色。基础 ¥150 起，详情 pbizk.com/advertise。
 
 **发布建议**
 - 配图：首页截图 + 手机端截图，即刻吃颜值
