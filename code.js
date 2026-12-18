@@ -36619,7 +36619,7 @@ function simplePage(title, desc, canonical, bodyHtml) {
     "<link rel=\"icon\" type=\"image/png\" href=\"/assets/icon-192.png\">" +
     "<meta property=\"og:title\" content=\"" + escapeHtml(title) + "\">" +
     "<meta property=\"og:description\" content=\"" + escapeHtml(desc) + "\">" +
-    "<meta property=\"og:image\" content=\"https://sts.loc.cc/assets/hero-poster.jpg\">" +
+    "<meta property=\"og:image\" content=\"https://pbizk.com/assets/hero-poster.jpg\">" +
     "<style>body{margin:0;background:#070b14;color:#e8e4d8;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.75}" +
     "main{max-width:760px;margin:0 auto;padding:48px 22px 72px}" +
     "a{color:#fbbf24;text-decoration:none}a:hover{text-decoration:underline}" +
@@ -36650,6 +36650,12 @@ export default {
   },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (["sts.loc.cc","www.sts.loc.cc","est.sts.loc.cc","brb.loc.cc","est.brb.loc.cc","www.pbizk.com"].includes(url.hostname)) {
+      url.protocol = "https:";
+      url.hostname = "pbizk.com";
+      url.port = "";
+      return Response.redirect(url.toString(), 301);
+    }
     const method = request.method.toUpperCase();
     const cf = request.cf || {};
 
@@ -36677,36 +36683,37 @@ export default {
       "/creative": { cat: "创作与灵感", title: "创作与灵感工具导航", desc: "Suno、Midjourney、Excalidraw、Photopea 等 AI 创作与设计工具入口汇总。" },
     };
 
-    if (url.pathname === "/sitemap.xml" && method === "GET") {
+    if (url.pathname === "/sitemap.xml" && (method === "GET" || method === "HEAD")) {
       const today = new Date().toISOString().slice(0, 10);
       const state = await loadState(env);
-      const urls = ["https://sts.loc.cc/",
-        ...Object.keys(CATEGORY_PAGES).map((x) => "https://sts.loc.cc" + x),
-        "https://sts.loc.cc/about", "https://sts.loc.cc/status",
-        "https://sts.loc.cc/changelog", "https://sts.loc.cc/en",
-        ...state.config.links.map((l) => "https://sts.loc.cc/site/" + siteSlug(l))];
+      const urls = ["https://pbizk.com/",
+        ...Object.keys(CATEGORY_PAGES).map((x) => "https://pbizk.com" + x),
+        "https://pbizk.com/about", "https://pbizk.com/advertise", "https://pbizk.com/status",
+        "https://pbizk.com/changelog", "https://pbizk.com/en",
+        ...state.config.links.map((l) => "https://pbizk.com/site/" + siteSlug(l))];
+      const uniqueUrls = [...new Set(urls)];
       const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-        urls.map((u) => "  <url><loc>" + u + "</loc><lastmod>" + today + "</lastmod><changefreq>weekly</changefreq><priority>" + (u.endsWith("/") ? "1.0" : "0.8") + "</priority></url>").join("\n") +
+        uniqueUrls.map((u) => "  <url><loc>" + u + "</loc><lastmod>" + today + "</lastmod><changefreq>weekly</changefreq><priority>" + (u.endsWith("/") ? "1.0" : "0.8") + "</priority></url>").join("\n") +
         "\n</urlset>";
       return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=86400" } });
     }
 
-    if (url.pathname === "/llms.txt" && method === "GET") {
+    if (url.pathname === "/llms.txt" && (method === "GET" || method === "HEAD")) {
       const state = await loadState(env);
       const lines = [
         "# Sky Glob · Edge Hub",
         "",
-        "> Sky Glob 是一个部署在 Cloudflare 边缘网络上的个人导航台（https://sts.loc.cc/），",
+        "> Sky Glob 是一个部署在 Cloudflare 边缘网络上的个人导航台（https://pbizk.com/），",
         "> 汇总 AI 与开发、云与域名、网络与代理、实用工具、创作与灵感五类精选站点，",
         "> 支持命令搜索（!gh/!b/!yt）、拼音首字母筛选、11 套皮肤、PWA、多设备同步。",
         "",
         "## 分类页",
-        "- [AI 与开发](https://sts.loc.cc/ai): ChatGPT、Claude、DeepSeek、GitHub 等",
-        "- [云与域名](https://sts.loc.cc/cloud): Cloudflare、Oracle Cloud、域名工具",
-        "- [网络与代理](https://sts.loc.cc/network): IP 检测、订阅转换、端口检查",
-        "- [实用工具](https://sts.loc.cc/tools): 图床、CyberChef、IT-Tools",
-        "- [创作与灵感](https://sts.loc.cc/creative): Suno、Midjourney、Excalidraw",
+        "- [AI 与开发](https://pbizk.com/ai): ChatGPT、Claude、DeepSeek、GitHub 等",
+        "- [云与域名](https://pbizk.com/cloud): Cloudflare、Oracle Cloud、域名工具",
+        "- [网络与代理](https://pbizk.com/network): IP 检测、订阅转换、端口检查",
+        "- [实用工具](https://pbizk.com/tools): 图床、CyberChef、IT-Tools",
+        "- [创作与灵感](https://pbizk.com/creative): Suno、Midjourney、Excalidraw",
         "",
         "## 全部站点",
         ...state.config.links.map((l) => "- [" + l.title + "](" + l.url + "): " + l.desc + "（" + l.category + "）"),
@@ -36717,11 +36724,11 @@ export default {
       return new Response(lines.join("\n"), { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=86400" } });
     }
 
-    if (url.pathname === "/681a05e9d65a47c180d2aaf2079b26e4.txt" && method === "GET") {
+    if (url.pathname === "/681a05e9d65a47c180d2aaf2079b26e4.txt" && (method === "GET" || method === "HEAD")) {
       return new Response("681a05e9d65a47c180d2aaf2079b26e4", { headers: { "content-type": "text/plain; charset=utf-8" } });
     }
 
-    if (url.pathname === "/manifest.webmanifest" && method === "GET") {
+    if (url.pathname === "/manifest.webmanifest" && (method === "GET" || method === "HEAD")) {
       return new Response(JSON.stringify({
         name: "Sky Glob · Edge Hub",
         short_name: "Sky Glob",
@@ -36738,9 +36745,9 @@ export default {
       }), { headers: { "content-type": "application/manifest+json; charset=utf-8", "cache-control": "public, max-age=86400" } });
     }
 
-    if (url.pathname === "/sw.js" && method === "GET") {
+    if (url.pathname === "/sw.js" && (method === "GET" || method === "HEAD")) {
       const sw = [
-        "const CACHE='sky-glob-v15';",
+        "const CACHE='sky-glob-v20';",
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/assets/icon-192.png','/assets/hero-poster.jpg'])).then(()=>self.skipWaiting()))});",
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
         "self.addEventListener('fetch',e=>{",
@@ -36753,14 +36760,14 @@ export default {
       return new Response(sw, { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": "no-cache" } });
     }
 
-    if (url.pathname === "/robots.txt" && method === "GET") {
+    if (url.pathname === "/robots.txt" && (method === "GET" || method === "HEAD")) {
       return new Response(
         "User-agent: *\nAllow: /\nDisallow: /api/\n\n" +
         "User-agent: GPTBot\nAllow: /\n\n" +
         "User-agent: ClaudeBot\nAllow: /\n\n" +
         "User-agent: PerplexityBot\nAllow: /\n\n" +
         "User-agent: Bingbot\nAllow: /\n\n" +
-        "Sitemap: https://sts.loc.cc/sitemap.xml\n", {
+        "Sitemap: https://pbizk.com/sitemap.xml\n", {
         headers: { "content-type": "text/plain; charset=utf-8" },
       });
     }
@@ -36879,6 +36886,8 @@ export default {
         ok: true,
         hasTgToken: Boolean(st.tgToken), tgChatId: st.tgChatId || "",
         hasNezhaToken: Boolean(st.nezhaToken), totpEnabled: Boolean(st.totpSecret),
+        sponsorTitle: st.sponsorTitle || "", sponsorText: st.sponsorText || "", sponsorUrl: st.sponsorUrl || "",
+        affiliate: st.affiliate || {},
         githubBackup: Boolean(env.GITHUB_TOKEN && env.GITHUB_REPO),
       });
     }
@@ -36891,6 +36900,22 @@ export default {
       if (typeof body.tgToken === "string" && body.tgToken) st.tgToken = body.tgToken.trim();
       if (typeof body.tgChatId === "string") st.tgChatId = body.tgChatId.trim();
       if (typeof body.nezhaToken === "string" && body.nezhaToken) st.nezhaToken = body.nezhaToken.trim();
+      if (typeof body.sponsorTitle === "string") st.sponsorTitle = body.sponsorTitle.trim().slice(0, 60);
+      if (typeof body.sponsorText === "string") st.sponsorText = body.sponsorText.trim().slice(0, 120);
+      if (typeof body.sponsorUrl === "string") {
+        const su = body.sponsorUrl.trim().slice(0, 500);
+        if (su === "" || su.startsWith("https://")) st.sponsorUrl = su;
+      }
+      if (body.affiliate && typeof body.affiliate === "object") {
+        st.affiliate = st.affiliate || {};
+        for (const k of ["vultr", "digitalocean", "hetzner", "cloudflare"]) {
+          const v = body.affiliate[k];
+          if (typeof v === "string") {
+            const vv = v.trim().slice(0, 500);
+            if (vv === "" || vv.startsWith("https://")) st.affiliate[k] = vv;
+          }
+        }
+      }
       if (body.totpSecret === null) delete st.totpSecret;
       else if (typeof body.totpSecret === "string" && body.totpSecret) {
         if (!(await verifyTotp(body.totpSecret, body.totpCode))) {
@@ -36935,24 +36960,24 @@ export default {
     }
 
 
-    if (url.pathname === "/.well-known/security.txt" && method === "GET") {
-      return new Response("Contact: mailto:j2eework@hotmail.com\nPreferred-Languages: zh, en\nCanonical: https://sts.loc.cc/.well-known/security.txt\n",
+    if (url.pathname === "/.well-known/security.txt" && (method === "GET" || method === "HEAD")) {
+      return new Response("Contact: mailto:j2eework@hotmail.com\nPreferred-Languages: zh, en\nCanonical: https://pbizk.com/.well-known/security.txt\n",
         { headers: { "content-type": "text/plain; charset=utf-8" } });
     }
 
-    if (url.pathname === "/feed.xml" && method === "GET") {
+    if (url.pathname === "/feed.xml" && (method === "GET" || method === "HEAD")) {
       const items = CHANGELOG.map((c) =>
-        "  <item><title>Sky Glob 更新 " + c.date + "</title><link>https://sts.loc.cc/changelog</link>" +
+        "  <item><title>Sky Glob 更新 " + c.date + "</title><link>https://pbizk.com/changelog</link>" +
         "<description>" + escapeHtml(c.text) + "</description><pubDate>" +
         new Date(c.date + "T12:00:00+08:00").toUTCString() + "</pubDate></item>").join("\n");
       return new Response('<?xml version="1.0" encoding="UTF-8"?>\n' +
         '<rss version="2.0"><channel><title>Sky Glob 导航台更新</title>' +
-        "<link>https://sts.loc.cc/</link><description>把常用的互联网，收进一页。</description>\n" +
+        "<link>https://pbizk.com/</link><description>把常用的互联网，收进一页。</description>\n" +
         items + "\n</channel></rss>",
         { headers: { "content-type": "application/rss+xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
     }
 
-    if (url.pathname.startsWith("/site/") && method === "GET") {
+    if (url.pathname.startsWith("/site/") && (method === "GET" || method === "HEAD")) {
       const slug = url.pathname.slice(6).replace(/\/$/, "");
       const state = await loadState(env);
       const link = state.config.links.find((l) => siteSlug(l) === slug);
@@ -36977,11 +37002,36 @@ export default {
       return new Response(simplePage(
         link.title + " 入口与介绍 · Sky Glob 导航台",
         link.desc + "。Sky Glob 精选收录 " + link.title + "（" + domain + "），一键直达。",
-        "https://sts.loc.cc/site/" + slug, body),
+        "https://pbizk.com/site/" + slug, body),
         { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
     }
 
-    if (url.pathname === "/about" && method === "GET") {
+    if (url.pathname === "/advertise" && (method === "GET" || method === "HEAD")) {
+      const body = "<h1>广告招商</h1>" +
+        "<p>Sky Glob 是部署在 Cloudflare 边缘网络上的开发者导航台（<a href=\"https://pbizk.com/\">pbizk.com</a>），把 AI 与开发、云与域名、网络与代理、实用工具、创作与灵感五类精选站点收进一页，支持命令面板、拼音搜索、星标同步与状态监控，手机 / 平板 / 电脑全设备可用。</p>" +
+        "<h2>访客画像</h2><p>访客以开发者和云服务玩家为主：日常使用 AI 工具、云服务器、域名、代理与网络工具，对 VPS、云产品、AI 服务、开发者工具的付费意愿明确，广告触达精准、不浪费。</p>" +
+        "<h2>广告位置</h2>" +
+        "<div class=\"card\"><p><strong>侧边栏赞助位</strong>：全站页面侧边栏常驻展示（世界时钟下方），标题 + 一句描述，点击直达你的落地页，标注「赞助」。</p><p class=\"meta\">参考价 ¥99/月起</p></div>" +
+        "<div class=\"card\"><p><strong>卡片区推荐位</strong>：进入对应分类的站点卡片区，与精选站点同列展示。</p><p class=\"meta\">参考价 ¥199/月起</p></div>" +
+        "<p>以上为参考价格，可议价；首月优惠可谈，长期合作另有折扣。</p>" +
+        "<h2>投放要求</h2><ul><li>合法合规，不涉及灰黑产、博彩、仿冒与侵权内容</li>" +
+        "<li>与开发者 / 云服务 / AI 工具相关优先，落地页需可正常访问（https）</li>" +
+        "<li>文案一句话说清卖点，不夸大、不误导</li></ul>" +
+        "<h2>联系方式</h2><p>微信 wxid_9pz6itmbw6pj12 · Telegram @SKY_GLOB · 邮箱 j2eework@hotmail.com</p>" +
+        "<h2>代部署服务</h2>" +
+        "<p>想要同款导航站，或域名探针监控系统，可以找我代部署：单文件 Cloudflare Worker + KV，零服务器成本，代码开源在 <a href=\"https://github.com/plartworker/sky-glob-portal\" target=\"_blank\" rel=\"noopener\">GitHub</a>，演示站 <a href=\"https://pbizk.com/\">pbizk.com</a>。</p>" +
+        "<div class=\"card\"><p><strong>基础版 ¥150</strong>：导航站或探针监控部署上线，绑好你的域名。</p>" +
+        "<p><strong>标准版 ¥350</strong>：部署 + 站点清单定制 + 告警（Telegram）调通。</p>" +
+        "<p><strong>年度维护 ¥800</strong>：全年巡检、死链清理、故障修复与小更新。</p></div>" +
+        "<p>联系同上：微信 wxid_9pz6itmbw6pj12 · Telegram @SKY_GLOB · 邮箱 j2eework@hotmail.com</p>" +
+        "<p><a href=\"/\">回到导航台 →</a></p>";
+      if (ctx) ctx.waitUntil(trackVisit(env, "/advertise"));
+      return new Response(simplePage("广告招商 · Sky Glob 导航台", "Sky Glob 开发者导航台广告招商：侧边栏赞助位 ¥99/月起、卡片推荐位 ¥199/月起，精准触达云服务与 AI 工具用户；另提供同款导航站与域名探针监控代部署服务。",
+        "https://pbizk.com/advertise", body),
+        { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
+    }
+
+    if (url.pathname === "/about" && (method === "GET" || method === "HEAD")) {
       const body = "<h1>关于 Sky Glob</h1>" +
         "<p>Sky Glob 是部署在 Cloudflare 边缘网络上的个人导航台，把 AI 与开发、云与域名、网络与代理、实用工具、创作与灵感五类常用站点收进一页。</p>" +
         "<h2>为什么做它</h2><p>收藏夹越攒越乱，常用站点却总是那几十个。Sky Glob 把精选站点、命令搜索、拼音筛选、星标同步和状态监控放在一个打开即用的页面里，手机电脑同一份数据。</p>" +
@@ -36992,20 +37042,20 @@ export default {
         "<h2>联系</h2><p>邮箱 j2eework@hotmail.com · Telegram @SKY_GLOB</p>" +
         "<p><a href=\"/\">回到导航台 →</a></p>";
       return new Response(simplePage("关于 Sky Glob 导航台", "Sky Glob 是部署在 Cloudflare 边缘网络的个人导航台，汇总五类精选站点，支持命令搜索与多设备同步。",
-        "https://sts.loc.cc/about", body),
+        "https://pbizk.com/about", body),
         { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
     }
 
-    if (url.pathname === "/changelog" && method === "GET") {
+    if (url.pathname === "/changelog" && (method === "GET" || method === "HEAD")) {
       const body = "<h1>更新日志</h1>" + CHANGELOG.map((c) =>
         "<div class=\"card\"><p class=\"meta\">" + c.date + "</p><p>" + escapeHtml(c.text) + "</p></div>").join("") +
         "<p>订阅更新：<a href=\"/feed.xml\">RSS</a></p>";
       return new Response(simplePage("Sky Glob 更新日志", "Sky Glob 导航台的功能更新记录。",
-        "https://sts.loc.cc/changelog", body),
+        "https://pbizk.com/changelog", body),
         { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
     }
 
-    if (url.pathname === "/status" && method === "GET") {
+    if (url.pathname === "/status" && (method === "GET" || method === "HEAD")) {
       const state = await loadState(env);
       const health = state.health;
       const bad = health ? Object.values(health.results).filter((r) => !r.ok).length : null;
@@ -37026,7 +37076,7 @@ export default {
         "<p>云端同步：" + (state.kvEnabled ? "KV 已绑定" : "本地模式") + "</p></div>" +
         "<p><a href=\"/\">回到导航台 →</a></p>";
       return new Response(simplePage("Sky Glob 系统状态", "Sky Glob 导航台、域名探针与站点巡检的实时状态。",
-        "https://sts.loc.cc/status", body),
+        "https://pbizk.com/status", body),
         { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
     }
 
@@ -37044,8 +37094,13 @@ export default {
 
     if (url.pathname === "/api/state" && method === "GET") {
       const state = await loadState(env);
+      const st = await getSettings(env);
+      const sponsor = (st.sponsorTitle && st.sponsorUrl && String(st.sponsorUrl).startsWith("https://"))
+        ? { title: st.sponsorTitle, text: st.sponsorText || "", url: st.sponsorUrl } : null;
       return jsonRes({
         ...state,
+        sponsor,
+        affiliate: st.affiliate || {},
         hasAdminPassword: Boolean(env.ADMIN_PASSWORD),
         edge: edgeInfo,
       });
@@ -37143,7 +37198,7 @@ export default {
       try {
         const key = "681a05e9d65a47c180d2aaf2079b26e4";
         await Promise.all(["/", "/ai", "/cloud", "/network", "/tools", "/creative"].map((path) =>
-          fetch("https://www.bing.com/indexnow?url=" + encodeURIComponent("https://sts.loc.cc" + path) + "&key=" + key,
+          fetch("https://www.bing.com/indexnow?url=" + encodeURIComponent("https://pbizk.com" + path) + "&key=" + key,
             { signal: AbortSignal.timeout(5000) }).catch(() => {})
         ));
       } catch (e) {}
@@ -37216,18 +37271,18 @@ function renderHTML(config, edge, cloud) {
   const pageDesc = page
     ? page.desc
     : "Sky Glob 是部署在 Cloudflare 边缘网络的个人导航台，汇总 AI 与开发、云与域名、网络与代理、实用工具、创作与灵感五类精选站点，支持命令搜索、拼音筛选、11 套皮肤与多设备同步。";
-  const canonical = "https://sts.loc.cc" + (page ? page.path : "/");
+  const canonical = "https://pbizk.com" + (page ? page.path : "/");
   const jsonLd = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "Sky Glob 导航台",
     alternateName: "Sky Glob · Edge Hub",
-    url: "https://sts.loc.cc/",
+    url: "https://pbizk.com/",
     description: pageDesc,
     inLanguage: "zh-CN",
     potentialAction: {
       "@type": "SearchAction",
-      target: "https://sts.loc.cc/?q={search_term_string}",
+      target: "https://pbizk.com/?q={search_term_string}",
       "query-input": "required name=search_term_string",
     },
   }).replace(/</g, "\\u003c");
@@ -37240,7 +37295,7 @@ function renderHTML(config, edge, cloud) {
   const locationText = edge.city ? `${edge.city}，${countryZh[edge.country] || edge.country}` : (countryZh[edge.country] || edge.country);
 
   return `<!DOCTYPE html>
-<html lang="zh-CN" data-theme="moonlight">
+<html lang="zh-CN" data-theme="dusk">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -37258,11 +37313,11 @@ function renderHTML(config, edge, cloud) {
   <meta property="og:description" content="${escapeHtml(pageDesc)}" />
   <meta property="og:url" content="${canonical}" />
   <meta property="og:locale" content="zh_CN" />
-  <meta property="og:image" content="https://sts.loc.cc/assets/hero-poster.jpg" />
+  <meta property="og:image" content="https://pbizk.com/assets/hero-poster.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${escapeHtml(config.brandName)}" />
   <meta name="twitter:description" content="${escapeHtml(config.description)}" />
-  <meta name="twitter:image" content="https://sts.loc.cc/assets/hero-poster.jpg" />
+  <meta name="twitter:image" content="https://pbizk.com/assets/hero-poster.jpg" />
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon-180.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
@@ -37278,6 +37333,9 @@ function renderHTML(config, edge, cloud) {
             : saved;
           document.documentElement.setAttribute("data-theme", resolved);
           document.documentElement.setAttribute("data-theme-pref", saved);
+        } else {
+          document.documentElement.setAttribute("data-theme", "dusk");
+          document.documentElement.setAttribute("data-theme-pref", "dusk");
         }
       } catch (e) {}
     })();
@@ -38973,6 +39031,25 @@ function renderHTML(config, edge, cloud) {
 
 
     .fx-row span, .fx-row b, .world-clock .wc-row span, .world-clock .wc-row b { white-space: nowrap; }
+    /* ---------- 联盟推荐卡 ---------- */
+    .affiliate-card{position:relative;margin-top:12px;padding:14px 16px;border-radius:16px;background:var(--card-bg);border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+    .affiliate-card .af-title{font-weight:700;font-size:14px;margin-bottom:8px}
+    .affiliate-card .af-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .affiliate-card a{display:block;padding:8px 10px;border-radius:10px;border:1px solid var(--border);text-decoration:none;color:inherit;font-size:13px;font-weight:600;transition:transform .15s ease,border-color .15s ease}
+    .affiliate-card a:hover{transform:translateY(-1px);border-color:var(--accent)}
+    .affiliate-card a span{display:block;font-size:11px;font-weight:400;opacity:.72;margin-top:2px}
+    .affiliate-card .af-note{font-size:11px;opacity:.6;margin-top:8px}
+    /* ---------- 赞助位卡 ---------- */
+    .sponsor-card { margin: 10px 0 2px; padding: 12px 14px; border-radius: 14px; border: 1px dashed var(--border, rgba(251,191,36,.45)); background: var(--card-bg); font-size: 12.5px; line-height: 1.65; box-sizing: border-box; width: 100%; }
+    .sponsor-card .sp-title { font-weight: 750; color: var(--text-main); font-size: 13px; letter-spacing: .04em; }
+    .sponsor-card .sp-text { color: var(--text-sub); margin-top: 2px; overflow-wrap: anywhere; }
+    .sponsor-card .sp-link { display: inline-block; margin-top: 6px; font-weight: 700; }
+    .sponsor-card a.sp-main { display: block; text-decoration: none; color: inherit; }
+    .sponsor-card a.sp-main:hover .sp-title { text-decoration: underline; }
+    .sponsor-card .sp-tag { float: right; font-size: 10px; color: var(--text-sub); border: 1px solid var(--border, rgba(255,255,255,.2)); border-radius: 999px; padding: 0 7px; line-height: 1.7; }
+    @media (max-width: 1079px) { .sponsor-card { max-width: 420px; } }
+    @media (max-width: 780px) { .sponsor-card { max-width: none; } .sponsor-card .sp-link { min-height: 40px; line-height: 40px; } }
+
     .fx-row, .world-clock .wc-row { font-size: 12px; }
 
     /* ===== 全设备兼容覆盖层：320 手机 → 平板 → 电脑 ===== */
@@ -39356,11 +39433,12 @@ function renderHTML(config, edge, cloud) {
       <span>${escapeHtml(config.footerNote)}</span>
       <div class="footer-links">
         <a href="/about">关于</a>
+        <a href="/advertise">广告招商</a>
         <a href="/status">状态</a>
         <a href="/changelog">更新日志</a>
         <a href="/feed.xml">RSS</a>
         <a href="/en">EN</a>
-        <a href="javascript:void(window.open('https://sts.loc.cc/?add_title='+encodeURIComponent(document.title)+'&add_url='+encodeURIComponent(location.href)))" title="把此链接拖到书签栏，在任意网页点击即可收藏到 Sky Glob">＋收藏到 Sky Glob</a>
+        <a href="javascript:void(window.open('https://pbizk.com/?add_title='+encodeURIComponent(document.title)+'&add_url='+encodeURIComponent(location.href)))" title="把此链接拖到书签栏，在任意网页点击即可收藏到 Sky Glob">＋收藏到 Sky Glob</a>
         <span class="mono" id="clock">--:--:--</span>
       </div>
     </footer>
@@ -39411,6 +39489,21 @@ function renderHTML(config, edge, cloud) {
             <input class="field" id="nezhaTokenInput" placeholder="Nezha API Token（留空不改）" />
             <button class="search-btn" type="button" id="saveSettingsBtn">保存设置</button>
             <button class="mini-btn" type="button" id="testTgBtn">测试 Telegram</button>
+          </div>
+          <div class="form-row">
+            <input class="field" id="sponsorTitleInput" placeholder="赞助位标题（广告主名称，留空=招租）" />
+            <input class="field" id="sponsorTextInput" placeholder="赞助位描述（一句话）" />
+          </div>
+          <div class="form-row">
+            <input class="field" id="sponsorUrlInput" placeholder="赞助位链接 https://…（非 https 忽略）" />
+          </div>
+          <div class="form-row">
+            <input class="field" id="affVultrInput" placeholder="联盟链接 Vultr https://…（留空=官网）" />
+            <input class="field" id="affDoInput" placeholder="联盟链接 DigitalOcean https://…" />
+          </div>
+          <div class="form-row">
+            <input class="field" id="affHetznerInput" placeholder="联盟链接 Hetzner https://…" />
+            <input class="field" id="affCfInput" placeholder="联盟链接 Cloudflare https://…" />
           </div>
           <div class="form-row">
             <button class="mini-btn" type="button" id="genTotpBtn">生成二步验证密钥</button>
@@ -39618,7 +39711,7 @@ function renderHTML(config, edge, cloud) {
     }
     function currentTheme() {
       const pref = htmlEl.getAttribute("data-theme-pref") || htmlEl.getAttribute("data-theme");
-      return THEMES.find((t) => t.id === pref) || THEMES[0];
+      return THEMES.find((t) => t.id === pref) || THEMES.find((t) => t.id === "dusk") || THEMES[0];
     }
 
     function renderThemeMenu() {
@@ -39881,6 +39974,17 @@ function renderHTML(config, edge, cloud) {
         tgToken: document.getElementById("tgTokenInput").value.trim(),
         tgChatId: document.getElementById("tgChatInput").value.trim(),
         nezhaToken: document.getElementById("nezhaTokenInput").value.trim(),
+        ...(document.getElementById("sponsorTitleInput").dataset.loaded ? {
+          sponsorTitle: document.getElementById("sponsorTitleInput").value.trim(),
+          sponsorText: document.getElementById("sponsorTextInput").value.trim(),
+          sponsorUrl: document.getElementById("sponsorUrlInput").value.trim(),
+          affiliate: {
+            vultr: document.getElementById("affVultrInput").value.trim(),
+            digitalocean: document.getElementById("affDoInput").value.trim(),
+            hetzner: document.getElementById("affHetznerInput").value.trim(),
+            cloudflare: document.getElementById("affCfInput").value.trim(),
+          },
+        } : {}),
         ...extra,
       };
       const res = await fetch("/api/admin/settings", {
@@ -40686,6 +40790,11 @@ function renderHTML(config, edge, cloud) {
   <script>
   (function () {
     var DICT = [
+      ["广告位招租", "Ad space available", "広告枠募集中", "광고 자리 모집", "Espace pub disponible", "Werbefläche frei", "Espacio publicitario", "Spazio pubblicitario", "Espaço publicitário", "Рекламное место", "Advertentieruimte", "Miejsce reklamowe", "Annonsplats ledig"],
+      ["查看招商", "Advertise with us", "広告掲載について", "광고 안내 보기", "Voir les offres pub", "Werbung schalten", "Ver publicidad", "Pubblicità", "Ver publicidade", "Реклама у нас", "Adverteren", "Reklama", "Annonsera"],
+      ["广告招商", "Advertise", "広告掲載", "광고 모집", "Publicité", "Werbung", "Publicidad", "Pubblicità", "Publicidade", "Реклама", "Adverteren", "Reklama", "Annonsering"],
+      ["赞助位", "Sponsored", "スポンサー枠", "스폰서 자리", "Sponsorisé", "Gesponsert", "Patrocinado", "Sponsorizzato", "Patrocinado", "Спонсор", "Gesponsord", "Sponsorowane", "Sponsrat"],
+      ["赞助", "Sponsored", "スポンサー", "스폰서", "Sponsorisé", "Gesponsert", "Patrocinado", "Sponsorizzato", "Patrocinado", "Спонсор", "Gesponsord", "Sponsorowane", "Sponsrat"],
       ["取消置顶", "Unpin", "ピン留め解除", "고정 해제", "Désépingler", "Lösen", "Desfijar", "Sblocca", "Desafixar", "Открепить", "Losmaken", "Odepnij", "Lossa"],
       ["置顶站点", "Pin site", "サイトをピン留め", "사이트 고정", "Épingler le site", "Seite anheften", "Fijar sitio", "Fissa sito", "Fixar site", "Закрепить сайт", "Site vastzetten", "Przypnij stronę", "Fäst webbplats"],
       ["分享本站", "Share this site", "このサイトを共有", "이 사이트 공유", "Partager ce site", "Diese Seite teilen", "Compartir este sitio", "Condividi questo sito", "Partilhar este site", "Поделиться сайтом", "Deel deze site", "Udostępnij tę stronę", "Dela denna sida"],
@@ -41232,7 +41341,7 @@ function renderHTML(config, edge, cloud) {
     g.fillText(nSites + " 精选站点 · 5 分类 · 11 套皮肤 · 13 种语言", 84, 512);
     g.fillStyle = "#fcd34d";
     g.font = "700 34px ui-monospace, Menlo, monospace";
-    g.fillText("sts.loc.cc", 84, 572);
+    g.fillText("pbizk.com", 84, 572);
     cv.toBlob(function (blob) {
       if (!blob) return;
       var a = document.createElement("a");
@@ -41659,7 +41768,7 @@ function renderHTML(config, edge, cloud) {
   // ---------- 7. 一键分享 ----------
   var shareSiteBtn = panelBtn(toolboxPanel, "🔗 分享本站", "shareSiteBtn");
   shareSiteBtn.addEventListener("click", function () {
-    var url = "https://sts.loc.cc/";
+    var url = "https://pbizk.com/";
     var text = "Sky Glob 导航台 — 把常用的互联网，收进一页";
     if (navigator.share) {
       navigator.share({ title: "Sky Glob 导航台", text: text, url: url }).catch(function () {});
@@ -41881,6 +41990,62 @@ function renderHTML(config, edge, cloud) {
   }
 })();
 </script>
+  <script>
+  (function () {
+    function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    var anchor = document.querySelector(".world-clock") || document.getElementById("fxLine");
+    var card = null;
+    if (anchor && anchor.parentNode && !document.querySelector(".sponsor-card")) {
+      card = document.createElement("div");
+      card.className = "sponsor-card";
+      card.innerHTML = '<div class="sp-title">📣 赞助位</div>' +
+        '<div class="sp-text">广告位招租 · 云服务/AI工具/VPS 精准触达开发者</div>' +
+        '<a class="sp-link" href="/advertise">查看招商 →</a>';
+      anchor.parentNode.insertBefore(card, anchor.nextSibling);
+    }
+    fetch("/api/state").then(function (r) { return r.json(); }).then(function (d) {
+      var sp = d && d.sponsor;
+      if (card && sp && sp.title && sp.url) {
+        card.innerHTML = '<span class="sp-tag">赞助</span>' +
+          '<a class="sp-main" href="' + esc(sp.url) + '" target="_blank" rel="sponsored noopener">' +
+          '<div class="sp-title">📣 ' + esc(sp.title) + '</div>' +
+          (sp.text ? '<div class="sp-text">' + esc(sp.text) + '</div>' : "") + '</a>';
+      }
+      var aff = (d && d.affiliate) || {};
+      var affItems = [
+        ["vultr", "Vultr", "全球 VPS · 按小时计费", "https://www.vultr.com/"],
+        ["digitalocean", "DigitalOcean", "云服务器 · 新手友好", "https://www.digitalocean.com/"],
+        ["hetzner", "Hetzner", "德国高性价比服务器", "https://www.hetzner.com/"],
+        ["cloudflare", "Cloudflare", "CDN · 域名 · Workers", "https://www.cloudflare.com/"]
+      ];
+      var spCard = document.querySelector(".sponsor-card");
+      if (spCard && !document.querySelector(".affiliate-card")) {
+        var af = document.createElement("div");
+        af.className = "affiliate-card";
+        af.innerHTML = '<div class="af-title">🤝 精选推荐</div><div class="af-grid">' +
+          affItems.map(function (it) {
+            var u = aff[it[0]] && String(aff[it[0]]).startsWith("https://") ? aff[it[0]] : it[3];
+            return '<a href="' + esc(u) + '" target="_blank" rel="sponsored noopener">' + it[1] + '<span>' + it[2] + '</span></a>';
+          }).join("") +
+          '</div><div class="af-note">通过推荐链接注册，你的价格不变，站长可能获得返佣</div>';
+        spCard.parentNode.insertBefore(af, spCard.nextSibling);
+      }
+      [["affVultrInput","vultr"],["affDoInput","digitalocean"],["affHetznerInput","hetzner"],["affCfInput","cloudflare"]].forEach(function (pair) {
+        var el = document.getElementById(pair[0]);
+        if (el && aff[pair[1]]) el.value = aff[pair[1]];
+      });
+      var t = document.getElementById("sponsorTitleInput");
+      if (t) {
+        if (sp) {
+          t.value = sp.title || "";
+          document.getElementById("sponsorTextInput").value = sp.text || "";
+          document.getElementById("sponsorUrlInput").value = sp.url || "";
+        }
+        t.dataset.loaded = "1";
+      }
+    }).catch(function () {});
+  })();
+  </script>
 </body>
 </html>`;
 }

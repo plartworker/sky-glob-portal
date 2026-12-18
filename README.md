@@ -2,7 +2,7 @@
 
 把常用的互联网，收进一页。一个跑在 Cloudflare Workers 上的个人导航台，单文件部署，KV 同步。
 
-**在线演示：https://sts.loc.cc/**
+**在线演示：https://pbizk.com/**
 
 ## 功能
 

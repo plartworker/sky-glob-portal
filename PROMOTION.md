@@ -10,8 +10,8 @@
 
 ## 需要站长本人做（各约 5 分钟）
 1. Google Search Console（search.google.com/search-console）
-   - 添加资源 sts.loc.cc → 选 DNS 验证 → 把 TXT 记录值发给 Muse 添加
-   - 验证后提交 sitemap：https://sts.loc.cc/sitemap.xml
+   - 添加资源 pbizk.com → 选 DNS 验证 → 把 TXT 记录值发给 Muse 添加
+   - 验证后提交 sitemap：https://pbizk.com/sitemap.xml
    - 对首页点「请求编入索引」
 2. Bing Webmaster Tools（bing.com/webmasters）
    - 可直接从 Google Search Console 导入，免重复验证
