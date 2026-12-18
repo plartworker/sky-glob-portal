@@ -386,6 +386,9 @@ const ASSETS = {
   "/assets/intro.gif": {
     type: "image/gif",
   },
+  "/assets/intro.mp4": {
+    type: "video/mp4",
+  },
   "/assets/hero.mp4": {
     type: "video/mp4",
   },
@@ -1007,7 +1010,7 @@ export default {
 
     if (url.pathname === "/sw.js" && (method === "GET" || method === "HEAD")) {
       const sw = [
-        "const CACHE='sky-glob-v62';",
+        "const CACHE='sky-glob-v65';",
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/assets/icon-192.png','/assets/hero-poster.jpg'])).then(()=>self.skipWaiting()))});",
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
         "self.addEventListener('fetch',e=>{",
@@ -2767,14 +2770,14 @@ function renderHTML(config, edge, cloud) {
       background: #04060f; overflow: hidden;
       transition: opacity 2.4s cubic-bezier(0.22, 0.61, 0.21, 1), visibility 2.4s; animation: introFade 2.4s ease 9s forwards;
     }
-    .intro-overlay img {
+    .intro-overlay img, .intro-overlay video {
       position: absolute; inset: 0; width: 100%; height: 100%;
       object-fit: cover; opacity: 0;
       animation: introIn 1.6s cubic-bezier(0.22, 0.61, 0.21, 1) forwards,
                  introZoom 5.4s cubic-bezier(0.22, 0.61, 0.21, 1) forwards;
       transition: filter 2.4s ease, transform 2.4s ease;
     }
-    .intro-overlay.done img { filter: blur(10px) brightness(1.15); transform: scale(1.06); }
+    .intro-overlay.done img, .intro-overlay.done video { filter: blur(10px) brightness(1.15); transform: scale(1.06); }
     @keyframes introIn { from { opacity: 0; } to { opacity: 1; } }
     body.intro-active .container {
       filter: blur(10px) brightness(0.92); transform: scale(0.992);
@@ -3660,7 +3663,7 @@ function renderHTML(config, edge, cloud) {
 </head>
 <body>
   <div class="intro-overlay" id="introOverlay" aria-hidden="true">
-    <img src="/assets/intro.gif" alt="" />
+    <video src="/assets/intro.mp4" poster="/assets/hero-poster.jpg" autoplay muted loop playsinline preload="auto"></video>
     <div class="intro-brand">
       <div class="ib-name">SKY GLOB</div>
       <div class="ib-sub">把常用的互联网 · 收进一页</div>
@@ -4892,7 +4895,8 @@ function renderHTML(config, edge, cloud) {
 
     (function initExtras() {
       const intro = document.getElementById("introOverlay");
-      if (intro && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      var conn = navigator.connection || {};
+      if (intro && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && !conn.saveData && !/2g/.test(conn.effectiveType || "")) {
         document.body.classList.add("intro-active");
         const dismiss = () => { intro.style.display = "none"; };
         const fadeOut = () => {
@@ -4963,23 +4967,36 @@ function renderHTML(config, edge, cloud) {
         "星尘与光轨，都是路标。", "今天的积累，是明天的底气。", "保持好奇，保持上线。",
         "少即是多，专注即自由。",
       ];
+      const quotesEn = [
+        "Slow work, done right.", "Done first, perfect later.", "Live the days the way you want them.",
+        "Stardust and light trails are both signposts.", "Today's effort is tomorrow's confidence.", "Stay curious, stay online.",
+        "Less is more; focus is freedom.",
+      ];
+      let uiLang = (() => { try { return localStorage.getItem("sky_glob_lang") || "en"; } catch (e) { return "en"; } })();
+      let weatherData = null;
       const dayIdx = Math.floor(Date.now() / 86400000) % quotes.length;
       const meta = document.getElementById("heroMeta");
-      const dateText = new Date().toLocaleDateString("zh-CN", { month: "long", day: "numeric", weekday: "long" });
-      if (meta) meta.innerHTML = "<span>" + dateText + "</span><span class=\\"meta-quote\\">“" + quotes[dayIdx] + "”</span>";
-      fetch("/api/weather").then((r) => r.json()).then((d) => {
-        if (!d.ok || !meta) return;
-        const icons = { 0: "☀️ 晴", 1: "🌤️ 多云", 2: "⛅ 多云", 3: "☁️ 阴", 45: "🌫️ 雾", 48: "🌫️ 雾", 51: "🌦️ 毛毛雨", 53: "🌦️ 毛毛雨", 55: "🌦️ 毛毛雨", 61: "🌧️ 雨", 63: "🌧️ 雨", 65: "🌧️ 大雨", 71: "🌨️ 雪", 73: "🌨️ 雪", 75: "❄️ 大雪", 80: "🌦️ 阵雨", 81: "🌦️ 阵雨", 82: "⛈️ 暴雨", 95: "⛈️ 雷雨" };
+      const locales = { zh: "zh-CN", en: "en-US", ja: "ja-JP", ko: "ko-KR", fr: "fr-FR", de: "de-DE", es: "es-ES", it: "it-IT", pt: "pt-PT", ru: "ru-RU", nl: "nl-NL", pl: "pl-PL", sv: "sv-SE" };
+      const renderMeta = () => {
+        if (!meta) return;
+        const dateText = new Date().toLocaleDateString(locales[uiLang] || "en-US", { month: "long", day: "numeric", weekday: "long" });
+        meta.innerHTML = "<span>" + dateText + "</span><span class=\\"meta-quote\\">“" + (uiLang === "zh" ? quotes[dayIdx] : quotesEn[dayIdx]) + "”</span>";
+        const d = weatherData;
+        if (!d || !d.ok) return;
+        const iconsZh = { 0: "☀️ 晴", 1: "🌤️ 多云", 2: "⛅ 多云", 3: "☁️ 阴", 45: "🌫️ 雾", 48: "🌫️ 雾", 51: "🌦️ 毛毛雨", 53: "🌦️ 毛毛雨", 55: "🌦️ 毛毛雨", 61: "🌧️ 雨", 63: "🌧️ 雨", 65: "🌧️ 大雨", 71: "🌨️ 雪", 73: "🌨️ 雪", 75: "❄️ 大雪", 80: "🌦️ 阵雨", 81: "🌦️ 阵雨", 82: "⛈️ 暴雨", 95: "⛈️ 雷雨" };
+        const iconsEn = { 0: "☀️ Clear", 1: "🌤️ Partly cloudy", 2: "⛅ Cloudy", 3: "☁️ Overcast", 45: "🌫️ Fog", 48: "🌫️ Fog", 51: "🌦️ Drizzle", 53: "🌦️ Drizzle", 55: "🌦️ Drizzle", 61: "🌧️ Rain", 63: "🌧️ Rain", 65: "🌧️ Heavy rain", 71: "🌨️ Snow", 73: "🌨️ Snow", 75: "❄️ Heavy snow", 80: "🌦️ Showers", 81: "🌦️ Showers", 82: "⛈️ Downpour", 95: "⛈️ Thunderstorm" };
+        const icons = uiLang === "zh" ? iconsZh : iconsEn;
+        const cityName = uiLang === "zh" ? d.city : ({ "上海": "Shanghai", "北京": "Beijing", "广州": "Guangzhou", "深圳": "Shenzhen" }[d.city] || d.city);
         const span = document.createElement("span");
         span.className = "weather-chip";
-        span.title = "三天预报";
-        span.textContent = "📍 " + d.city + " " + (icons[d.code] || "") + " " + d.temp + "°C ▾";
+        span.title = uiLang === "zh" ? "三天预报" : "3-day forecast";
+        span.textContent = "📍 " + cityName + " " + (icons[d.code] || "") + " " + d.temp + "°C ▾";
         if (d.daily && d.daily.length) {
-          const labels = ["今天", "明天", "后天"];
+          const labels = uiLang === "zh" ? ["今天", "明天", "后天"] : ["Today", "Tomorrow", "Day after"];
           const pop = document.createElement("div");
           pop.className = "weather-pop";
           pop.hidden = true;
-          pop.innerHTML = '<div class="weather-pop-title">' + escapeHtml(d.city) + " · 三天预报</div>" +
+          pop.innerHTML = '<div class="weather-pop-title">' + escapeHtml(cityName) + (uiLang === "zh" ? " · 三天预报" : " · 3-day forecast") + "</div>" +
             d.daily.slice(0, 3).map((day, i) =>
               '<div class="weather-row"><span>' + (labels[i] || day.date) + " " + escapeHtml(String(day.date || "").slice(5)) +
               '</span><span>' + (icons[day.code] || "") + '</span><strong>' + day.min + "~" + day.max + "°C</strong></div>"
@@ -4989,7 +5006,11 @@ function renderHTML(config, edge, cloud) {
           document.addEventListener("click", (e) => { if (!span.contains(e.target)) pop.hidden = true; });
         }
         meta.prepend(span);
-      }).catch(() => {});
+      };
+      renderMeta();
+      fetch("/api/weather").then((r) => r.json()).then((d) => { weatherData = d; renderMeta(); }).catch(() => {});
+      const langSel2 = document.getElementById("langSelect");
+      if (langSel2) langSel2.addEventListener("change", () => { uiLang = langSel2.value; renderMeta(); });
 
       // 汇率小条（侧边栏底部）
       fetch("/api/fx?d=" + new Date().toISOString().slice(0, 10) + "&cc=" + (function(){ try { var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; var m = {"Asia/Shanghai":"CN","Asia/Chongqing":"CN","Asia/Hong_Kong":"HK","Asia/Taipei":"TW","Asia/Tokyo":"JP","Asia/Singapore":"SG","Asia/Seoul":"KR","Europe/Berlin":"DE","Europe/Paris":"FR","Europe/London":"GB","America/New_York":"US","America/Chicago":"US","America/Denver":"US","America/Los_Angeles":"US","Australia/Sydney":"AU","America/Toronto":"CA","Europe/Zurich":"CH","Asia/Kolkata":"IN","Europe/Moscow":"RU","Europe/Amsterdam":"NL","Europe/Rome":"IT","Europe/Madrid":"ES","Europe/Lisbon":"PT","Europe/Warsaw":"PL","Europe/Stockholm":"SE"}; return m[tz] || ""; } catch(e){ return ""; } })()).then((r) => r.json()).then((d) => {
