@@ -1981,4 +1981,7 @@
         background: transparent; border: none; padding: 0;
       }
       html[data-mode="lite"] .toolbar > * { width: auto; }
+      html[data-mode="lite"] .toolbar::before { display: none; }
+      html[data-mode="lite"] .tabs { flex-direction: row; flex-wrap: wrap; gap: 7px; }
+      html[data-mode="lite"] .tab { width: auto; justify-content: center; padding: 6px 13px; }
     }
