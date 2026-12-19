@@ -1283,6 +1283,9 @@
       ["收藏", "Favorites", "お気に入り", "즐겨찾기", "Favoris", "Favoriten", "Favoritos", "Preferiti", "Favoritos", "Избранное", "Favorieten", "Ulubione", "Favoriter"],
       ["最近访问", "Recent", "最近のアクセス", "최근 방문", "Récents", "Zuletzt besucht", "Recientes", "Recenti", "Recentes", "Недавние", "Recent", "Ostatnie", "Senaste"],
       ["搜索", "Search", "検索", "검색", "Rechercher", "Suchen", "Buscar", "Cerca", "Pesquisar", "Поиск", "Zoeken", "Szukaj", "Sök"],
+      ["推荐站点", "Suggest a site", "サイトを推薦", "사이트 추천", "Proposer un site", "Seite vorschlagen", "Sugerir un sitio", "Suggerisci un sito", "Sugerir site", "Предложить сайт", "Site voorstellen", "Zaproponuj stronę", "Föreslå en sida"],
+      ["推荐站点 / 报告失效", "Suggest a site / report a dead link", "サイト推薦 / リンク切れ報告", "사이트 추천 / 깨진 링크 신고", "Proposer un site / signaler un lien mort", "Seite vorschlagen / toten Link melden", "Sugerir sitio / reportar enlace roto", "Suggerisci sito / segnala link rotto", "Sugerir site / reportar link morto", "Предложить сайт / сообщить о битой ссылке", "Site voorstellen / dode link melden", "Zaproponuj stronę / zgłoś martwy link", "Föreslå sida / rapportera död länk"],
+      ["提交审核", "Submit for review", "審査に提出", "검토 제출", "Soumettre", "Zur Prüfung senden", "Enviar a revisión", "Invia per revisione", "Enviar para revisão", "Отправить на проверку", "Indienen ter beoordeling", "Wyślij do weryfikacji", "Skicka för granskning"],
       ["收进一页", "all on one page", "すべてを1ページに", "한 페이지에 모두", "tout sur une page", "alles auf einer Seite", "todo en una página", "tutto in una pagina", "tudo numa página", "всё на одной странице", "alles op één pagina", "wszystko na jednej stronie", "allt på en sida"],
       ["德国", "Germany", "ドイツ", "독일", "Allemagne", "Deutschland", "Alemania", "Germania", "Alemanha", "Германия", "Duitsland", "Niemcy", "Tyskland"],
       ["中国", "China", "中国", "중국", "Chine", "China", "China", "Cina", "China", "Китай", "China", "Chiny", "Kina"],
@@ -2458,3 +2461,60 @@
       }
     }).catch(function () {});
   })();
+
+(function () {
+  var open = document.getElementById("submitOpen"), modal = document.getElementById("submitModal");
+  if (!open || !modal) return;
+  open.addEventListener("click", function (e) { e.preventDefault(); modal.classList.add("open"); modal.setAttribute("aria-hidden", "false"); });
+  document.getElementById("submitClose").addEventListener("click", function () { modal.classList.remove("open"); });
+  modal.addEventListener("click", function (e) { if (e.target === modal) modal.classList.remove("open"); });
+  document.getElementById("submitSend").addEventListener("click", async function () {
+    var msg = document.getElementById("submitMsg");
+    msg.textContent = "提交中…";
+    try {
+      var r = await fetch("/api/submit", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ type: document.getElementById("submitType").value,
+          title: document.getElementById("submitTitle").value,
+          url: document.getElementById("submitUrl").value,
+          desc: document.getElementById("submitDesc").value }) });
+      var d = await r.json();
+      msg.textContent = d.ok ? "已收到，审核通过后上架，谢谢！" : (d.error || "提交失败");
+      if (d.ok) setTimeout(function () { modal.classList.remove("open"); }, 1500);
+    } catch (e) { msg.textContent = "网络错误，请重试"; }
+  });
+  var subsBtn = document.getElementById("subsBtn");
+  if (subsBtn) subsBtn.addEventListener("click", async function () {
+    var box = document.getElementById("adminExtra");
+    box.style.display = "block"; box.textContent = "加载中…";
+    try {
+      var pwd = sessionStorage.getItem("sky_glob_admin_pwd") || "";
+      var r = await fetch("/api/admin/submissions", { headers: { Authorization: "Bearer " + pwd } });
+      var d = await r.json();
+      if (!d.ok) { box.textContent = d.error || "加载失败"; return; }
+      var pend = d.submissions.filter(function (x) { return x.status === "pending"; });
+      if (!pend.length) { box.textContent = "没有待审提交（共 " + d.submissions.length + " 条记录）"; return; }
+      box.innerHTML = "";
+      pend.forEach(function (x) {
+        var row = document.createElement("div");
+        row.style.cssText = "display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap;";
+        var label = document.createElement("span");
+        label.textContent = (x.type === "report" ? "🚩 " : "🌐 ") + x.title + " · " + x.url + (x.desc ? " · " + x.desc : "");
+        row.appendChild(label);
+        ["approve", "reject"].forEach(function (act) {
+          var b = document.createElement("button");
+          b.className = "mini-btn"; b.textContent = act === "approve" ? "收录" : "忽略";
+          b.addEventListener("click", async function () {
+            var cat = act === "approve" && x.type === "site" ? prompt("收录到哪个分类？（AI 与开发/云与域名/网络与代理/实用工具/创作与灵感）", "实用工具") : "";
+            if (act === "approve" && x.type === "site" && cat === null) return;
+            await fetch("/api/admin/submissions/action", { method: "POST",
+              headers: { "content-type": "application/json", Authorization: "Bearer " + pwd },
+              body: JSON.stringify({ id: x.id, action: act, category: cat }) });
+            row.remove();
+          });
+          row.appendChild(b);
+        });
+        box.appendChild(row);
+      });
+    } catch (e) { box.textContent = "网络错误"; }
+  });
+})();

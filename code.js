@@ -362,6 +362,11 @@ const DEFAULT_CONFIG = {
   ],
 };
 
+async function sha256hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 function getKV(env) {
   return env.SKY_GLOB_KV || env.SKY_GLOB_DATA || null;
 }
@@ -378,6 +383,7 @@ const KV_KEYS = {
   loginLog: "sky_glob_login_log",
   syncRecent: "sky_glob_sync_recent",
   syncOrder: "sky_glob_sync_order",
+  submissions: "sky_glob_submissions",
 };
 
 
@@ -421,8 +427,8 @@ const ASSETS = {
   "/assets/og-seo-indexing-guide.png": { type: "image/png" },
   "/assets/og-telegram-alert-bot.png": { type: "image/png" },
   "/assets/og-vps-buying-guide.png": { type: "image/png" },
-  "/assets/site-v73.css": { type: "text/css; charset=utf-8" },
-  "/assets/app-v73.js": { type: "text/javascript; charset=utf-8" },
+  "/assets/site-v74.css": { type: "text/css; charset=utf-8" },
+  "/assets/app-v74.js": { type: "text/javascript; charset=utf-8" },
   "/assets/icon-180.png": {
     type: "image/png",
   },
@@ -1093,7 +1099,7 @@ export default {
 
     if (url.pathname === "/sw.js" && (method === "GET" || method === "HEAD")) {
       const sw = [
-        "const CACHE='sky-glob-v73';",
+        "const CACHE='sky-glob-v74';",
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/assets/icon-192.png','/assets/hero-poster.jpg'])).then(()=>self.skipWaiting()))});",
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
         "self.addEventListener('fetch',e=>{",
@@ -1223,6 +1229,64 @@ export default {
       } catch (e) {
         return jsonRes({ ok: false }, 502);
       }
+    }
+
+
+    if (url.pathname === "/api/submit" && method === "POST") {
+      const kv = getKV(env);
+      if (!kv) return jsonRes({ ok: false, error: "未绑定 KV" }, 400);
+      const body = await request.json().catch(() => ({}));
+      const type = body.type === "report" ? "report" : "site";
+      const title = String(body.title || "").trim().slice(0, 80);
+      const desc = String(body.desc || "").trim().slice(0, 200);
+      let u = null;
+      try { u = new URL(String(body.url || "").trim()); } catch (e) {}
+      if (!u || (u.protocol !== "https:" && u.protocol !== "http:") || !title)
+        return jsonRes({ ok: false, error: "请填写站点名称和有效链接" }, 400);
+      const ip = request.headers.get("cf-connecting-ip") || "";
+      const rlKey = "submit_rl:" + (await sha256hex(ip)).slice(0, 16);
+      const rl = parseInt((await kv.get(rlKey).catch(() => null)) || "0", 10);
+      if (rl >= 5) return jsonRes({ ok: false, error: "提交太频繁，明天再来" }, 429);
+      await kv.put(rlKey, String(rl + 1), { expirationTtl: 86400 }).catch(() => {});
+      const list = JSON.parse((await kv.get(KV_KEYS.submissions).catch(() => null)) || "[]");
+      const item = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        type, title, url: u.href, desc, at: new Date().toISOString(), status: "pending" };
+      list.unshift(item);
+      await kv.put(KV_KEYS.submissions, JSON.stringify(list.slice(0, 200)));
+      await sendTelegram(env, (type === "report" ? "🚩 失效报告：" : "🌐 新站点推荐：") + title + "\n" + u.href + (desc ? "\n" + desc : "") + "\n后台控制台可审核").catch(() => {});
+      return jsonRes({ ok: true });
+    }
+
+    if (url.pathname === "/api/admin/submissions" && method === "GET") {
+      if (!isAuthorized(request, env)) return jsonRes({ ok: false, error: "未授权" }, 401);
+      const kv = getKV(env);
+      const list = kv ? JSON.parse((await kv.get(KV_KEYS.submissions).catch(() => null)) || "[]") : [];
+      return jsonRes({ ok: true, submissions: list });
+    }
+
+    if (url.pathname === "/api/admin/submissions/action" && method === "POST") {
+      if (!isAuthorized(request, env)) return jsonRes({ ok: false, error: "未授权" }, 401);
+      const kv = getKV(env);
+      if (!kv) return jsonRes({ ok: false, error: "未绑定 KV" }, 400);
+      const body = await request.json().catch(() => ({}));
+      const list = JSON.parse((await kv.get(KV_KEYS.submissions).catch(() => null)) || "[]");
+      const item = list.find((x) => x.id === body.id);
+      if (!item) return jsonRes({ ok: false, error: "不存在" }, 404);
+      if (body.action === "approve" && item.type === "site") {
+        const cfg = JSON.parse((await kv.get(KV_KEYS.config).catch(() => null)) || "null") || DEFAULT_CONFIG;
+        const cats = (cfg.categories || []).map((c) => c.name || c);
+        const cat = cats.includes(body.category) ? body.category : (cats[0] || "实用工具");
+        if (!cfg.links.some((l) => l.url === item.url)) {
+          await backupConfig(env);
+          cfg.links.push({ title: item.title, desc: item.desc || item.title, url: item.url, category: cat, badge: "新", accent: "#fbbf24" });
+          cfg._updatedAt = new Date().toISOString();
+          await kv.put(KV_KEYS.config, JSON.stringify(cfg));
+          await sendTelegram(env, "✅ 已收录推荐站点：" + item.title + "（" + cat + "）").catch(() => {});
+        }
+      }
+      item.status = body.action === "approve" ? "approved" : "rejected";
+      await kv.put(KV_KEYS.submissions, JSON.stringify(list));
+      return jsonRes({ ok: true });
     }
 
     if (url.pathname === "/api/admin/settings" && method === "GET") {
@@ -1864,8 +1928,8 @@ function renderHTML(config, edge, cloud) {
       } catch (e) {}
     })();
   </script>
-  <link rel="preload" href="/assets/app-v73.js" as="script" />
-  <link rel="stylesheet" href="/assets/site-v73.css" />
+  <link rel="preload" href="/assets/app-v74.js" as="script" />
+  <link rel="stylesheet" href="/assets/site-v74.css" />
 </head>
 <body>
   <div class="intro-overlay" id="introOverlay" aria-hidden="true">
@@ -2021,6 +2085,7 @@ function renderHTML(config, edge, cloud) {
         <a href="/guides">建站指南</a> · <a href="/novel">连载小说《觉醒协议》</a>
         <a href="/about">关于</a>
         <a href="/service">代部署</a>
+        <a href="#" id="submitOpen">推荐站点</a>
         <a href="/advertise">广告招商</a>
         <a href="/status">状态</a>
         <a href="/changelog">更新日志</a>
@@ -2032,6 +2097,20 @@ function renderHTML(config, edge, cloud) {
     </footer>
   </main>
 
+
+  <div class="modal-mask" id="submitModal" aria-hidden="true">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-head"><h3>推荐站点 / 报告失效</h3><button class="mini-btn" type="button" id="submitClose">关闭</button></div>
+      <div class="form-row" style="flex-direction:column;align-items:stretch;">
+        <select class="field" id="submitType"><option value="site">推荐新站点</option><option value="report">报告失效链接</option></select>
+        <input class="field" id="submitTitle" placeholder="站点名称" maxlength="80" />
+        <input class="field" id="submitUrl" placeholder="https://..." maxlength="300" />
+        <input class="field" id="submitDesc" placeholder="一句话介绍（可选）" maxlength="200" />
+        <button class="mini-btn" type="button" id="submitSend">提交审核</button>
+        <div id="submitMsg" class="status-tip"></div>
+      </div>
+    </div>
+  </div>
   <div class="modal-mask" id="adminModal" aria-hidden="true">
     <div class="modal">
       <div class="modal-header">
@@ -2104,6 +2183,7 @@ function renderHTML(config, edge, cloud) {
             <button class="mini-btn" type="button" id="versionsBtn">查看配置版本</button>
             <button class="mini-btn" type="button" id="loginLogBtn">登录日志</button>
             <button class="mini-btn" type="button" id="statsBtn">使用统计</button>
+            <button class="mini-btn" type="button" id="subsBtn">访客提交</button>
           </div>
           <div id="adminExtra" class="status-tip" style="display:none; white-space:pre-wrap;"></div>
         </div>
@@ -2248,7 +2328,7 @@ function renderHTML(config, edge, cloud) {
     let smartSort = loadJSON(STORAGE_KEYS.sortMode, true);
     let activeCategory = ${JSON.stringify(page ? page.cat : "全部")};
   </script>
-  <script src="/assets/app-v73.js"></script>
+  <script src="/assets/app-v74.js"></script>
 </body>
 </html>`;
 }
