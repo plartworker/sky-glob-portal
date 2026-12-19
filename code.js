@@ -890,13 +890,58 @@ async function loadArticles(env, kind) {
   } catch (e) {}
   return fallback;
 }
-async function trackVisit(env, path) {
+function classifySource(request) {
+  try {
+    const u = new URL(request.url);
+    const utm = u.searchParams.get("utm_source");
+    if (utm) return utm.toLowerCase().slice(0, 40);
+    const ref = request.headers.get("referer") || "";
+    if (!ref) return "direct";
+    const host = new URL(ref).hostname.toLowerCase();
+    if (host.endsWith("pbizk.com") || host.endsWith("loc.cc")) return "internal";
+    const map = [
+      ["google.", "google"], ["bing.", "bing"], ["baidu.", "baidu"],
+      ["zhihu.", "zhihu"], ["juejin.", "juejin"], ["okjike.", "jike"],
+      ["github.", "github"], ["producthunt.", "producthunt"],
+      ["ycombinator.", "hackernews"], ["t.me", "telegram"], ["telegram.", "telegram"],
+      ["devhunt.", "devhunt"], ["peerpush.", "peerpush"], ["tinylaunch.", "tinylaunch"],
+      ["alternativeto.", "alternativeto"], ["duckduckgo.", "duckduckgo"],
+      ["v2ex.", "v2ex"], ["twitter.", "x"], ["x.com", "x"],
+    ];
+    for (const [k, v] of map) if (host.includes(k)) return v;
+    return host.slice(0, 60);
+  } catch (e) { return "direct"; }
+}
+async function trackVisit(env, path, request) {
   const day = new Date().toISOString().slice(0, 10);
   if (env.SKY_GLOB_DB) {
     try {
-      await env.SKY_GLOB_DB.prepare(
-        "INSERT INTO stats(day,path,pv) VALUES(?,?,1) ON CONFLICT(day,path) DO UPDATE SET pv=pv+1"
-      ).bind(day, path).run();
+      const stmts = [
+        env.SKY_GLOB_DB.prepare(
+          "INSERT INTO stats(day,path,pv) VALUES(?,?,1) ON CONFLICT(day,path) DO UPDATE SET pv=pv+1"
+        ).bind(day, path),
+      ];
+      if (request) {
+        const ua = request.headers.get("user-agent") || "";
+        const isBot = /bot|crawl|spider|slurp|headless|curl|wget|python|go-http/i.test(ua);
+        const device = isBot ? "bot" : (/mobile|android|iphone|ipad/i.test(ua) ? "mobile" : "desktop");
+        const country = (request.cf && request.cf.country) || "??";
+        const dims = [["source", classifySource(request)], ["country", country], ["device", device]];
+        for (const [dim, val] of dims) {
+          stmts.push(env.SKY_GLOB_DB.prepare(
+            "INSERT INTO analytics(day,dim,val,n) VALUES(?,?,?,1) ON CONFLICT(day,dim,val) DO UPDATE SET n=n+1"
+          ).bind(day, dim, val));
+        }
+        if (!isBot) {
+          const ip = request.headers.get("cf-connecting-ip") || "";
+          const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(day + "|" + ip + "|" + ua));
+          const hash = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+          stmts.push(env.SKY_GLOB_DB.prepare(
+            "INSERT OR IGNORE INTO visitors(day,hash) VALUES(?,?)"
+          ).bind(day, hash));
+        }
+      }
+      await env.SKY_GLOB_DB.batch(stmts);
       return;
     } catch (e) {}
   }
@@ -1016,7 +1061,7 @@ export default {
 
     if (url.pathname === "/sw.js" && (method === "GET" || method === "HEAD")) {
       const sw = [
-        "const CACHE='sky-glob-v66';",
+        "const CACHE='sky-glob-v67';",
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/assets/icon-192.png','/assets/hero-poster.jpg'])).then(()=>self.skipWaiting()))});",
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
         "self.addEventListener('fetch',e=>{",
@@ -1267,7 +1312,7 @@ export default {
         "<h2>同类站点</h2><ul>" +
         related.map((l) => "<li><a href=\"/site/" + siteSlug(l) + "\">" + escapeHtml(l.title) + "</a> - " + escapeHtml(l.desc) + "</li>").join("") +
         "</ul>";
-      if (ctx) ctx.waitUntil(trackVisit(env, "/site/" + slug));
+      if (ctx) ctx.waitUntil(trackVisit(env, "/site/" + slug, request));
       return new Response(simplePage(
         link.title + " 入口与介绍 · Sky Glob 导航台",
         link.desc + "。Sky Glob 精选收录 " + link.title + "（" + domain + "），一键直达。",
@@ -1297,7 +1342,7 @@ export default {
         "document.getElementById('chips').addEventListener('click',function(e){if(e.target.tagName!=='BUTTON')return;cat=e.target.dataset.cat;" +
         "[].forEach.call(this.children,function(b){b.classList.toggle('on',b===e.target);});apply();});" +
         "document.getElementById('gsearch').addEventListener('input',function(){q=this.value.trim();apply();});})();</" + "script>";
-      if (ctx) ctx.waitUntil(trackVisit(env, "/guides"));
+      if (ctx) ctx.waitUntil(trackVisit(env, "/guides", request));
       return new Response(simplePage(en ? "Site Guides · Sky Glob" : "建站指南 · Sky Glob 导航台",
         en ? "Practical guides on domain registration, DNS, VPS buying, HTTPS certificates, Cloudflare Workers deployment and domain migration." : "域名注册、DNS 解析、VPS 选购、HTTPS 证书、Cloudflare Workers 部署与域名迁移的实操指南。",
         "https://pbizk.com" + P + "/guides", body, en ? "en" : "zh"),
@@ -1322,7 +1367,7 @@ export default {
           "</div>" +
           "<h2>" + (en ? "Keep reading" : "继续阅读") + "</h2><ul>" + others.map((x) => "<li><a href=\"" + P + "/guides/" + x.slug + "\">" + escapeHtml(x.title) + "</a></li>").join("") + "</ul>" +
           backbar;
-        if (ctx) ctx.waitUntil(trackVisit(env, "/guides/" + g.slug));
+        if (ctx) ctx.waitUntil(trackVisit(env, "/guides/" + g.slug, request));
         return new Response(simplePage(g.title + (en ? " · Sky Glob Site Guides" : " · Sky Glob 建站指南"), g.desc,
           "https://pbizk.com" + P + "/guides/" + g.slug, body, en ? "en" : "zh"),
           { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
@@ -1338,7 +1383,7 @@ export default {
       const body = "<p class=\"eyebrow\">" + (en ? "AWAKENING PROTOCOL · A SERIAL NOVEL" : NOVEL.sub) + "</p><h1>" + (en ? NV.title : "《" + NV.title + "》") + "</h1><p class=\"lead\">" + NV.intro + "</p>"
         + "<div class=\"guide-grid\" style=\"margin-top:28px\">" + cards + "</div>"
         + "<div class=\"foot\"><a class=\"backbtn\" href=\"/\">" + (en ? "Back to Sky Glob" : "回到导航台") + "</a> <a class=\"backbtn ghost\" href=\"" + P + "/guides\">" + (en ? "Site Guides" : "建站指南") + "</a></div>";
-      if (ctx) ctx.waitUntil(trackVisit(env, P + "/novel"));
+      if (ctx) ctx.waitUntil(trackVisit(env, P + "/novel", request));
       return new Response(simplePage(en ? NV.title + " · A Serial Novel · Sky Glob" : "《" + NV.title + "》连载 · Sky Glob", NV.intro, "https://pbizk.com" + P + "/novel", body, en ? "en" : "zh"),
         { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
     }
@@ -1357,7 +1402,7 @@ export default {
           + (prev ? "<a class=\"pn\" href=\"" + P + "/novel/" + prev.slug + "\"><span class=\"meta\">" + (en ? "← Previous chapter" : "← 上一章") + "</span><b>" + escapeHtml(prev.no + " · " + prev.title) + "</b></a>" : "<span></span>")
           + (next ? "<a class=\"pn next\" href=\"" + P + "/novel/" + next.slug + "\"><span class=\"meta\">" + (en ? "Next chapter →" : "下一章 →") + "</span><b>" + escapeHtml(next.no + " · " + next.title) + "</b></a>" : "<a class=\"pn next\" href=\"" + P + "/novel\"><span class=\"meta\">" + (en ? "Ongoing →" : "连载中 →") + "</span><b>" + (en ? "Next chapter coming soon" : "下一章敬请期待") + "</b></a>")
           + "</div>" + backbar;
-        if (ctx) ctx.waitUntil(trackVisit(env, "/novel/" + c.slug));
+        if (ctx) ctx.waitUntil(trackVisit(env, "/novel/" + c.slug, request));
         return new Response(simplePage(c.no + " " + c.title + (en ? " · " + NV.title : " · 《" + NV.title + "》"), NV.intro, "https://pbizk.com" + P + "/novel/" + c.slug, body, en ? "en" : "zh"),
           { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
       }
@@ -1381,7 +1426,7 @@ export default {
         "<p><strong>年度维护 ¥800</strong>：全年巡检、死链清理、故障修复与小更新。</p></div>" +
         "<p>联系同上：Telegram @SKY_GLOB · 邮箱 j2eework@hotmail.com</p>" +
         "<p><a href=\"/\">回到导航台 →</a></p>";
-      if (ctx) ctx.waitUntil(trackVisit(env, "/advertise"));
+      if (ctx) ctx.waitUntil(trackVisit(env, "/advertise", request));
       return new Response(simplePage("广告招商 · Sky Glob 导航台", "Sky Glob 开发者导航台广告招商：侧边栏赞助位 ¥99/月起、卡片推荐位 ¥199/月起，精准触达云服务与 AI 工具用户；另提供同款导航站与域名探针监控代部署服务。",
         "https://pbizk.com/advertise", body),
         { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
@@ -1455,7 +1500,29 @@ export default {
         }
         days.push({ date: d, pv, paths });
       }
-      return jsonRes({ ok: true, days });
+      let analytics = null;
+      if (env.SKY_GLOB_DB) {
+        try {
+          const since = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+          const agg = async (sql, bind) => {
+            const { results } = await env.SKY_GLOB_DB.prepare(sql).bind(...bind).all();
+            return results || [];
+          };
+          const byDim = async (dim) => agg(
+            "SELECT val, SUM(n) AS n FROM analytics WHERE day>=? AND dim=? GROUP BY val ORDER BY n DESC LIMIT 15",
+            [since, dim]);
+          analytics = {
+            since,
+            sources: await byDim("source"),
+            countries: await byDim("country"),
+            devices: await byDim("device"),
+            uv: await agg("SELECT day, COUNT(*) AS n FROM visitors WHERE day>=? GROUP BY day ORDER BY day", [since]),
+            topPaths: await agg(
+              "SELECT path, SUM(pv) AS pv FROM stats WHERE day>=? GROUP BY path ORDER BY pv DESC LIMIT 15", [since]),
+          };
+        } catch (e) {}
+      }
+      return jsonRes({ ok: true, days, analytics });
     }
 
     if (url.pathname === "/api/state" && method === "GET") {
@@ -1607,7 +1674,7 @@ export default {
     }
 
     const state = await loadState(env);
-    if (ctx && method === "GET") ctx.waitUntil(trackVisit(env, url.pathname));
+    if (ctx && method === "GET") ctx.waitUntil(trackVisit(env, url.pathname, request));
     return new Response(
       renderHTML(state.config, edgeInfo, {
         page: categoryPage ? { ...categoryPage, path: url.pathname } : enPage,
@@ -4440,7 +4507,22 @@ function renderHTML(config, edge, cloud) {
         const res = await fetch("/api/admin/stats", { headers: { Authorization: "Bearer " + adminPassword } });
         const data = await res.json();
         if (data.ok) {
-          showExtra("最近 7 天访问量（PV）\\n" + data.days.map((d) => d.date + "  " + d.pv).join("\\n"));
+          var lines = ["最近 7 天 PV / UV"];
+          var uvMap = {};
+          if (data.analytics) data.analytics.uv.forEach((r) => { uvMap[r.day] = r.n; });
+          data.days.forEach((d) => lines.push(d.date + "  PV " + d.pv + "  UV " + (uvMap[d.date] || 0)));
+          if (data.analytics) {
+            var sec = (title, rows, key) => {
+              lines.push("", title);
+              if (!rows.length) lines.push("（暂无数据，新统计从今天开始）");
+              rows.forEach((r) => lines.push("  " + r[key] + "  " + (r.n !== undefined ? r.n : r.pv)));
+            };
+            sec("来源（7天）", data.analytics.sources, "val");
+            sec("国家/地区（7天）", data.analytics.countries, "val");
+            sec("设备（7天）", data.analytics.devices, "val");
+            sec("热门页面（7天）", data.analytics.topPaths, "path");
+          }
+          showExtra(lines.join("\\n"));
           return;
         }
       } catch (e) {}
