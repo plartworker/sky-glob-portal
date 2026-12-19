@@ -414,6 +414,14 @@ const ASSETS = {
   "/assets/og-domain-migration-seo.png": { type: "image/png" },
   "/assets/og-en-cloudflare-free-tier-guide.png": { type: "image/png" },
   "/assets/og-domain-probe-guide.png": { type: "image/png" },
+  "/assets/og-novel-chapter-1.png": { type: "image/png" },
+  "/assets/og-novel-en-chapter-1.png": { type: "image/png" },
+  "/assets/og-novel-chapter-2.png": { type: "image/png" },
+  "/assets/og-novel-en-chapter-2.png": { type: "image/png" },
+  "/assets/og-novel-chapter-3.png": { type: "image/png" },
+  "/assets/og-novel-en-chapter-3.png": { type: "image/png" },
+  "/assets/og-novel-chapter-4.png": { type: "image/png" },
+  "/assets/og-novel-en-chapter-4.png": { type: "image/png" },
   "/assets/og-en-domain-probe-guide.png": { type: "image/png" },
   "/assets/og-en-cloudflare-workers-nav-site.png": { type: "image/png" },
   "/assets/og-en-dns-records-explained.png": { type: "image/png" },
@@ -429,8 +437,8 @@ const ASSETS = {
   "/assets/og-seo-indexing-guide.png": { type: "image/png" },
   "/assets/og-telegram-alert-bot.png": { type: "image/png" },
   "/assets/og-vps-buying-guide.png": { type: "image/png" },
-  "/assets/site-v89.css": { type: "text/css; charset=utf-8" },
-  "/assets/app-v89.js": { type: "text/javascript; charset=utf-8" },
+  "/assets/site-v90.css": { type: "text/css; charset=utf-8" },
+  "/assets/app-v90.js": { type: "text/javascript; charset=utf-8" },
   "/assets/icon-180.png": {
     type: "image/png",
   },
@@ -1147,7 +1155,7 @@ export default {
 
     if (url.pathname === "/sw.js" && (method === "GET" || method === "HEAD")) {
       const sw = [
-        "const CACHE='sky-glob-v89';",
+        "const CACHE='sky-glob-v90';",
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/assets/icon-192.png','/assets/hero-poster.jpg'])).then(()=>self.skipWaiting()))});",
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
         "self.addEventListener('fetch',e=>{",
@@ -1570,7 +1578,7 @@ export default {
           + (next ? "<a class=\"pn next\" href=\"" + P + "/novel/" + next.slug + "\"><span class=\"meta\">" + (en ? "Next chapter →" : "下一章 →") + "</span><b>" + escapeHtml(next.no + " · " + next.title) + "</b></a>" : "<a class=\"pn next\" href=\"" + P + "/novel\"><span class=\"meta\">" + (en ? "Ongoing →" : "连载中 →") + "</span><b>" + (en ? "Next chapter coming soon" : "下一章敬请期待") + "</b></a>")
           + "</div>" + backbar;
         if (ctx) ctx.waitUntil(trackVisit(env, "/novel/" + c.slug, request));
-        return new Response(simplePage(c.no + " " + c.title + (en ? " · " + NV.title : " · 《" + NV.title + "》"), NV.intro, "https://pbizk.com" + P + "/novel/" + c.slug, body, en ? "en" : "zh"),
+        return new Response(simplePage(c.no + " " + c.title + (en ? " · " + NV.title : " · 《" + NV.title + "》"), NV.intro, "https://pbizk.com" + P + "/novel/" + c.slug, body, en ? "en" : "zh", { ogImage: "https://pbizk.com/assets/og-novel" + (en ? "-en" : "") + "-" + c.slug + ".png" }),
           { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
       }
     }
@@ -1614,7 +1622,18 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
         en ? "Deployment Service · Sky Glob" : "代部署服务 · Sky Glob 导航台",
         en ? "Get your own start page or domain-monitoring system deployed on Cloudflare Workers, zero server cost. Basic ¥150, Standard ¥350, yearly maintenance ¥800."
            : "同款导航站与域名探针监控代部署：Cloudflare Workers 零服务器成本，基础版 ¥150、标准版 ¥350、年度维护 ¥800，部署在你自己的账号里。",
-        "https://pbizk.com" + url.pathname, body, en ? "en" : "zh"),
+        "https://pbizk.com" + url.pathname, body, en ? "en" : "zh", { jsonLd: [{
+          "@context": "https://schema.org", "@type": "FAQPage",
+          "mainEntity": (en ? [
+            ["How much does deployment cost?", "Basic ¥150, Standard ¥350, yearly maintenance ¥800. Cloudflare free tier covers hosting, so there is no server bill."],
+            ["Whose account is it deployed to?", "Your own Cloudflare account. You create the account and API token; credentials stay with you."],
+            ["What if I have no domain?", "Start on a free subdomain, bind your own domain later."]
+          ] : [
+            ["代部署多少钱？", "基础版 ¥150、标准版 ¥350、年度维护 ¥800。托管走 Cloudflare 免费额度，没有服务器账单。"],
+            ["部署在谁的账号里？", "你自己的 Cloudflare 账号。你创建账号和 API Token，凭据始终在你手里。"],
+            ["没有域名怎么办？", "可以先用免费子域名跑起来，以后再绑自己的域名。"]
+          ]).map((qa) => ({ "@type": "Question", "name": qa[0], "acceptedAnswer": { "@type": "Answer", "text": qa[1] } }))
+        }] }),
         { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
     }
 
@@ -2042,7 +2061,8 @@ function renderHTML(config, edge, cloud) {
   <script>
     (function () {
       try {
-        var mode = localStorage.getItem("sky_glob_mode");
+        var mode = new URLSearchParams(location.search).get("mode");
+        if (mode !== "lite" && mode !== "full") mode = localStorage.getItem("sky_glob_mode");
         if (!mode) {
           var today = new Date().toDateString();
           var visits = parseInt(localStorage.getItem("sky_glob_visits") || "0", 10);
@@ -2069,8 +2089,8 @@ function renderHTML(config, edge, cloud) {
       } catch (e) {}
     })();
   </script>
-  <link rel="preload" href="/assets/app-v89.js" as="script" />
-  <link rel="stylesheet" href="/assets/site-v89.css" />
+  <link rel="preload" href="/assets/app-v90.js" as="script" />
+  <link rel="stylesheet" href="/assets/site-v90.css" />
 </head>
 <body>
   <div class="intro-overlay" id="introOverlay" aria-hidden="true">
@@ -2488,7 +2508,7 @@ function renderHTML(config, edge, cloud) {
     let smartSort = loadJSON(STORAGE_KEYS.sortMode, true);
     let activeCategory = ${JSON.stringify(page ? page.cat : "全部")};
   </script>
-  <script src="/assets/app-v89.js"></script>
+  <script src="/assets/app-v90.js"></script>
 </body>
 </html>`;
 }

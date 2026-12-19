@@ -1193,6 +1193,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 ;
   (function () {
     var DICT = [
+      ["边缘在线", "Edge online", "エッジオンライン", "엣지 온라인", "Edge en ligne", "Edge online", "Edge en línea", "Edge online", "Edge online", "Edge онлайн", "Edge online", "Edge online", "Edge online"],
+      ["个站点", "sites", "サイト", "개 사이트", "sites", "Sites", "sitios", "siti", "sites", "сайтов", "sites", "stron", "sajter"],
+      ["套皮肤", "Skins", "スキン", "스킨", "Thèmes", "Designs", "Temas", "Temi", "Temas", "Тем", "Thema's", "Motywy", "Teman"],
       ["连载小说《觉醒协议》", "Novel: Awakening Protocol", "連載小説『覚醒プロトコル』", "연재소설 《각성 프로토콜》", "Roman : Protocole d'éveil", "Roman: Erwachungsprotokoll", "Novela: Protocolo del despertar", "Romanzo: Protocollo del risveglio", "Romance: Protocolo do Despertar", "Роман «Протокол пробуждения»", "Roman: Ontwakingsprotocol", "Powieść: Protokół przebudzenia", "Roman: Uppvaknandeprotokollet"],
       ["嵌入徽章", "Embed badge", "バッジを埋め込む", "배지 삽입", "Badge à intégrer", "Badge einbetten", "Insignia para insertar", "Badge da incorporare", "Selo para incorporar", "Встроить значок", "Badge insluiten", "Osadź odznakę", "Bädda in märke"],
       ["＋ 收藏到 Sky Glob", "＋ Bookmark to Sky Glob", "＋ Sky Glob にブックマーク", "＋ Sky Glob에 북마크", "＋ Marquer dans Sky Glob", "＋ Zu Sky Glob", "＋ Guardar en Sky Glob", "＋ Salva in Sky Glob", "＋ Salvar no Sky Glob", "＋ В Sky Glob", "＋ Naar Sky Glob", "＋ Do Sky Glob", "＋ Till Sky Glob"],
