@@ -986,7 +986,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         const span = document.createElement("span");
         span.className = "weather-chip";
         span.title = uiLang === "zh" ? "三天预报" : "3-day forecast";
-        span.textContent = "📍 " + cityName + " " + (icons[d.code] || "") + " " + d.temp + "°C ▾";
+        span.textContent = "📍 " + cityName + (d.temp == null ? "" : " " + (icons[d.code] || "") + " " + d.temp + "°C") + " ▾";
         if (d.daily && d.daily.length) {
           const labels = uiLang === "zh" ? ["今天", "明天", "后天"] : ["Today", "Tomorrow", "Day after"];
           const pop = document.createElement("div");
@@ -1193,7 +1193,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 ;
   (function () {
     var DICT = [];
-    var DICT_VER = "v94";
+    var DICT_VER = "v100";
     var dictCache = {};
     function loadDict(l, cb) {
       if (l === "zh") { DICT = []; cb && cb(); return; }

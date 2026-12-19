@@ -437,8 +437,8 @@ const ASSETS = {
   "/assets/og-seo-indexing-guide.png": { type: "image/png" },
   "/assets/og-telegram-alert-bot.png": { type: "image/png" },
   "/assets/og-vps-buying-guide.png": { type: "image/png" },
-  "/assets/site-v94.css": { type: "text/css; charset=utf-8" },
-  "/assets/app-v94.js": { type: "text/javascript; charset=utf-8" },
+  "/assets/site-v100.css": { type: "text/css; charset=utf-8" },
+  "/assets/app-v100.js": { type: "text/javascript; charset=utf-8" },
   "/assets/icon-180.png": {
     type: "image/png",
   },
@@ -1093,7 +1093,7 @@ export default {
     if (url.pathname === "/sitemap.xml" && (method === "GET" || method === "HEAD")) {
       const today = new Date().toISOString().slice(0, 10);
       const state = await loadState(env);
-      const urls = ["https://pbizk.com/",
+      const urls = ["https://pbizk.com/", "https://ip.pbizk.com/", "https://ip.pbizk.com/dns", "https://ip.pbizk.com/port", "https://ip.pbizk.com/speed", "https://ip.pbizk.com/api-doc", "https://ip.pbizk.com/tools", "https://ip.pbizk.com/tools/json", "https://ip.pbizk.com/tools/qr", "https://ip.pbizk.com/tools/subnet", "https://ip.pbizk.com/tools/codec", "https://ip.pbizk.com/tools/password",
         ...Object.keys(CATEGORY_PAGES).map((x) => "https://pbizk.com" + x),
         "https://pbizk.com/about", "https://pbizk.com/en/about", "https://pbizk.com/advertise", "https://pbizk.com/service", "https://pbizk.com/en/service", "https://pbizk.com/status",
         "https://pbizk.com/changelog", "https://pbizk.com/badge", "https://pbizk.com/subscribe", "https://pbizk.com/en", "https://pbizk.com/guides",
@@ -1158,7 +1158,7 @@ export default {
 
     if (url.pathname === "/sw.js" && (method === "GET" || method === "HEAD")) {
       const sw = [
-        "const CACHE='sky-glob-v94';",
+        "const CACHE='sky-glob-v100';",
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/assets/icon-192.png','/assets/hero-poster.jpg'])).then(()=>self.skipWaiting()))});",
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
         "self.addEventListener('fetch',e=>{",
@@ -2105,9 +2105,9 @@ function renderHTML(config, edge, cloud) {
       } catch (e) {}
     })();
   </script>
-  <link rel="preload" href="/assets/site-v94.css" as="style" />
-  <link rel="preload" href="/assets/app-v94.js" as="script" />
-  <link rel="stylesheet" href="/assets/site-v94.css" />
+  <link rel="preload" href="/assets/site-v100.css" as="style" />
+  <link rel="preload" href="/assets/app-v100.js" as="script" />
+  <link rel="stylesheet" href="/assets/site-v100.css" />
 </head>
 <body>
   <div class="intro-overlay" id="introOverlay" aria-hidden="true">
@@ -2167,8 +2167,6 @@ function renderHTML(config, edge, cloud) {
         <h1>${(() => { const parts = escapeHtml(config.headline).split("，"); return parts.length > 1
           ? '<span class="h1-a">' + parts[0] + '</span><span class="h1-b"><span class="en-one">ONE</span><span class="en-page">P<span class="en-star">✦</span>GE</span><span class="en-sub">for the whole web · ' + parts.slice(1).join("，").replace("。","") + '</span></span>'
           : escapeHtml(config.headline); })()}</h1>
-        <p class="value-line">43 个精选站点 · 死链自动巡检 · 一键自部署到 Cloudflare</p>
-        ${(() => { const links = (config.links || []); if (!links.length) return ""; const day = Math.floor((Date.now() + 8*3600*1000) / 86400000); const pick = links[day % links.length]; return '<p class="daily-pick">✦ 今日一站：<a href="' + escapeHtml(pick.url) + '" target="_blank" rel="noopener">' + escapeHtml(pick.title) + '</a><span> · ' + escapeHtml(pick.desc || "") + '</span></p>'; })()}
         <p class="desc">${escapeHtml(config.description.replace("十套皮肤", "十一套皮肤"))}</p>
         <div class="hero-meta" id="heroMeta"></div>
         <form class="search-box" id="searchForm">
@@ -2215,6 +2213,11 @@ function renderHTML(config, edge, cloud) {
             <span class="live-dot"></span>
             <span id="nezhaStripText">Nezha 面板</span>
             <a href="https://i-china.loc.cc/" target="_blank" rel="noopener">打开面板 →</a>
+          </div>
+          <div class="probe-strip">
+            <span class="live-dot"></span>
+            <span>Sky Glob IP <strong>纯净度检测</strong></span>
+            <a href="https://ip.pbizk.com/" target="_blank" rel="noopener">查我的 IP →</a>
           </div>
         </div>
         <div class="edge-rows">
@@ -2528,7 +2531,7 @@ function renderHTML(config, edge, cloud) {
     let smartSort = loadJSON(STORAGE_KEYS.sortMode, true);
     let activeCategory = ${JSON.stringify(page ? page.cat : "全部")};
   </script>
-  <script src="/assets/app-v94.js"></script>
+  <script src="/assets/app-v100.js"></script>
 </body>
 </html>`;
 }
