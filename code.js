@@ -1938,7 +1938,16 @@ function renderHTML(config, edge, cloud) {
     (function () {
       try {
         var mode = localStorage.getItem("sky_glob_mode");
-        if (!mode) mode = "lite";
+        if (!mode) {
+          var today = new Date().toDateString();
+          var visits = parseInt(localStorage.getItem("sky_glob_visits") || "0", 10);
+          if (localStorage.getItem("sky_glob_last_visit") !== today) {
+            visits += 1;
+            localStorage.setItem("sky_glob_visits", String(visits));
+            localStorage.setItem("sky_glob_last_visit", today);
+          }
+          mode = visits >= 3 ? "full" : "lite";
+        }
         document.documentElement.setAttribute("data-mode", mode);
         var saved = localStorage.getItem("sky_glob_theme");
         var skins = ["moonlight", "nebula", "quantum", "aurora", "ink", "monet", "ukiyo", "mist", "plain", "dusk", "auto"];
