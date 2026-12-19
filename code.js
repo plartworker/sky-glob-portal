@@ -1043,7 +1043,7 @@ export default {
       const urls = ["https://pbizk.com/",
         ...Object.keys(CATEGORY_PAGES).map((x) => "https://pbizk.com" + x),
         "https://pbizk.com/about", "https://pbizk.com/en/about", "https://pbizk.com/advertise", "https://pbizk.com/service", "https://pbizk.com/en/service", "https://pbizk.com/status",
-        "https://pbizk.com/changelog", "https://pbizk.com/en", "https://pbizk.com/guides",
+        "https://pbizk.com/changelog", "https://pbizk.com/badge", "https://pbizk.com/en", "https://pbizk.com/guides",
         ...GUIDES.map((g) => "https://pbizk.com/guides/" + g.slug),
         "https://pbizk.com/en/guides", ...GUIDES.map((g) => "https://pbizk.com/en/guides/" + g.slug),
         "https://pbizk.com/novel", ...NOVEL.chapters.map((c) => "https://pbizk.com/novel/" + c.slug),
@@ -1634,6 +1634,45 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
         { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
     }
 
+
+    if (url.pathname === "/badge.svg" && (method === "GET" || method === "HEAD")) {
+      const state = await loadState(env);
+      const n = state.config.links.length;
+      const style = url.searchParams.get("style");
+      const light = style === "light";
+      const bg1 = light ? "#f8fafc" : "#0b1226", bg2 = light ? "#e2e8f0" : "#1e293b";
+      const fg = light ? "#0f172a" : "#f8fafc", sub = light ? "#475569" : "#94a3b8";
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="56" viewBox="0 0 240 56">' +
+        '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="' + bg1 + '"/><stop offset="1" stop-color="' + bg2 + '"/></linearGradient></defs>' +
+        '<rect width="240" height="56" rx="12" fill="url(#g)"/>' +
+        '<circle cx="28" cy="28" r="13" fill="#f59e0b"/><circle cx="28" cy="28" r="13" fill="none" stroke="#fbbf24" stroke-width="1.5"/>' +
+        '<text x="28" y="34" text-anchor="middle" font-size="15" fill="#78350f" font-family="sans-serif" font-weight="bold">✦</text>' +
+        '<text x="50" y="25" font-size="15" fill="' + fg + '" font-family="sans-serif" font-weight="bold">Sky Glob</text>' +
+        '<text x="50" y="43" font-size="11" fill="' + sub + '" font-family="sans-serif">' + n + ' sites · edge start page</text>' +
+        '<text x="228" y="25" text-anchor="end" font-size="10" fill="#f59e0b" font-family="sans-serif">pbizk.com</text></svg>';
+      return new Response(method === "HEAD" ? null : svg, { headers: {
+        "content-type": "image/svg+xml; charset=utf-8",
+        "cache-control": "public, max-age=3600",
+        "access-control-allow-origin": "*" } });
+    }
+
+    if (url.pathname === "/badge" && (method === "GET" || method === "HEAD")) {
+      const md = "[![Sky Glob](https://pbizk.com/badge.svg)](https://pbizk.com/?utm_source=badge)";
+      const htmlCode = '<a href="https://pbizk.com/?utm_source=badge"><img src="https://pbizk.com/badge.svg" alt="Sky Glob" width="240" height="56"></a>';
+      const body = "<h1>嵌入徽章</h1>" +
+        "<p>喜欢 Sky Glob？把徽章贴到你的博客、README 或友链页，访客点一下就能到导航台。徽章上的站点数会自动更新。</p>" +
+        '<div class="card"><p><a href="https://pbizk.com/?utm_source=badge"><img src="/badge.svg" alt="Sky Glob" width="240" height="56"></a></p>' +
+        '<p><img src="/badge.svg?style=light" alt="Sky Glob light" width="240" height="56"></p></div>' +
+        "<h2>Markdown（GitHub README）</h2><div class=\"card\"><pre style=\"white-space:pre-wrap;word-break:break-all\">" + escapeHtml(md) + "</pre></div>" +
+        "<h2>HTML（博客 / 友链页）</h2><div class=\"card\"><pre style=\"white-space:pre-wrap;word-break:break-all\">" + escapeHtml(htmlCode) + "</pre></div>" +
+        "<p>浅色版把图片地址换成 <code>https://pbizk.com/badge.svg?style=light</code> 即可。</p>" +
+        "<p>也欢迎交换友链：把你的站点通过首页「推荐站点」提交，审核后收录。</p>";
+      return new Response(simplePage("Sky Glob 嵌入徽章", "把 Sky Glob 徽章嵌入你的博客或 GitHub README，站点数自动更新。",
+        "https://pbizk.com/badge", body),
+        { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
+    }
+
     if (url.pathname === "/status" && (method === "GET" || method === "HEAD")) {
       const state = await loadState(env);
       const health = state.health;
@@ -2126,6 +2165,7 @@ function renderHTML(config, edge, cloud) {
         <a href="/advertise">广告招商</a>
         <a href="/status">状态</a>
         <a href="/changelog">更新日志</a>
+        <a href="/badge">嵌入徽章</a>
         <a href="/feed.xml">RSS</a>
         <a href="/en">EN</a>
         <a href="javascript:void(window.open('https://pbizk.com/?add_title='+encodeURIComponent(document.title)+'&add_url='+encodeURIComponent(location.href)))" title="把此链接拖到书签栏，在任意网页点击即可收藏到 Sky Glob">＋收藏到 Sky Glob</a>

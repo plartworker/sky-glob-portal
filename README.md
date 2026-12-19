@@ -1,5 +1,6 @@
 # Sky Glob · Edge Hub
 
+[![Sky Glob](https://pbizk.com/badge.svg)](https://pbizk.com/?utm_source=badge)
 English · [简体中文](README.zh-CN.md)
 
 Your whole web, on one page. A personal start page running on Cloudflare Workers — single-file deployment, KV for config and assets, D1 for articles and stats.

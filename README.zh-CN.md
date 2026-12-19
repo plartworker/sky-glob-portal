@@ -1,5 +1,6 @@
 # Sky Glob · Edge Hub
 
+[![Sky Glob](https://pbizk.com/badge.svg)](https://pbizk.com/?utm_source=badge)
 [English](README.md) · 简体中文
 
 把常用的互联网，收进一页。一个跑在 Cloudflare Workers 上的个人导航台，单文件部署，KV 存配置与素材、D1 存文章与统计。
