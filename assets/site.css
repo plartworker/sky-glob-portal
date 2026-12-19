@@ -1971,17 +1971,3 @@
     html[data-mode="lite"] .recent-row,
     html[data-mode="lite"] .desc { display: none !important; }
     html[data-mode="lite"] .hero { grid-template-columns: 1fr !important; }
-    @media (min-width: 1080px) {
-      html[data-mode="lite"] .container { grid-template-columns: minmax(0, 1fr); max-width: 1080px; }
-      html[data-mode="lite"] .hero, html[data-mode="lite"] .cards-wrap,
-      html[data-mode="lite"] footer, html[data-mode="lite"] .toolbar { grid-column: 1; }
-      html[data-mode="lite"] .toolbar {
-        grid-row: auto; position: static; max-height: none; overflow: visible;
-        flex-direction: row; flex-wrap: wrap; align-items: center;
-        background: transparent; border: none; padding: 0;
-      }
-      html[data-mode="lite"] .toolbar > * { width: auto; }
-      html[data-mode="lite"] .toolbar::before { display: none; }
-      html[data-mode="lite"] .tabs { flex-direction: row; flex-wrap: wrap; gap: 7px; }
-      html[data-mode="lite"] .tab { width: auto; justify-content: center; padding: 6px 13px; }
-    }

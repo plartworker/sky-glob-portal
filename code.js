@@ -429,8 +429,8 @@ const ASSETS = {
   "/assets/og-seo-indexing-guide.png": { type: "image/png" },
   "/assets/og-telegram-alert-bot.png": { type: "image/png" },
   "/assets/og-vps-buying-guide.png": { type: "image/png" },
-  "/assets/site-v82.css": { type: "text/css; charset=utf-8" },
-  "/assets/app-v82.js": { type: "text/javascript; charset=utf-8" },
+  "/assets/site-v83.css": { type: "text/css; charset=utf-8" },
+  "/assets/app-v83.js": { type: "text/javascript; charset=utf-8" },
   "/assets/icon-180.png": {
     type: "image/png",
   },
@@ -1105,7 +1105,7 @@ export default {
 
     if (url.pathname === "/sw.js" && (method === "GET" || method === "HEAD")) {
       const sw = [
-        "const CACHE='sky-glob-v82';",
+        "const CACHE='sky-glob-v83';",
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/assets/icon-192.png','/assets/hero-poster.jpg'])).then(()=>self.skipWaiting()))});",
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
         "self.addEventListener('fetch',e=>{",
@@ -1955,8 +1955,8 @@ function renderHTML(config, edge, cloud) {
       } catch (e) {}
     })();
   </script>
-  <link rel="preload" href="/assets/app-v82.js" as="script" />
-  <link rel="stylesheet" href="/assets/site-v82.css" />
+  <link rel="preload" href="/assets/app-v83.js" as="script" />
+  <link rel="stylesheet" href="/assets/site-v83.css" />
 </head>
 <body>
   <div class="intro-overlay" id="introOverlay" aria-hidden="true">
@@ -2356,7 +2356,7 @@ function renderHTML(config, edge, cloud) {
     let smartSort = loadJSON(STORAGE_KEYS.sortMode, true);
     let activeCategory = ${JSON.stringify(page ? page.cat : "全部")};
   </script>
-  <script src="/assets/app-v82.js"></script>
+  <script src="/assets/app-v83.js"></script>
 </body>
 </html>`;
 }
