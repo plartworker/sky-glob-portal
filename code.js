@@ -998,7 +998,7 @@ export default {
       const state = await loadState(env);
       const urls = ["https://pbizk.com/",
         ...Object.keys(CATEGORY_PAGES).map((x) => "https://pbizk.com" + x),
-        "https://pbizk.com/about", "https://pbizk.com/advertise", "https://pbizk.com/status",
+        "https://pbizk.com/about", "https://pbizk.com/advertise", "https://pbizk.com/service", "https://pbizk.com/en/service", "https://pbizk.com/status",
         "https://pbizk.com/changelog", "https://pbizk.com/en", "https://pbizk.com/guides",
         ...GUIDES.map((g) => "https://pbizk.com/guides/" + g.slug),
         "https://pbizk.com/en/guides", ...GUIDES.map((g) => "https://pbizk.com/en/guides/" + g.slug),
@@ -1061,7 +1061,7 @@ export default {
 
     if (url.pathname === "/sw.js" && (method === "GET" || method === "HEAD")) {
       const sw = [
-        "const CACHE='sky-glob-v67';",
+        "const CACHE='sky-glob-v68';",
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/assets/icon-192.png','/assets/hero-poster.jpg'])).then(()=>self.skipWaiting()))});",
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
         "self.addEventListener('fetch',e=>{",
@@ -1336,7 +1336,7 @@ export default {
           "<div class=\"gmeta\"><span class=\"tag\">" + escapeHtml(g.cat || (en ? "Guides" : "指南")) + "</span><span class=\"meta\">" + g.date + "</span></div>" +
           "<h2>" + escapeHtml(g.title) + "</h2><p>" + escapeHtml(g.desc) + "</p></a>").join("") +
         "</div><p class=\"empty\" id=\"empty\">" + (en ? "No matching guides. Try another keyword." : "没有匹配的指南，换个关键词试试。") + "</p>" +
-        "<div class=\"foot\">" + (en ? "Want a start page like this? See the <a href=\"/advertise\">deployment service</a> · <a href=\"/\">Back to Sky Glob →</a>" : "想搭同款导航站？看 <a href=\"/advertise\">代部署服务</a> · <a href=\"/\">回到导航台 →</a>") + "</div>" +
+        "<div class=\"foot\">" + (en ? "Want a start page like this? See the <a href=\"/en/service\">deployment service</a> · <a href=\"/\">Back to Sky Glob →</a>" : "想搭同款导航站？看 <a href=\"/service\">代部署服务</a> · <a href=\"/\">回到导航台 →</a>") + "</div>" +
         "<script>(function(){var cat='',q='';var cards=[].slice.call(document.querySelectorAll('.gcard'));var empty=document.getElementById('empty');" +
         "function apply(){var n=0;cards.forEach(function(c){var ok=(!cat||c.dataset.cat===cat)&&(!q||c.dataset.text.indexOf(q)>-1);c.style.display=ok?'':'none';if(ok)n++;});empty.style.display=n?'none':'block';}" +
         "document.getElementById('chips').addEventListener('click',function(e){if(e.target.tagName!=='BUTTON')return;cat=e.target.dataset.cat;" +
@@ -1407,6 +1407,50 @@ export default {
           { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
       }
     }
+if ((url.pathname === "/service" || url.pathname === "/en/service") && (method === "GET" || method === "HEAD")) {
+      const en = url.pathname.startsWith("/en/");
+      const cta = "<p><a href=\"https://t.me/SKY_GLOB\" target=\"_blank\" rel=\"noopener\"><strong>Telegram @SKY_GLOB</strong></a> · <a href=\"mailto:j2eework@hotmail.com\">j2eework@hotmail.com</a></p>";
+      const body = en
+        ? "<h1>Deployment Service</h1>" +
+          "<p>Want a start page or domain-monitoring system like this one, running on your own domain with zero server cost? I deploy it for you on Cloudflare Workers + KV + D1, in your own account.</p>" +
+          "<h2>Live demos</h2><ul><li>Start page: <a href=\"https://pbizk.com/\">pbizk.com</a> (this site)</li>" +
+          "<li>Domain probe monitoring: <a href=\"https://est.tst.loc.cc/\" target=\"_blank\" rel=\"noopener\">est.tst.loc.cc</a></li>" +
+          "<li>Open source: <a href=\"https://github.com/plartworker/sky-glob-portal\" target=\"_blank\" rel=\"noopener\">github.com/plartworker/sky-glob-portal</a></li></ul>" +
+          "<h2>Pricing</h2>" +
+          "<div class=\"card\"><p><strong>Basic ¥150</strong> — deploy the start page or probe monitor, bound to your domain, HTTPS ready.</p>" +
+          "<p><strong>Standard ¥350</strong> — deployment + custom site list + Telegram alerts configured and tested.</p>" +
+          "<p><strong>Yearly maintenance ¥800</strong> — health patrol, dead-link cleanup, fixes and small updates for a year.</p></div>" +
+          "<h2>How it works</h2><ul><li>You create your own Cloudflare account and API token (you keep every password and token)</li>" +
+          "<li>I deploy and configure, then verify live with you</li><li>Handover: how to edit sites, change the admin password, and read stats</li></ul>" +
+          "<h2>FAQ</h2><ul><li><strong>Server cost?</strong> Zero — it runs on Cloudflare's free tier.</li>" +
+          "<li><strong>Do you keep my credentials?</strong> No. Everything lives in your account; revoke the token after delivery if you like.</li>" +
+          "<li><strong>Can I edit it myself later?</strong> Yes — built-in admin panel, no code needed for daily changes.</li></ul>" +
+          "<h2>Contact</h2>" + cta + "<p><a href=\"/\">Back to Sky Glob →</a></p>"
+        : "<h1>代部署服务</h1>" +
+          "<p>想要同款导航站或域名探针监控，跑在你自己的域名上、零服务器成本？我帮你部署到 Cloudflare Workers + KV + D1，部署在你自己的账号里。</p>" +
+          "<h2>在线演示</h2><ul><li>导航站：<a href=\"https://pbizk.com/\">pbizk.com</a>（本站）</li>" +
+          "<li>域名探针监控：<a href=\"https://est.tst.loc.cc/\" target=\"_blank\" rel=\"noopener\">est.tst.loc.cc</a></li>" +
+          "<li>开源代码：<a href=\"https://github.com/plartworker/sky-glob-portal\" target=\"_blank\" rel=\"noopener\">github.com/plartworker/sky-glob-portal</a></li></ul>" +
+          "<h2>价格</h2>" +
+          "<div class=\"card\"><p><strong>基础版 ¥150</strong>：导航站或探针监控部署上线，绑好你的域名，HTTPS 就绪。</p>" +
+          "<p><strong>标准版 ¥350</strong>：部署 + 站点清单定制 + Telegram 告警调通并实测。</p>" +
+          "<p><strong>年度维护 ¥800</strong>：全年巡检、死链清理、故障修复与小更新。</p></div>" +
+          "<h2>交付流程</h2><ul><li>你自己注册 Cloudflare 账号并创建 API Token（密码和 Token 始终在你手里）</li>" +
+          "<li>我部署配置，陪你在线验收</li><li>交付讲解：怎么改站点、换管理员密码、看访问统计</li></ul>" +
+          "<h2>常见问题</h2><ul><li><strong>服务器要钱吗？</strong>不用，跑在 Cloudflare 免费额度上。</li>" +
+          "<li><strong>你会留我的凭据吗？</strong>不会。全部在你的账号里，交付后可随时吊销 Token。</li>" +
+          "<li><strong>以后我能自己改吗？</strong>能，内置管理后台，日常增删站点不用写代码。</li>" +
+          "<li><strong>没有域名怎么办？</strong>可以先用免费子域名跑起来，以后再绑自己的域名。</li></ul>" +
+          "<h2>联系</h2>" + cta + "<p><a href=\"/\">回到导航台 →</a></p>";
+      if (ctx) ctx.waitUntil(trackVisit(env, url.pathname, request));
+      return new Response(simplePage(
+        en ? "Deployment Service · Sky Glob" : "代部署服务 · Sky Glob 导航台",
+        en ? "Get your own start page or domain-monitoring system deployed on Cloudflare Workers, zero server cost. Basic ¥150, Standard ¥350, yearly maintenance ¥800."
+           : "同款导航站与域名探针监控代部署：Cloudflare Workers 零服务器成本，基础版 ¥150、标准版 ¥350、年度维护 ¥800，部署在你自己的账号里。",
+        "https://pbizk.com" + url.pathname, body, en ? "en" : "zh"),
+        { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
+    }
+
     if (url.pathname === "/advertise" && (method === "GET" || method === "HEAD")) {
       const body = "<h1>广告招商</h1>" +
         "<p>Sky Glob 是部署在 Cloudflare 边缘网络上的开发者导航台（<a href=\"https://pbizk.com/\">pbizk.com</a>），把 AI 与开发、云与域名、网络与代理、实用工具、创作与灵感五类精选站点收进一页，支持命令面板、拼音搜索、星标同步与状态监控，手机 / 平板 / 电脑全设备可用。</p>" +
@@ -1424,7 +1468,7 @@ export default {
         "<div class=\"card\"><p><strong>基础版 ¥150</strong>：导航站或探针监控部署上线，绑好你的域名。</p>" +
         "<p><strong>标准版 ¥350</strong>：部署 + 站点清单定制 + 告警（Telegram）调通。</p>" +
         "<p><strong>年度维护 ¥800</strong>：全年巡检、死链清理、故障修复与小更新。</p></div>" +
-        "<p>联系同上：Telegram @SKY_GLOB · 邮箱 j2eework@hotmail.com</p>" +
+        "<p>详情与交付流程见 <a href=\"/service\">代部署服务页</a>。联系：Telegram @SKY_GLOB · 邮箱 j2eework@hotmail.com</p>" +
         "<p><a href=\"/\">回到导航台 →</a></p>";
       if (ctx) ctx.waitUntil(trackVisit(env, "/advertise", request));
       return new Response(simplePage("广告招商 · Sky Glob 导航台", "Sky Glob 开发者导航台广告招商：侧边栏赞助位 ¥99/月起、卡片推荐位 ¥199/月起，精准触达云服务与 AI 工具用户；另提供同款导航站与域名探针监控代部署服务。",
@@ -3886,6 +3930,7 @@ function renderHTML(config, edge, cloud) {
       <div class="footer-links">
         <a href="/guides">建站指南</a> · <a href="/novel">连载小说《觉醒协议》</a>
         <a href="/about">关于</a>
+        <a href="/service">代部署</a>
         <a href="/advertise">广告招商</a>
         <a href="/status">状态</a>
         <a href="/changelog">更新日志</a>
@@ -5310,6 +5355,7 @@ function renderHTML(config, edge, cloud) {
       ["连载", "Serial", "連載", "연재", "Série", "Serie", "Serie", "Serie", "Série", "Серия", "Serie", "Seria", "Serie"],
       ["广告位招租", "Ad space available", "広告枠募集中", "광고 자리 모집", "Espace pub disponible", "Werbefläche frei", "Espacio publicitario", "Spazio pubblicitario", "Espaço publicitário", "Рекламное место", "Advertentieruimte", "Miejsce reklamowe", "Annonsplats ledig"],
       ["查看招商", "Advertise with us", "広告掲載について", "광고 안내 보기", "Voir les offres pub", "Werbung schalten", "Ver publicidad", "Pubblicità", "Ver publicidade", "Реклама у нас", "Adverteren", "Reklama", "Annonsera"],
+      ["代部署", "Deploy for me", "代行デプロイ", "대행 배포", "Déploiement", "Deployment", "Despliegue", "Deploy", "Deploy", "Деплой", "Deployment", "Wdrożenie", "Driftsättning"],
       ["广告招商", "Advertise", "広告掲載", "광고 모집", "Publicité", "Werbung", "Publicidad", "Pubblicità", "Publicidade", "Реклама", "Adverteren", "Reklama", "Annonsering"],
       ["赞助位", "Sponsored", "スポンサー枠", "스폰서 자리", "Sponsorisé", "Gesponsert", "Patrocinado", "Sponsorizzato", "Patrocinado", "Спонсор", "Gesponsord", "Sponsorowane", "Sponsrat"],
       ["赞助", "Sponsored", "スポンサー", "스폰서", "Sponsorisé", "Gesponsert", "Patrocinado", "Sponsorizzato", "Patrocinado", "Спонсор", "Gesponsord", "Sponsorowane", "Sponsrat"],
