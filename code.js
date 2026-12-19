@@ -429,8 +429,8 @@ const ASSETS = {
   "/assets/og-seo-indexing-guide.png": { type: "image/png" },
   "/assets/og-telegram-alert-bot.png": { type: "image/png" },
   "/assets/og-vps-buying-guide.png": { type: "image/png" },
-  "/assets/site-v87.css": { type: "text/css; charset=utf-8" },
-  "/assets/app-v87.js": { type: "text/javascript; charset=utf-8" },
+  "/assets/site-v89.css": { type: "text/css; charset=utf-8" },
+  "/assets/app-v89.js": { type: "text/javascript; charset=utf-8" },
   "/assets/icon-180.png": {
     type: "image/png",
   },
@@ -1147,7 +1147,7 @@ export default {
 
     if (url.pathname === "/sw.js" && (method === "GET" || method === "HEAD")) {
       const sw = [
-        "const CACHE='sky-glob-v87';",
+        "const CACHE='sky-glob-v89';",
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/assets/icon-192.png','/assets/hero-poster.jpg'])).then(()=>self.skipWaiting()))});",
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
         "self.addEventListener('fetch',e=>{",
@@ -2069,8 +2069,8 @@ function renderHTML(config, edge, cloud) {
       } catch (e) {}
     })();
   </script>
-  <link rel="preload" href="/assets/app-v87.js" as="script" />
-  <link rel="stylesheet" href="/assets/site-v87.css" />
+  <link rel="preload" href="/assets/app-v89.js" as="script" />
+  <link rel="stylesheet" href="/assets/site-v89.css" />
 </head>
 <body>
   <div class="intro-overlay" id="introOverlay" aria-hidden="true">
@@ -2222,20 +2222,36 @@ function renderHTML(config, edge, cloud) {
     </section>
 
     <footer>
-      <span>${escapeHtml(config.footerNote)}</span>
-      <div class="footer-links">
-        <a href="/guides">建站指南</a> · <a href="/novel">连载小说《觉醒协议》</a>
-        <a href="/about">关于</a>
-        <a href="/service">代部署</a>
-        <a href="#" id="submitOpen">推荐站点</a>
-        <a href="/advertise">广告招商</a>
-        <a href="/status">状态</a>
-        <a href="/changelog">更新日志</a>
-        <a href="/badge">嵌入徽章</a>
-        <a href="/subscribe">订阅</a>
-        <a href="/feed.xml">RSS</a>
-        <a href="/en">EN</a>
-        <a href="javascript:void(window.open('https://pbizk.com/?add_title='+encodeURIComponent(document.title)+'&add_url='+encodeURIComponent(location.href)))" title="把此链接拖到书签栏，在任意网页点击即可收藏到 Sky Glob">＋收藏到 Sky Glob</a>
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">✦ Sky Glob</div>
+          <p>${escapeHtml(config.footerNote)}</p>
+          <a class="footer-bookmark" href="javascript:void(window.open('https://pbizk.com/?add_title='+encodeURIComponent(document.title)+'&add_url='+encodeURIComponent(location.href)))" title="把此链接拖到书签栏，在任意网页点击即可收藏到 Sky Glob">＋ 收藏到 Sky Glob</a>
+        </div>
+        <nav class="footer-col" aria-label="内容">
+          <h4>内容</h4>
+          <a href="/guides">建站指南</a>
+          <a href="/novel">连载小说《觉醒协议》</a>
+          <a href="/subscribe">订阅更新</a>
+          <a href="/feed.xml">RSS</a>
+        </nav>
+        <nav class="footer-col" aria-label="服务">
+          <h4>服务</h4>
+          <a href="/service">代部署</a>
+          <a href="/advertise">广告招商</a>
+          <a href="#" id="submitOpen">推荐站点</a>
+          <a href="/badge">嵌入徽章</a>
+        </nav>
+        <nav class="footer-col" aria-label="关于">
+          <h4>关于</h4>
+          <a href="/about">关于作者</a>
+          <a href="/status">运行状态</a>
+          <a href="/changelog">更新日志</a>
+          <a href="/en">English</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <span>© Sky Glob · pbizk.com</span>
         <span class="mono" id="clock">--:--:--</span>
       </div>
     </footer>
@@ -2472,7 +2488,7 @@ function renderHTML(config, edge, cloud) {
     let smartSort = loadJSON(STORAGE_KEYS.sortMode, true);
     let activeCategory = ${JSON.stringify(page ? page.cat : "全部")};
   </script>
-  <script src="/assets/app-v87.js"></script>
+  <script src="/assets/app-v89.js"></script>
 </body>
 </html>`;
 }
