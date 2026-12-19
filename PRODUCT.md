@@ -1,28 +1,27 @@
-# Sky Glob 导航台 · 产品化说明
+# Sky Glob · Product Notes
 
-单文件 Cloudflare Worker 个人导航台，可作为部署服务的新品类售卖。
+A single-file Cloudflare Worker personal start page, sellable as a deployment service.
 
-## 卖点
-- 单文件部署，Cloudflare 免费额度够用，不用买服务器
-- 11 套皮肤（含赛博霓虹、矩阵终端、跟随系统），动态星空 Hero
-- 命令搜索（!gh / !b / !yt）、拼音首字母筛选、键盘流（Ctrl+K）
-- 星标、热度、最近访问、排序多设备自动同步（KV）
-- PWA 可装到手机桌面，离线可开
-- 站点健康巡检 + Telegram 告警，域名探针 / Nezha 状态集成
-- 管理后台：导入 Chrome 书签、导出备份、版本历史、二步验证、登录限速
-- 分享卡片、正式图标、安全响应头齐全
+## Selling points
+- Single-file deploy, Cloudflare free tier is enough, no server to buy
+- 11 skins, animated starfield hero, Stardust / Starship dual modes
+- Bang search (!gh / !b / !yt), pinyin-initial filtering, keyboard flow (Ctrl+K)
+- Stars, heat, recent visits and ordering sync across devices (KV)
+- PWA, installable to phone home screen, works offline
+- Site health patrol + Telegram alerts, domain probe / Nezha integration
+- Admin console: Chrome bookmark import, export backup, version history, TOTP, login rate limit
 
-## 交付清单
-1. 买家提供：Cloudflare 账号（自己注册）、域名（可选）、管理密码（买家自设）
-2. 部署：创建 Worker → 粘贴 code.js → 绑定 KV（SKY_GLOB_KV）→ 设置 Secret `ADMIN_PASSWORD`
-3. 绑定自定义域名，验证首页、后台登录、KV 同步
-4. 可选：配置 Telegram 告警、探针/Nezha 集成、品牌名与站点列表定制
+## Delivery checklist
+1. Buyer provides: Cloudflare account (their own), domain (optional), admin password (set by buyer)
+2. Deploy: create Worker, paste code.js, bind KV (SKY_GLOB_DATA) and D1 (SKY_GLOB_DB), set Secret ADMIN_PASSWORD
+3. Bind custom domain, verify homepage, admin login, KV sync
+4. Optional: Telegram alerts, probe/Nezha integration, branding and site list customization
 
-## 定价建议（草案）
-- 基础版 ¥150：部署 + 域名绑定 + 默认站点
-- 标准版 ¥350：站点列表定制 + 品牌定制 + 告警/探针集成
-- 年度维护 ¥800：巡检、更新、故障处理
+## Pricing (draft)
+- Basic ¥150: deployment + domain binding + default sites
+- Standard ¥350: site list + branding customization + alerts/probe integration
+- Yearly maintenance ¥800: patrol, updates, incident handling
 
-## 安全规则
-- 买家自己创建并保管密码与 Token，交付后建议立即更换
-- 不代管买家账号，不留后门
+## Security rules
+- Buyers create and keep their own passwords and tokens; rotate after delivery
+- No custody of buyer accounts, no backdoors
