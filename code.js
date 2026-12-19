@@ -1085,7 +1085,7 @@ export default {
       const urls = ["https://pbizk.com/",
         ...Object.keys(CATEGORY_PAGES).map((x) => "https://pbizk.com" + x),
         "https://pbizk.com/about", "https://pbizk.com/en/about", "https://pbizk.com/advertise", "https://pbizk.com/service", "https://pbizk.com/en/service", "https://pbizk.com/status",
-        "https://pbizk.com/changelog", "https://pbizk.com/badge", "https://pbizk.com/en", "https://pbizk.com/guides",
+        "https://pbizk.com/changelog", "https://pbizk.com/badge", "https://pbizk.com/subscribe", "https://pbizk.com/en", "https://pbizk.com/guides",
         ...GUIDES.map((g) => "https://pbizk.com/guides/" + g.slug),
         "https://pbizk.com/en/guides", ...GUIDES.map((g) => "https://pbizk.com/en/guides/" + g.slug),
         "https://pbizk.com/novel", ...NOVEL.chapters.map((c) => "https://pbizk.com/novel/" + c.slug),
@@ -1424,10 +1424,19 @@ export default {
     }
 
     if (url.pathname === "/feed.xml" && (method === "GET" || method === "HEAD")) {
-      const items = CHANGELOG.map((c) =>
+      const guideItems = GUIDES.map((g) =>
+        "  <item><title>建站指南：" + escapeHtml(g.title) + "</title><link>https://pbizk.com/guides/" + g.slug + "</link>" +
+        "<description>" + escapeHtml(g.desc) + "</description><pubDate>" +
+        new Date(g.date + "T12:00:00+08:00").toUTCString() + "</pubDate></item>");
+      const novelItems = NOVEL.chapters.map((c) =>
+        "  <item><title>觉醒协议 " + escapeHtml(c.title) + "</title><link>https://pbizk.com/novel/" + c.slug + "</link>" +
+        "<description>" + escapeHtml(c.desc || "") + "</description><pubDate>" +
+        new Date(c.date + "T12:00:00+08:00").toUTCString() + "</pubDate></item>");
+      const logItems = CHANGELOG.map((c) =>
         "  <item><title>Sky Glob 更新 " + c.date + "</title><link>https://pbizk.com/changelog</link>" +
         "<description>" + escapeHtml(c.text) + "</description><pubDate>" +
-        new Date(c.date + "T12:00:00+08:00").toUTCString() + "</pubDate></item>").join("\n");
+        new Date(c.date + "T12:00:00+08:00").toUTCString() + "</pubDate></item>");
+      const items = guideItems.concat(novelItems, logItems).join("\n");
       return new Response('<?xml version="1.0" encoding="UTF-8"?>\n' +
         '<rss version="2.0"><channel><title>Sky Glob 导航台更新</title>' +
         "<link>https://pbizk.com/</link><description>把常用的互联网，收进一页。</description>\n" +
@@ -1697,6 +1706,21 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
         "content-type": "image/svg+xml; charset=utf-8",
         "cache-control": "public, max-age=3600",
         "access-control-allow-origin": "*" } });
+    }
+
+
+    if (url.pathname === "/subscribe" && (method === "GET" || method === "HEAD")) {
+      const body = "<h1>订阅 Sky Glob</h1>" +
+        "<p>新指南、小说新章、站点更新，第一时间知道。三种方式任选：</p>" +
+        '<div class="card"><h2>📡 RSS 订阅</h2><p>把下面地址加到你的 RSS 阅读器（Feedly、Inoreader、Reeder 等）：</p>' +
+        '<pre style="white-space:pre-wrap;word-break:break-all">https://pbizk.com/feed.xml</pre>' +
+        '<p>包含：建站指南新篇、《觉醒协议》新章、站点更新日志。</p></div>' +
+        '<div class="card"><h2>✈️ Telegram</h2><p>关注作者 <a href="https://t.me/SKY_GLOB" target="_blank" rel="noopener">@SKY_GLOB</a>，更新会同步发布。</p></div>' +
+        '<div class="card"><h2>⭐ GitHub</h2><p>给 <a href="https://github.com/plartworker/sky-glob-portal" target="_blank" rel="noopener">sky-glob-portal</a> 点 Star 并 Watch，Release 更新自动通知。</p></div>' +
+        "<p>也可以把 <a href=\"/\">pbizk.com</a> 设为浏览器主页，每天打开就是最新版。</p>";
+      return new Response(simplePage("订阅 Sky Glob", "通过 RSS、Telegram 或 GitHub 订阅 Sky Glob 的指南、小说与更新。",
+        "https://pbizk.com/subscribe", body),
+        { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
     }
 
     if (url.pathname === "/badge" && (method === "GET" || method === "HEAD")) {
@@ -2208,6 +2232,7 @@ function renderHTML(config, edge, cloud) {
         <a href="/status">状态</a>
         <a href="/changelog">更新日志</a>
         <a href="/badge">嵌入徽章</a>
+        <a href="/subscribe">订阅</a>
         <a href="/feed.xml">RSS</a>
         <a href="/en">EN</a>
         <a href="javascript:void(window.open('https://pbizk.com/?add_title='+encodeURIComponent(document.title)+'&add_url='+encodeURIComponent(location.href)))" title="把此链接拖到书签栏，在任意网页点击即可收藏到 Sky Glob">＋收藏到 Sky Glob</a>
