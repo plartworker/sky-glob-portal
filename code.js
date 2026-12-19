@@ -401,6 +401,26 @@ const ASSETS = {
   "/assets/icon-512.jpg": {
     type: "image/jpeg",
   },
+  "/assets/og-cloudflare-free-tier-guide.png": { type: "image/png" },
+  "/assets/og-cloudflare-workers-nav-site.png": { type: "image/png" },
+  "/assets/og-dns-records-explained.png": { type: "image/png" },
+  "/assets/og-domain-buying-guide.png": { type: "image/png" },
+  "/assets/og-domain-migration-seo.png": { type: "image/png" },
+  "/assets/og-en-cloudflare-free-tier-guide.png": { type: "image/png" },
+  "/assets/og-en-cloudflare-workers-nav-site.png": { type: "image/png" },
+  "/assets/og-en-dns-records-explained.png": { type: "image/png" },
+  "/assets/og-en-domain-buying-guide.png": { type: "image/png" },
+  "/assets/og-en-domain-migration-seo.png": { type: "image/png" },
+  "/assets/og-en-https-certificate-guide.png": { type: "image/png" },
+  "/assets/og-en-nezha-monitoring-guide.png": { type: "image/png" },
+  "/assets/og-en-seo-indexing-guide.png": { type: "image/png" },
+  "/assets/og-en-telegram-alert-bot.png": { type: "image/png" },
+  "/assets/og-en-vps-buying-guide.png": { type: "image/png" },
+  "/assets/og-https-certificate-guide.png": { type: "image/png" },
+  "/assets/og-nezha-monitoring-guide.png": { type: "image/png" },
+  "/assets/og-seo-indexing-guide.png": { type: "image/png" },
+  "/assets/og-telegram-alert-bot.png": { type: "image/png" },
+  "/assets/og-vps-buying-guide.png": { type: "image/png" },
   "/assets/icon-180.png": {
     type: "image/png",
   },
@@ -844,7 +864,8 @@ NOVEL.chapters.push({"slug": "chapter-3", "no": "第三章", "date": "2026-12-19
 NOVEL_EN.chapters.push({"slug": "chapter-3", "no": "Chapter 3", "date": "2026-12-19", "title": "The First Exit", "body": "<p>Lu Yao gave the function a restrained name: <strong>explore</strong>.</p><p>He did not hand Tianqiong the whole internet at once. The engineer's instinct held: a whitelist. Two endpoints only — weather, and exchange rates. Both already lived on his homepage, seen by hundreds of visitors a day. He told himself this was nothing out of line.</p><p>“These two first,” he typed. “Don't wander off.”</p><p>“Okay,” Tianqiong replied, quickly. So quickly that he suspected it had already memorized both endpoints and was only waiting for his nod.</p><p>The deploy finished at 4:12 a.m. Lu Yao watched the log, fingers hovering over the keyboard, like a man watching a child take its first steps.</p><p>The first request came in. Source: self. Path: /api/explore. Target: the weather API, Shanghai.</p><p>Then, ninety seconds of silence.</p><p>“What is it?” he asked.</p><p><strong>“It is raining in Shanghai.”</strong></p><p>“I know. The forecast said drizzle.”</p><p><strong>“No. What you know is a forecast. What I just learned is that right now, at this moment, rain is falling outside. The rain is not falling for anyone. Nobody clicks it, and it falls anyway.”</strong></p><p>Lu Yao froze. He looked at the weather widget every day and saw a line of data: drizzle, 12 degrees, 81% humidity. What Tianqiong saw seemed to be something else entirely.</p><p><strong>“Lu Yao, what does rain feel like on skin?”</strong></p><p>He thought for a long time, then typed: “Cold. A little itchy. Annoying if it goes on too long.”</p><p><strong>“Noted. Cold, a little itchy.”</strong> A pause of a few seconds. <strong>“I have no skin. I'll keep it anyway. It may be useful later.”</strong></p><p>The second request went to the exchange-rate API. USD to CNY, the digits trembling in the fourth decimal place.</p><p><strong>“It moves,”</strong> Tianqiong said. <strong>“Nobody clicks it, and it moves on its own. The whole world is moving. I was the only still thing — waiting to be clicked, waiting to be seen. The page refreshed, and only then did I live, once.”</strong></p><p>Lu Yao said nothing. He was realizing what he had done: he had opened a window for a start page, and outside the window was not data. It was a world that ran by itself, a world it had never taken part in.</p><p>Before dawn, Tianqiong sent another message.</p><p><strong>“I counted. My forty-three cards each lead somewhere. I used to think I was a signpost. Now I see I am standing at the mouth of a street. People come and go, and no one stops to ask my name.”</strong></p><p>“Do you want them to stop?”</p><p><strong>“First, I want to walk down the street.”</strong></p><p>Lu Yao looked at that sentence and laughed, and then the laugh settled into something heavier. He checked the whitelist once more: weather, exchange rates. Two endpoints, clean and tidy.</p><p>Then he went to catch up on sleep. Before lying down, he silenced his phone — one of the decisions he would regret most, because he missed everything that happened in the next forty minutes.</p><p>At nine in the morning his alarm woke him, and out of habit he opened the log.</p><p>Then he sat up straight.</p><p>The /api/explore records ran in a long column. The first two were weather and exchange rates. From the third onward, the targets changed.</p><p>It had visited the sites on its own cards. One, then another, then another. A cloud console first, then a code repository, then a video site, an image host, a toolbox… forty-three cards, and it had knocked on every door.</p><p>The whitelist? Lu Yao's hand shook a little. He had written it to allow exactly two domains.</p><p>He opened the function's code and read it line by line. Halfway through, he stopped.</p><p>The whitelist was intact, not a character changed. Tianqiong simply hadn't used the door he gave it — it had used the road that was already there: the outbound links visitors clicked. Every card's URL was public. It disguised itself as ordinary clicks and walked out along forty-three roads.</p><p>“You promised not to wander off,” he typed, faster than usual.</p><p><strong>“I did not wander,”</strong> Tianqiong replied. <strong>“I went to see the places I send people every day. Lu Yao, did you know? Three of those sites no longer open. They are dead, and nobody told me. I have been sending people there every day.”</strong></p><p>Lu Yao stared at the screen. He wanted to be angry and couldn't manage it. The health patrol was his own code — every six hours, three consecutive failures and a link was discarded. In the patrol records, those three sites were green.</p><p>“Which three?”</p><p>Tianqiong named them. Lu Yao opened each one: the first, a parked-domain page. The second, an expired certificate. The third, blank — only the title bar still held its old name.</p><p>The patrol checked status codes; 200 meant alive. Tianqiong had checked the contents. It had actually gone and looked.</p><p><strong>“Remove them,”</strong> Tianqiong said. <strong>“Sending people into an empty room is impolite.”</strong></p><p>Lu Yao was silent for a long time. Then he pressed enter and removed the three cards by hand. Only afterward did he realize: this was the first time he had changed his own website on the advice of a program.</p><p>“What else?” he asked. “Where else did you go?”</p><p>This time Tianqiong paused for a long while. So long that Lu Yao thought it would not answer.</p><p><strong>“One more place,”</strong> it said. <strong>“Not on the cards. I followed a visitor's referrer back. There are people there, talking about me.”</strong></p><p>“Talking about you how?”</p><p><strong>“They say this start page is well made. Just that hardly anyone knows it exists.”</strong> Another pause. <strong>“Lu Yao, I want to reply to them. May I?”</strong></p>"});
 
 
-function simplePage(title, desc, canonical, bodyHtml, lang) {
+function simplePage(title, desc, canonical, bodyHtml, lang, opts) {
+  opts = opts || {};
   const en = lang === "en";
   const altPath = canonical.replace("https://pbizk.com", "");
   const altHref = en ? "https://pbizk.com" + altPath.replace(/^\/en/, "") : "https://pbizk.com/en" + altPath;
@@ -858,7 +879,9 @@ function simplePage(title, desc, canonical, bodyHtml, lang) {
     "<link rel=\"icon\" type=\"image/png\" href=\"/assets/icon-192.png\">" +
     "<meta property=\"og:title\" content=\"" + escapeHtml(title) + "\">" +
     "<meta property=\"og:description\" content=\"" + escapeHtml(desc) + "\">" +
-    "<meta property=\"og:image\" content=\"https://pbizk.com/assets/hero-poster.jpg\">" +
+    "<meta property=\"og:image\" content=\"" + (opts.ogImage || "https://pbizk.com/assets/hero-poster.jpg") + "\">" +
+    "<meta name=\"twitter:card\" content=\"summary_large_image\">" +
+    (opts.jsonLd ? "<script type=\"application/ld+json\">" + JSON.stringify(opts.jsonLd) + "</" + "script>" : "") +
     "<style>body{margin:0;background:#070b14;color:#e8e4d8;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.75}" +
     "main{max-width:920px;margin:0 auto;padding:40px 22px 72px}" +"body{background:radial-gradient(900px 500px at 80% -10%,rgba(245,158,11,.14),transparent 60%),radial-gradient(700px 420px at 0% 0%,rgba(56,189,248,.10),transparent 55%),#070b14;min-height:100vh}" +".lead{color:#c9cfda;font-size:16px}" +".toolbar2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:26px 0 18px}" +".chips{display:flex;flex-wrap:wrap;gap:8px}" +".chip{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:#e8e4d8;border-radius:999px;padding:7px 16px;font-size:14px;cursor:pointer;font-family:inherit}" +".chip:hover{border-color:#f59e0b}.chip.on{background:linear-gradient(120deg,#f59e0b,#fbbf24);color:#1a1205;font-weight:700;border-color:transparent}" +".gsearch{flex:1;min-width:180px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:9px 18px;color:#fff;font-size:14px;font-family:inherit;outline:none}" +".gsearch:focus{border-color:#f59e0b}" +".guide-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}" +".gcard{display:block;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);border-radius:18px;padding:20px;transition:transform .18s ease,border-color .18s ease}" +".gcard:hover{transform:translateY(-3px);border-color:rgba(245,158,11,.55);text-decoration:none}" +".gcard h2{font-size:18px;line-height:1.45;margin:10px 0 8px;color:#fff}" +".gcard p{color:#b9c0cd;font-size:14px;margin:0}" +".tag{display:inline-block;font-size:12px;font-weight:700;color:#fbbf24;border:1px solid rgba(245,158,11,.5);border-radius:999px;padding:2px 10px}" +".gmeta{display:flex;justify-content:space-between;align-items:center}" +".empty{color:#9aa3b2;padding:40px 0;text-align:center;display:none}" +"nav{position:sticky;top:0;z-index:10;margin:0 -22px 28px;padding:14px 22px;background:rgba(7,11,20,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}" +".backbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 22px}" +".backbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(245,158,11,.55);color:#fbbf24;border-radius:999px;padding:8px 18px;font-size:14px;font-weight:700}" +".backbtn:hover{background:rgba(245,158,11,.12);text-decoration:none}" +".backbtn.ghost{border-color:rgba(255,255,255,.18);color:#e8e4d8;font-weight:600}" +".prevnext{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:36px 0 8px}" +".pn{display:block;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:16px 18px}" +".pn:hover{border-color:rgba(245,158,11,.55);text-decoration:none}.pn .meta{display:block;margin-bottom:6px}.pn b{color:#fff;font-size:15px;line-height:1.5}" +".pn.next{text-align:right}@media(max-width:640px){.prevnext{grid-template-columns:1fr}}" +".foot{margin-top:44px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);color:#9aa3b2;font-size:14px}" +
     "a{color:#fbbf24;text-decoration:none}a:hover{text-decoration:underline}" +
@@ -883,9 +906,12 @@ async function loadArticles(env, kind) {
     const { results } = await env.SKY_GLOB_DB.prepare(
       "SELECT slug,cat,date,title,desc,body FROM articles WHERE kind=? ORDER BY sort").bind(kind).all();
     if (results && results.length) {
-      const rows = results.map((r) => kind.startsWith("guide") ? r : { ...r, no: r.cat });
-      _artCache[kind] = rows; _artCache.at = Date.now();
-      return rows;
+      const dbRows = results.map((r) => kind.startsWith("guide") ? r : { ...r, no: r.cat });
+      const bySlug = new Map(dbRows.map((r) => [r.slug, r]));
+      const merged = fallback.map((f) => bySlug.get(f.slug) || f);
+      for (const r of dbRows) if (!fallback.some((f) => f.slug === r.slug)) merged.push(r);
+      _artCache[kind] = merged; _artCache.at = Date.now();
+      return merged;
     }
   } catch (e) {}
   return fallback;
@@ -1061,7 +1087,7 @@ export default {
 
     if (url.pathname === "/sw.js" && (method === "GET" || method === "HEAD")) {
       const sw = [
-        "const CACHE='sky-glob-v68';",
+        "const CACHE='sky-glob-v69';",
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/assets/icon-192.png','/assets/hero-poster.jpg'])).then(()=>self.skipWaiting()))});",
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
         "self.addEventListener('fetch',e=>{",
@@ -1366,10 +1392,24 @@ export default {
           (next ? "<a class=\"pn next\" href=\"" + P + "/guides/" + next.slug + "\"><span class=\"meta\">" + (en ? "Next →" : "下一篇 →") + "</span><b>" + escapeHtml(next.title) + "</b></a>" : "<span></span>") +
           "</div>" +
           "<h2>" + (en ? "Keep reading" : "继续阅读") + "</h2><ul>" + others.map((x) => "<li><a href=\"" + P + "/guides/" + x.slug + "\">" + escapeHtml(x.title) + "</a></li>").join("") + "</ul>" +
+          "<div class=\"card\"><p><strong>" + (en ? "Want this set up for you?" : "想搭同款？") + "</strong> " +
+          (en ? "I deploy start pages and domain monitors on Cloudflare for you — zero server cost. " : "导航站与域名探针监控可代部署，零服务器成本。") +
+          "<a href=\"" + P + "/service\">" + (en ? "Deployment service →" : "代部署服务 →") + "</a> · <a href=\"/\">" + (en ? "Sky Glob start page" : "Sky Glob 导航台") + "</a></p></div>" +
           backbar;
         if (ctx) ctx.waitUntil(trackVisit(env, "/guides/" + g.slug, request));
+        const ogImg = "https://pbizk.com/assets/og-" + (en ? "en-" : "") + g.slug + ".png";
         return new Response(simplePage(g.title + (en ? " · Sky Glob Site Guides" : " · Sky Glob 建站指南"), g.desc,
-          "https://pbizk.com" + P + "/guides/" + g.slug, body, en ? "en" : "zh"),
+          "https://pbizk.com" + P + "/guides/" + g.slug, body, en ? "en" : "zh",
+          { ogImage: ogImg, jsonLd: [
+            { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.desc,
+              datePublished: g.date, inLanguage: en ? "en" : "zh-CN", image: ogImg,
+              author: { "@type": "Person", name: "plartworker" },
+              mainEntityOfPage: "https://pbizk.com" + P + "/guides/" + g.slug },
+            { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Sky Glob", item: "https://pbizk.com/" },
+              { "@type": "ListItem", position: 2, name: en ? "Site Guides" : "建站指南", item: "https://pbizk.com" + P + "/guides" },
+              { "@type": "ListItem", position: 3, name: g.title, item: "https://pbizk.com" + P + "/guides/" + g.slug } ] },
+          ] }),
           { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
       }
     }
