@@ -1,8 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "Sky Glob 新标签页",
+  "name": "Sky Glob New Tab",
   "version": "1.0.0",
-  "description": "把 Sky Glob 导航台设为浏览器新标签页",
-  "chrome_url_overrides": { "newtab": "newtab.html" },
-  "icons": { "128": "icon-192.png" }
+  "description": "Sky Glob navigation portal as your new tab page. 44 curated sites, guides and tools.",
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "icons": {
+    "16": "icon-192.png",
+    "48": "icon-192.png",
+    "128": "icon-192.png"
+  }
 }

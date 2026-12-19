@@ -1988,13 +1988,12 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
     const securityHeaders = {
       "x-content-type-options": "nosniff",
       "referrer-policy": "no-referrer",
-      "x-frame-options": "SAMEORIGIN",
       "strict-transport-security": "max-age=31536000; includeSubDomains",
       "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
       "content-security-policy":
         "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; " +
         "img-src 'self' data: https:; media-src 'self'; connect-src 'self'; " +
-        "font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'",
+        "font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self' chrome-extension: extension:",
     };
 
     const categoryPage = CATEGORY_PAGES[url.pathname] || null;
