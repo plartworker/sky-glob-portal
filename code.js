@@ -1592,18 +1592,36 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
         { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
     }
 
-    if (url.pathname === "/about" && (method === "GET" || method === "HEAD")) {
-      const body = "<h1>关于 Sky Glob</h1>" +
-        "<p>Sky Glob 是部署在 Cloudflare 边缘网络上的个人导航台，把 AI 与开发、云与域名、网络与代理、实用工具、创作与灵感五类常用站点收进一页。</p>" +
-        "<h2>为什么做它</h2><p>收藏夹越攒越乱，常用站点却总是那几十个。Sky Glob 把精选站点、命令搜索、拼音筛选、星标同步和状态监控放在一个打开即用的页面里，手机电脑同一份数据。</p>" +
-        "<h2>特点</h2><ul><li>单文件 Cloudflare Worker，全球边缘加速，免费额度运行</li>" +
-        "<li>11 套皮肤、PWA、键盘流操作（Ctrl+K）</li>" +
-        "<li>站点每周自动巡检，死链标红并告警</li>" +
-        "<li>集成自建域名探针与 Nezha 节点状态</li></ul>" +
-        "<h2>联系</h2><p>邮箱 j2eework@hotmail.com · Telegram @SKY_GLOB</p>" +
-        "<p><a href=\"/\">回到导航台 →</a></p>";
-      return new Response(simplePage("关于 Sky Glob 导航台", "Sky Glob 是部署在 Cloudflare 边缘网络的个人导航台，汇总五类精选站点，支持命令搜索与多设备同步。",
-        "https://pbizk.com/about", body),
+    if ((url.pathname === "/about" || url.pathname === "/en/about") && (method === "GET" || method === "HEAD")) {
+      const en = url.pathname.startsWith("/en/");
+      const person = { "@context": "https://schema.org", "@type": "Person", name: "plart",
+        url: "https://pbizk.com/about", jobTitle: "Software Development Engineer",
+        sameAs: ["https://github.com/plartworker"] };
+      const body = en
+        ? "<h1>About Sky Glob</h1>" +
+          "<p class=\"lead\">Sky Glob is a personal start page running on Cloudflare's edge network — 43 curated sites in five categories, command search, health patrol, original guides and a serialized novel, all on the free tier.</p>" +
+          "<h2>The author</h2><p>I'm <strong>plart</strong>, a software development engineer. My day-job background is mobile-banking intermediary business — transfer and payment systems built from scratch — and my stack is Java, Python, JavaScript, Linux and Cloudflare Workers. Sky Glob and the domain probe below are my side projects: small, sharp tools that run themselves.</p>" +
+          "<h2>Projects</h2><ul>" +
+          "<li><strong>Sky Glob</strong> (this site) — open source, one-click deploy to your own Cloudflare account: <a href=\"https://github.com/plartworker/sky-glob-portal\">github.com/plartworker/sky-glob-portal</a></li>" +
+          "<li><strong>Domain probe</strong> — layered DNS/TCP/TLS/TTFB monitoring with Telegram alerts: <a href=\"https://est.tst.loc.cc/\">est.tst.loc.cc</a></li>" +
+          "<li><strong>Guides &amp; novel</strong> — <a href=\"/en/guides\">11 site-building guides</a> and the serial <a href=\"/en/novel\">Awakening Protocol</a>, written from real deployment experience</li></ul>" +
+          "<h2>Work with me</h2><p>Want your own start page or domain monitor without the hassle? I offer a <a href=\"/en/service\">deployment service</a> — your account, your credentials, I just build it.</p>" +
+          "<h2>Contact</h2><p>Email j2eework@hotmail.com · Telegram @SKY_GLOB · GitHub <a href=\"https://github.com/plartworker\">@plartworker</a></p>" +
+          "<p><a href=\"/\">Back to the start page →</a></p>"
+        : "<h1>关于 Sky Glob</h1>" +
+          "<p class=\"lead\">Sky Glob 是跑在 Cloudflare 边缘网络上的个人导航台：43 个精选站点、五大分类、命令搜索、健康巡检、原创指南与连载小说，全部运行在免费额度上。</p>" +
+          "<h2>作者</h2><p>我是 <strong>plart</strong>，软件开发工程师。本职做手机银行中间业务——转账与支付系统，从零开始搭建；技术栈 Java、Python、JavaScript、Linux 与 Cloudflare Workers。Sky Glob 和下面的域名探针是我的业余作品：小而锋利、能自己运转的工具。</p>" +
+          "<h2>作品</h2><ul>" +
+          "<li><strong>Sky Glob 导航台</strong>（本站）——开源，一键部署到你自己的 Cloudflare 账号：<a href=\"https://github.com/plartworker/sky-glob-portal\">github.com/plartworker/sky-glob-portal</a></li>" +
+          "<li><strong>域名探针监控</strong>——DNS/TCP/TLS/TTFB 分层判定 + Telegram 告警：<a href=\"https://est.tst.loc.cc/\">est.tst.loc.cc</a></li>" +
+          "<li><strong>指南与小说</strong>——<a href=\"/guides\">11 篇建站指南</a>与连载小说<a href=\"/novel\">《觉醒协议》</a>，都来自真实部署经验</li></ul>" +
+          "<h2>合作</h2><p>想要同款导航站或域名监控、懒得自己折腾？看<a href=\"/service\">代部署服务</a>——账号和密钥都在你手里，我只负责搭好。</p>" +
+          "<h2>联系</h2><p>邮箱 j2eework@hotmail.com · Telegram @SKY_GLOB · GitHub <a href=\"https://github.com/plartworker\">@plartworker</a></p>" +
+          "<p><a href=\"/\">回到导航台 →</a></p>";
+      return new Response(simplePage(en ? "About Sky Glob" : "关于 Sky Glob 导航台",
+        en ? "Sky Glob is a personal start page on Cloudflare Workers by plart, a software engineer building small self-running tools."
+           : "Sky Glob 是软件工程师 plart 做的个人导航台，跑在 Cloudflare Workers 上；含作者介绍、作品与代部署服务。",
+        "https://pbizk.com" + (en ? "/en/about" : "/about"), body, en ? "en" : "zh", { jsonLd: person }),
         { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
     }
 
