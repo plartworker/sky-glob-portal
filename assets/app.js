@@ -347,22 +347,27 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
     document.getElementById("genTotpBtn").addEventListener("click", () => {
       const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-      const bytes = crypto.getRandomValues(new Uint8Array(20));
+      const bytes = crypto.getRandomValues(new Uint8Array(32));
       let secret = "";
       bytes.forEach((b) => { secret += alphabet[b % 32]; });
       document.getElementById("totpSecretInput").value = secret;
-      var uri = "otpauth://totp/SkyGlob:admin?secret=" + secret + "&issuer=SkyGlob";
+      var uri = "otpauth://totp/SkyGlob%3Aadmin?secret=" + secret + "&issuer=SkyGlob&digits=6&period=30";
       var el = document.getElementById("adminExtra");
       el.style.display = "block";
       try {
         var qr = qrcode(0, "M");
         qr.addData(uri);
         qr.make();
-        el.innerHTML = "<div style=\"background:#fff;display:inline-block;padding:10px;border-radius:12px;line-height:0;\">" +
-          qr.createSvgTag({ cellSize: 5, margin: 0, scalable: true }) + "</div>" +
+        var n = qr.getModuleCount(), cell = 8, margin = 4, size = (n + margin * 2) * cell;
+        var canvas = document.createElement("canvas");
+        canvas.width = size; canvas.height = size;
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = "#000000";
+        for (var r = 0; r < n; r++) for (var c = 0; c < n; c++)
+          if (qr.isDark(r, c)) ctx.fillRect((c + margin) * cell, (r + margin) * cell, cell, cell);
+        el.innerHTML = "<img alt=\"TOTP QR\" style=\"width:264px;height:264px;border-radius:12px;image-rendering:pixelated;\" src=\"" + canvas.toDataURL("image/png") + "\">" +
           "<div style=\"margin-top:10px;\">用验证器 App（Google Authenticator / 1Password 等）扫码添加，然后输入 App 显示的 6 位验证码，点「启用二步验证」。<br>无法扫码时手动输入密钥：" + secret + "</div>";
-        var svg = el.querySelector("svg");
-        if (svg) { svg.setAttribute("width", "200"); svg.setAttribute("height", "200"); }
       } catch (e) {
         showExtra("把密钥填入验证器 App，或手动添加账户：\n" + uri + "\n然后输入 App 显示的 6 位验证码，点「启用二步验证」。");
       }

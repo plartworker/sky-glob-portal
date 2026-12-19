@@ -429,8 +429,8 @@ const ASSETS = {
   "/assets/og-seo-indexing-guide.png": { type: "image/png" },
   "/assets/og-telegram-alert-bot.png": { type: "image/png" },
   "/assets/og-vps-buying-guide.png": { type: "image/png" },
-  "/assets/site-v75.css": { type: "text/css; charset=utf-8" },
-  "/assets/app-v75.js": { type: "text/javascript; charset=utf-8" },
+  "/assets/site-v76.css": { type: "text/css; charset=utf-8" },
+  "/assets/app-v76.js": { type: "text/javascript; charset=utf-8" },
   "/assets/icon-180.png": {
     type: "image/png",
   },
@@ -1105,13 +1105,13 @@ export default {
 
     if (url.pathname === "/sw.js" && (method === "GET" || method === "HEAD")) {
       const sw = [
-        "const CACHE='sky-glob-v75';",
+        "const CACHE='sky-glob-v77';",
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/assets/icon-192.png','/assets/hero-poster.jpg'])).then(()=>self.skipWaiting()))});",
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
         "self.addEventListener('fetch',e=>{",
         "  const u=new URL(e.request.url);",
         "  if(e.request.method!=='GET'||u.pathname.startsWith('/api/'))return;",
-        "  if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(CACHE).then(x=>x.put('/',c));return r;}).catch(()=>caches.match('/')));return;}",
+        "  if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).then(r=>{if(u.pathname==='/'){const c=r.clone();caches.open(CACHE).then(x=>x.put('/',c));}return r;}).catch(()=>caches.match(e.request).then(m=>m||caches.match('/'))));return;}",
         "  if(u.pathname.startsWith('/assets/')){e.respondWith(caches.match(e.request).then(m=>m||fetch(e.request).then(r=>{const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c));return r;})));}",
         "});",
       ].join("\n");
@@ -1419,7 +1419,7 @@ export default {
         link.title + " 入口与介绍 · Sky Glob 导航台",
         link.desc + "。Sky Glob 精选收录 " + link.title + "（" + domain + "），一键直达。",
         "https://pbizk.com/site/" + slug, body),
-        { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
+        { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
     }
 
 
@@ -1448,7 +1448,7 @@ export default {
       return new Response(simplePage(en ? "Site Guides · Sky Glob" : "建站指南 · Sky Glob 导航台",
         en ? "Practical guides on domain registration, DNS, VPS buying, HTTPS certificates, Cloudflare Workers deployment and domain migration." : "域名注册、DNS 解析、VPS 选购、HTTPS 证书、Cloudflare Workers 部署与域名迁移的实操指南。",
         "https://pbizk.com" + P + "/guides", body, en ? "en" : "zh"),
-        { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
+        { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
     }
 
     if ((url.pathname.startsWith("/guides/") || url.pathname.startsWith("/en/guides/")) && (method === "GET" || method === "HEAD")) {
@@ -1486,7 +1486,7 @@ export default {
               { "@type": "ListItem", position: 2, name: en ? "Site Guides" : "建站指南", item: "https://pbizk.com" + P + "/guides" },
               { "@type": "ListItem", position: 3, name: g.title, item: "https://pbizk.com" + P + "/guides/" + g.slug } ] },
           ] }),
-          { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
+          { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
       }
     }
 
@@ -1501,7 +1501,7 @@ export default {
         + "<div class=\"foot\"><a class=\"backbtn\" href=\"/\">" + (en ? "Back to Sky Glob" : "回到导航台") + "</a> <a class=\"backbtn ghost\" href=\"" + P + "/guides\">" + (en ? "Site Guides" : "建站指南") + "</a></div>";
       if (ctx) ctx.waitUntil(trackVisit(env, P + "/novel", request));
       return new Response(simplePage(en ? NV.title + " · A Serial Novel · Sky Glob" : "《" + NV.title + "》连载 · Sky Glob", NV.intro, "https://pbizk.com" + P + "/novel", body, en ? "en" : "zh"),
-        { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
+        { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
     }
     if ((url.pathname.startsWith("/novel/") || url.pathname.startsWith("/en/novel/")) && (method === "GET" || method === "HEAD")) {
       const en = url.pathname.startsWith("/en/");
@@ -1520,7 +1520,7 @@ export default {
           + "</div>" + backbar;
         if (ctx) ctx.waitUntil(trackVisit(env, "/novel/" + c.slug, request));
         return new Response(simplePage(c.no + " " + c.title + (en ? " · " + NV.title : " · 《" + NV.title + "》"), NV.intro, "https://pbizk.com" + P + "/novel/" + c.slug, body, en ? "en" : "zh"),
-          { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
+          { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
       }
     }
 if ((url.pathname === "/service" || url.pathname === "/en/service") && (method === "GET" || method === "HEAD")) {
@@ -1564,7 +1564,7 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
         en ? "Get your own start page or domain-monitoring system deployed on Cloudflare Workers, zero server cost. Basic ¥150, Standard ¥350, yearly maintenance ¥800."
            : "同款导航站与域名探针监控代部署：Cloudflare Workers 零服务器成本，基础版 ¥150、标准版 ¥350、年度维护 ¥800，部署在你自己的账号里。",
         "https://pbizk.com" + url.pathname, body, en ? "en" : "zh"),
-        { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
+        { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
     }
 
     if (url.pathname === "/advertise" && (method === "GET" || method === "HEAD")) {
@@ -1589,7 +1589,7 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
       if (ctx) ctx.waitUntil(trackVisit(env, "/advertise", request));
       return new Response(simplePage("广告招商 · Sky Glob 导航台", "Sky Glob 开发者导航台广告招商：侧边栏赞助位 ¥99/月起、卡片推荐位 ¥199/月起，精准触达云服务与 AI 工具用户；另提供同款导航站与域名探针监控代部署服务。",
         "https://pbizk.com/advertise", body),
-        { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
+        { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
     }
 
     if ((url.pathname === "/about" || url.pathname === "/en/about") && (method === "GET" || method === "HEAD")) {
@@ -1622,7 +1622,7 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
         en ? "Sky Glob is a personal start page on Cloudflare Workers by plart, a software engineer building small self-running tools."
            : "Sky Glob 是软件工程师 plart 做的个人导航台，跑在 Cloudflare Workers 上；含作者介绍、作品与代部署服务。",
         "https://pbizk.com" + (en ? "/en/about" : "/about"), body, en ? "en" : "zh", { jsonLd: person }),
-        { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
+        { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
     }
 
     if (url.pathname === "/changelog" && (method === "GET" || method === "HEAD")) {
@@ -1631,7 +1631,7 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
         "<p>订阅更新：<a href=\"/feed.xml\">RSS</a></p>";
       return new Response(simplePage("Sky Glob 更新日志", "Sky Glob 导航台的功能更新记录。",
         "https://pbizk.com/changelog", body),
-        { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
+        { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
     }
 
     if (url.pathname === "/status" && (method === "GET" || method === "HEAD")) {
@@ -1952,8 +1952,8 @@ function renderHTML(config, edge, cloud) {
       } catch (e) {}
     })();
   </script>
-  <link rel="preload" href="/assets/app-v75.js" as="script" />
-  <link rel="stylesheet" href="/assets/site-v75.css" />
+  <link rel="preload" href="/assets/app-v76.js" as="script" />
+  <link rel="stylesheet" href="/assets/site-v76.css" />
 </head>
 <body>
   <div class="intro-overlay" id="introOverlay" aria-hidden="true">
@@ -2352,7 +2352,7 @@ function renderHTML(config, edge, cloud) {
     let smartSort = loadJSON(STORAGE_KEYS.sortMode, true);
     let activeCategory = ${JSON.stringify(page ? page.cat : "全部")};
   </script>
-  <script src="/assets/app-v75.js"></script>
+  <script src="/assets/app-v76.js"></script>
 </body>
 </html>`;
 }
