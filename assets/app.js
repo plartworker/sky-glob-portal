@@ -2553,10 +2553,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   btn.addEventListener("click", function () {
     var lite = document.documentElement.getAttribute("data-mode") === "lite";
     var next = lite ? "full" : "lite";
-    document.documentElement.setAttribute("data-mode", next);
-    try { localStorage.setItem("sky_glob_mode", next); } catch (e) {}
-    label();
-    location.reload();
+    var main = document.querySelector(".container");
+    if (main) { main.style.transition = "opacity .14s ease"; main.style.opacity = "0"; }
+    setTimeout(function () {
+      document.documentElement.setAttribute("data-mode", next);
+      try { localStorage.setItem("sky_glob_mode", next); } catch (e) {}
+      label();
+      requestAnimationFrame(function () { if (main) main.style.opacity = "1"; });
+    }, 150);
   });
   label();
 })();
