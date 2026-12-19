@@ -2010,3 +2010,5 @@
       .footer-grid { grid-template-columns: 1fr 1fr; gap: 22px; }
       .footer-brand { grid-column: 1 / -1; }
     }
+
+    .value-line { font-size: 14px; font-weight: 600; letter-spacing: .02em; color: var(--accent, #e8c476); margin: 14px 0 0; }

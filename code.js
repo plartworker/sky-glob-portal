@@ -437,8 +437,8 @@ const ASSETS = {
   "/assets/og-seo-indexing-guide.png": { type: "image/png" },
   "/assets/og-telegram-alert-bot.png": { type: "image/png" },
   "/assets/og-vps-buying-guide.png": { type: "image/png" },
-  "/assets/site-v90.css": { type: "text/css; charset=utf-8" },
-  "/assets/app-v90.js": { type: "text/javascript; charset=utf-8" },
+  "/assets/site-v91.css": { type: "text/css; charset=utf-8" },
+  "/assets/app-v91.js": { type: "text/javascript; charset=utf-8" },
   "/assets/icon-180.png": {
     type: "image/png",
   },
@@ -1155,7 +1155,7 @@ export default {
 
     if (url.pathname === "/sw.js" && (method === "GET" || method === "HEAD")) {
       const sw = [
-        "const CACHE='sky-glob-v90';",
+        "const CACHE='sky-glob-v91';",
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/assets/icon-192.png','/assets/hero-poster.jpg'])).then(()=>self.skipWaiting()))});",
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
         "self.addEventListener('fetch',e=>{",
@@ -1975,9 +1975,14 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
       );
     }
 
+    const cacheKey = new Request("https://pbizk.com/__edge" + url.pathname);
+    if (method === "GET") {
+      const hit = await caches.default.match(cacheKey);
+      if (hit) { if (ctx) ctx.waitUntil(trackVisit(env, url.pathname, request)); return hit; }
+    }
     const state = await loadState(env);
     if (ctx && method === "GET") ctx.waitUntil(trackVisit(env, url.pathname, request));
-    return new Response(
+    const homeResp = new Response(
       renderHTML(state.config, edgeInfo, {
         page: categoryPage ? { ...categoryPage, path: url.pathname } : enPage,
         kvEnabled: state.kvEnabled,
@@ -1995,6 +2000,12 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
         },
       }
     );
+    if (method === "GET" && ctx) {
+      const toCache = new Response(homeResp.clone().body, homeResp);
+      toCache.headers.set("cache-control", "public, max-age=60");
+      ctx.waitUntil(caches.default.put(cacheKey, toCache));
+    }
+    return homeResp;
   },
 };
 
@@ -2089,8 +2100,9 @@ function renderHTML(config, edge, cloud) {
       } catch (e) {}
     })();
   </script>
-  <link rel="preload" href="/assets/app-v90.js" as="script" />
-  <link rel="stylesheet" href="/assets/site-v90.css" />
+  <link rel="preload" href="/assets/site-v91.css" as="style" />
+  <link rel="preload" href="/assets/app-v91.js" as="script" />
+  <link rel="stylesheet" href="/assets/site-v91.css" />
 </head>
 <body>
   <div class="intro-overlay" id="introOverlay" aria-hidden="true">
@@ -2150,6 +2162,7 @@ function renderHTML(config, edge, cloud) {
         <h1>${(() => { const parts = escapeHtml(config.headline).split("，"); return parts.length > 1
           ? '<span class="h1-a">' + parts[0] + '</span><span class="h1-b"><span class="en-one">ONE</span><span class="en-page">P<span class="en-star">✦</span>GE</span><span class="en-sub">for the whole web · ' + parts.slice(1).join("，").replace("。","") + '</span></span>'
           : escapeHtml(config.headline); })()}</h1>
+        <p class="value-line">43 个精选站点 · 死链自动巡检 · 一键自部署到 Cloudflare</p>
         <p class="desc">${escapeHtml(config.description.replace("十套皮肤", "十一套皮肤"))}</p>
         <div class="hero-meta" id="heroMeta"></div>
         <form class="search-box" id="searchForm">
@@ -2271,7 +2284,7 @@ function renderHTML(config, edge, cloud) {
         </nav>
       </div>
       <div class="footer-bottom">
-        <span>© Sky Glob · pbizk.com</span>
+        <span>© Sky Glob · pbizk.com · <a href="https://www.rainyun.com/" target="_blank" rel="noopener">本站由雨云提供计算服务</a></span>
         <span class="mono" id="clock">--:--:--</span>
       </div>
     </footer>
@@ -2508,7 +2521,7 @@ function renderHTML(config, edge, cloud) {
     let smartSort = loadJSON(STORAGE_KEYS.sortMode, true);
     let activeCategory = ${JSON.stringify(page ? page.cat : "全部")};
   </script>
-  <script src="/assets/app-v90.js"></script>
+  <script src="/assets/app-v91.js"></script>
 </body>
 </html>`;
 }
