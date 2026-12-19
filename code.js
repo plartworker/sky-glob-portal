@@ -1291,6 +1291,37 @@ export default {
     }
 
 
+    if (url.pathname === "/api/shorten" && method === "POST") {
+      const kv = getKV(env);
+      if (!kv) return jsonRes({ ok: false, error: "未绑定 KV" }, 400);
+      const body = await request.json().catch(() => ({}));
+      let u = null;
+      try { u = new URL(String(body.url || "").trim()); } catch (e) {}
+      if (!u || (u.protocol !== "https:" && u.protocol !== "http:"))
+        return jsonRes({ ok: false, error: "链接无效" }, 400);
+      const ip = request.headers.get("cf-connecting-ip") || "";
+      const rlKey = "short_rl:" + (await sha256hex(ip)).slice(0, 16);
+      const rl = parseInt((await kv.get(rlKey).catch(() => null)) || "0", 10);
+      if (rl >= 20) return jsonRes({ ok: false, error: "生成太频繁，明天再来" }, 429);
+      await kv.put(rlKey, String(rl + 1), { expirationTtl: 86400 }).catch(() => {});
+      const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+      let code = "";
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      await kv.put("short:" + code, JSON.stringify({ url: u.href, clicks: 0, at: Date.now() }));
+      return jsonRes({ ok: true, code, short: "https://pbizk.com/s/" + code });
+    }
+    if (url.pathname.startsWith("/s/") && (method === "GET" || method === "HEAD")) {
+      const kv = getKV(env);
+      const code = url.pathname.slice(3);
+      const raw = kv ? await kv.get("short:" + code).catch(() => null) : null;
+      if (!raw) return new Response("短链接不存在", { status: 404 });
+      const item = JSON.parse(raw);
+      if (method === "GET") {
+        item.clicks = (item.clicks || 0) + 1;
+        await kv.put("short:" + code, JSON.stringify(item)).catch(() => {});
+      }
+      return Response.redirect(item.url, 302);
+    }
     if (url.pathname === "/api/submit" && method === "POST") {
       const kv = getKV(env);
       if (!kv) return jsonRes({ ok: false, error: "未绑定 KV" }, 400);

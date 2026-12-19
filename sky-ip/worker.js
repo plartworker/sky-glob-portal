@@ -26,7 +26,7 @@ details p{margin:10px 0 2px}
 <h2>域名解析</h2><p><code>GET https://ip.pbizk.com/api/dns?name=pbizk.com</code></p>
 <h2>端口检测</h2><p><code>GET https://ip.pbizk.com/api/port?host=8.8.8.8&port=53</code></p>
 <p><a href="/">← 回到 Sky Glob IP</a></p></body></html>`;
-const VERSION = "1797711151";
+const VERSION = "1797712329";
 const HTML = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sky Glob IP · IP 地址查询 / 纯净度检测</title>
@@ -172,6 +172,12 @@ details p{margin:10px 0 2px}
 <button class="sharebtn" onclick="multiPing()" style="margin-left:10px">多节点延迟</button>
 <div id="multiping" style="margin-top:12px"></div> <span class="v" id="speed" style="margin-left:12px"></span></div>
 
+<div class="card" data-group="dns" hidden><h2>域名比价</h2>
+<div class="search"><input id="priceq" placeholder="输入域名，如 example.com"><button onclick="domainPrice()">查价格</button></div>
+<div id="priceresult" style="margin-top:12px"></div></div>
+<div class="card" data-group="tools" id="tool-short" hidden><h2>短链接生成</h2>
+<div class="search"><input id="shorturl" placeholder="输入长链接 https://…"><button onclick="shorten()">生成短链</button></div>
+<div id="shortresult" style="margin-top:12px"></div></div>
 <div class="card" data-group="tools" id="tool-subnet" hidden><h2>子网计算器</h2>
 <div class="search"><input id="cidr" placeholder="如 192.168.1.0/24"><button onclick="cidrCalc()">计算</button></div>
 <div id="cidrresult" style="margin-top:12px"></div></div>
@@ -444,7 +450,7 @@ var EN={"查询任意 IP":"Look up any IP","你的 IP 地址":"Your IP address",
 "域名解析查询":"DNS record lookup","端口开放检测":"Port check","下载速度测试":"Download speed test","最近查询":"Recent lookups",
 "生成分享卡片":"Generate share card","分享检测报告":"SHARE REPORT","📖 知识库":"📖 Knowledge base","查询":"Look up","检测":"Check","开始测速":"Start test",
 "🤝 常用 VPS / 域名（推广链接）":"🤝 VPS / domains (affiliate links)","IP 检测":"IP Check","域名解析":"DNS Lookup",
-"端口检测":"Port Check","下载测速":"Speed Test","工具箱":"Toolbox","子网计算器":"Subnet calculator","编解码 / 时间戳":"Encode / Timestamp","密码 / UUID 生成":"Password / UUID","JSON 格式化":"JSON formatter","二维码生成":"QR code","反向 DNS":"Reverse DNS","纯净度衡量一个 IP 被风控系统信任的程度。家宽 IP 最干净，机房 IP 次之，被滥用过的 IP（发垃圾邮件、刷号）会被列入黑名单。本站评分综合 IP 类型（家宽/机房）与五大 DNS 黑名单（SpamCop、UCEProtect、Barracuda、SORBS、PSBL）命中情况：95 分起步，机房 IP 扣 45，每命中一个黑名单扣 15。":"Purity measures how much risk systems trust an IP. Residential IPs are cleanest, datacenter IPs next; abused IPs (spam, fake signups) get blacklisted. Our score combines IP type and five DNS blacklists (SpamCop, UCEProtect, Barracuda, SORBS, PSBL): start at 95, datacenter -45, each blacklist hit -15.","ASN（自治系统号）是运营商在互联网上的身份证，如 AS31898 是 Oracle、AS15169 是 Google、AS13335 是 Cloudflare。看 ASN 就能判断 IP 属于哪家运营商、是机房还是家宽。风控系统常用 ASN 段做批量封禁，所以同一 ASN 下的 IP 命运相连。":"An ASN (Autonomous System Number) is an operator's ID on the internet: AS31898 is Oracle, AS15169 Google, AS13335 Cloudflare. The ASN tells you the operator and whether an IP is datacenter or residential. Risk systems often block whole ASN ranges, so IPs under one ASN share the same fate.","开代理后 DNS 还走本地运营商，就是 DNS 泄露，网站能看到你的真实所在地。修法：代理客户端开启「远程 DNS / Fake-IP」模式，或把系统 DNS 改成 1.1.1.1 / 8.8.8.8 并确保走代理。修完刷新本页，DNS 服务器应只剩代理那边的。":"If DNS still goes through your local ISP while a proxy is on, that is a DNS leak and sites can see your real location. Fix: enable remote DNS / Fake-IP in your proxy client, or set system DNS to 1.1.1.1 / 8.8.8.8 routed through the proxy. Refresh this page afterwards; only the proxy-side DNS servers should remain.","浏览器 WebRTC 功能可能暴露你的真实本地 IP，绕过代理。Chrome 已用 mDNS 混淆本地 IP，一般显示「未泄露」。如显示真实内网 IP，可在浏览器设置或代理插件里禁用 WebRTC。注意 WebRTC 暴露的通常是局域网 IP，公网 IP 暴露风险更高。":"Browser WebRTC can expose your real local IP, bypassing proxies. Chrome now obfuscates local IPs with mDNS, usually showing not leaked. If a real LAN IP shows, disable WebRTC in browser settings or your proxy extension. WebRTC usually exposes LAN IPs; public IP exposure is riskier.","家宽 IP 来自家庭宽带，风控信任度高；机房 IP 来自数据中心（VPS），容易被识别为代理，注册账号、看流媒体时更容易被限制。选 VPS 时可用本站先查 IP 类型和黑名单。介于两者之间的是商宽（商业宽带），信任度居中。":"Residential IPs come from home broadband and are trusted more. Datacenter IPs come from VPS hosts, are easily flagged as proxies, and face more limits on signups and streaming. Check IP type and blacklists here before buying a VPS. Business broadband sits in between.","DNSBL 是反垃圾邮件组织维护的 IP 黑名单数据库，通过 DNS 查询判断 IP 是否被列入。发过垃圾邮件、被用作开放代理或僵尸节点的 IP 会被收录。命中黑名单的 IP 发邮件容易进垃圾箱，注册账号也更容易触发验证。本站查五大主流名单。":"A DNSBL is a blacklist database run by anti-spam organizations, queried via DNS. IPs that sent spam or acted as open proxies or bots get listed. Listed IPs land in spam folders and trigger more verification. We check five major lists.","ASN 是什么？":"What is an ASN?",
+"端口检测":"Port Check","下载测速":"Speed Test","工具箱":"Toolbox","短链接生成":"URL shortener","域名比价":"Domain prices","查价格":"Check price","生成短链":"Shorten","子网计算器":"Subnet calculator","编解码 / 时间戳":"Encode / Timestamp","密码 / UUID 生成":"Password / UUID","JSON 格式化":"JSON formatter","二维码生成":"QR code","反向 DNS":"Reverse DNS","纯净度衡量一个 IP 被风控系统信任的程度。家宽 IP 最干净，机房 IP 次之，被滥用过的 IP（发垃圾邮件、刷号）会被列入黑名单。本站评分综合 IP 类型（家宽/机房）与五大 DNS 黑名单（SpamCop、UCEProtect、Barracuda、SORBS、PSBL）命中情况：95 分起步，机房 IP 扣 45，每命中一个黑名单扣 15。":"Purity measures how much risk systems trust an IP. Residential IPs are cleanest, datacenter IPs next; abused IPs (spam, fake signups) get blacklisted. Our score combines IP type and five DNS blacklists (SpamCop, UCEProtect, Barracuda, SORBS, PSBL): start at 95, datacenter -45, each blacklist hit -15.","ASN（自治系统号）是运营商在互联网上的身份证，如 AS31898 是 Oracle、AS15169 是 Google、AS13335 是 Cloudflare。看 ASN 就能判断 IP 属于哪家运营商、是机房还是家宽。风控系统常用 ASN 段做批量封禁，所以同一 ASN 下的 IP 命运相连。":"An ASN (Autonomous System Number) is an operator's ID on the internet: AS31898 is Oracle, AS15169 Google, AS13335 Cloudflare. The ASN tells you the operator and whether an IP is datacenter or residential. Risk systems often block whole ASN ranges, so IPs under one ASN share the same fate.","开代理后 DNS 还走本地运营商，就是 DNS 泄露，网站能看到你的真实所在地。修法：代理客户端开启「远程 DNS / Fake-IP」模式，或把系统 DNS 改成 1.1.1.1 / 8.8.8.8 并确保走代理。修完刷新本页，DNS 服务器应只剩代理那边的。":"If DNS still goes through your local ISP while a proxy is on, that is a DNS leak and sites can see your real location. Fix: enable remote DNS / Fake-IP in your proxy client, or set system DNS to 1.1.1.1 / 8.8.8.8 routed through the proxy. Refresh this page afterwards; only the proxy-side DNS servers should remain.","浏览器 WebRTC 功能可能暴露你的真实本地 IP，绕过代理。Chrome 已用 mDNS 混淆本地 IP，一般显示「未泄露」。如显示真实内网 IP，可在浏览器设置或代理插件里禁用 WebRTC。注意 WebRTC 暴露的通常是局域网 IP，公网 IP 暴露风险更高。":"Browser WebRTC can expose your real local IP, bypassing proxies. Chrome now obfuscates local IPs with mDNS, usually showing not leaked. If a real LAN IP shows, disable WebRTC in browser settings or your proxy extension. WebRTC usually exposes LAN IPs; public IP exposure is riskier.","家宽 IP 来自家庭宽带，风控信任度高；机房 IP 来自数据中心（VPS），容易被识别为代理，注册账号、看流媒体时更容易被限制。选 VPS 时可用本站先查 IP 类型和黑名单。介于两者之间的是商宽（商业宽带），信任度居中。":"Residential IPs come from home broadband and are trusted more. Datacenter IPs come from VPS hosts, are easily flagged as proxies, and face more limits on signups and streaming. Check IP type and blacklists here before buying a VPS. Business broadband sits in between.","DNSBL 是反垃圾邮件组织维护的 IP 黑名单数据库，通过 DNS 查询判断 IP 是否被列入。发过垃圾邮件、被用作开放代理或僵尸节点的 IP 会被收录。命中黑名单的 IP 发邮件容易进垃圾箱，注册账号也更容易触发验证。本站查五大主流名单。":"A DNSBL is a blacklist database run by anti-spam organizations, queried via DNS. IPs that sent spam or acted as open proxies or bots get listed. Listed IPs land in spam folders and trigger more verification. We check five major lists.","ASN 是什么？":"What is an ASN?",
 "DNS 黑名单（DNSBL）是什么？":"What are DNS blacklists (DNSBL)?","IP 归属地图":"IP Location Map","测算到我的距离":"Distance to me",
 "生成归属地附近 6 个住宅地址":"Generate 6 nearby residential addresses","全屏":"Fullscreen",
 "街道":"Streets","卫星":"Satellite","反查地名":"Reverse geocode",
@@ -701,6 +707,30 @@ el.innerHTML=out.length?out.map(function(x,i){
 return '<div class="dns-row genitem" onclick="copyItem(this,event)"><span class="dns-ip">'+(langZh?'地址 ':'Address ')+(i+1)+'</span><span class="dns-meta">'+x+'</span></div>'}).join("")+
 '<p class="verdict">'+(langZh?'基于 IP 归属地坐标附近的真实街道地址（OpenStreetMap），仅供参考，点击复制。':'Real street addresses near the IP location (OpenStreetMap), for reference. Click to copy.')+'</p>'
 :"该地区地址数据不足"})}
+function shorten(){var v=document.getElementById("shorturl").value.trim();
+var el=document.getElementById("shortresult");if(!v){el.textContent="先输入链接";return}
+el.textContent="生成中…";
+fetch("/api/shorten",{method:"POST",headers:{"Content-Type":"application/json"},
+body:JSON.stringify({url:v})}).then(function(r){return r.json()}).then(function(d){
+el.innerHTML=d.ok?'<div class="genitem" onclick="copyItem(this,event)">'+d.short+"</div>":d.error
+}).catch(function(){el.textContent="生成失败"})}
+function domainPrice(){var name=document.getElementById("priceq").value.trim().toLowerCase();
+var el=document.getElementById("priceresult");if(!name){el.textContent="先输入域名";return}
+el.textContent="查询中…";
+fetch("/api/whois?name="+encodeURIComponent(name)).then(function(r){return r.json()}).then(function(d){
+var taken=!d.error;
+var tld=name.split(".").pop();
+var prices={com:["$10.98","$9.99","$8.88"],net:["$12.98","$11.99","$10.88"],
+org:["$12.98","$10.99","$9.88"],io:["$34.98","$32.99","$29.88"],cc:["$8.98","$7.99","$6.88"],ai:["$79.98/2年","—","$72.99/2年"],dev:["$12.98","$10.99","$9.88"],
+app:["$14.98","$12.99","$11.88"],me:["$9.98","$8.99","$7.88"],xyz:["$2.98","$1.99","$1.88"],
+top:["$3.98","$2.99","$1.98"],cn:["$8.98","—","$7.88"],vip:["$6.98","$5.99","$4.88"]};
+var p=prices[tld]||["—","—","—"];
+el.innerHTML='<p class="verdict">'+name+(taken?" 已注册（"+(d.registrar||"")+"，到期 "+(d.expires||"").slice(0,10)+"）":" 可能可注册")+"</p>"+
+[["Namecheap",p[0],"https://namecheap.pxf.io/X4V6Bo"],["Cloudflare Registrar",p[1],"https://www.cloudflare.com/products/registrar/"],
+["Porkbun",p[2],"https://porkbun.com"]].map(function(x){
+return '<div class="dns-row"><span class="dns-ip">'+x[0]+'</span><span class="dns-meta">首年约 '+x[1]+
+' <a href="'+x[2]+'" target="_blank" rel="sponsored noopener">去注册 →</a></span></div>'}).join("")+
+'<p class="verdict">价格为常见后缀首年参考价，实际以注册商页面为准。</p>'}).catch(function(){el.textContent="查询失败"})}
 function initTab(tab){var btn=document.querySelectorAll(".topnav .tab")[["ip","dns","port","speed","tools"].indexOf(tab)];
 if(btn)switchTop(btn,tab)}
 function initIp(ip){document.getElementById("q").value=ip;lookup()}
@@ -848,7 +878,7 @@ export default {
       }
     }
     if (url.pathname === "/api/whois") {
-      const name = (url.searchParams.get("name") || "").trim().toLowerCase();
+      let name = (url.searchParams.get("name") || "").trim().toLowerCase().replace(/^www\./, "");
       if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(name)) return Response.json({ error: "域名格式不对" }, { status: 400 });
       try {
         const tld = name.split(".").pop();
@@ -875,10 +905,17 @@ export default {
         const cur = (Array.isArray(list) ? list : []).filter((c) => new Date(c.not_after) > now)
           .sort((a, b) => new Date(b.not_before) - new Date(a.not_before))[0];
         if (!cur) return Response.json({ name, found: false });
-        return Response.json({ name, found: true, issuer: (cur.issuer && cur.issuer.name) || "",
+        return Response.json({ name, found: true, issuer: (cur.issuer && (cur.issuer.name || cur.issuer.friendly_name)) || "—",
           not_before: cur.not_before, not_after: cur.not_after,
           days_left: Math.floor((new Date(cur.not_after) - now) / 86400000) });
       } catch (e) { return Response.json({ error: "查询失败" }, { status: 502 }); }
+    }
+    if (url.pathname === "/api/shorten" && req.method === "POST") {
+      const body = await req.text();
+      const r = await fetch("https://pbizk.com/api/shorten", { method: "POST",
+        headers: { "content-type": "application/json" }, body });
+      return new Response(await r.text(), { status: r.status,
+        headers: { "content-type": "application/json" } });
     }
     if (url.pathname === "/api/stats") {
       const day = new Date().toISOString().slice(0, 10);
@@ -901,6 +938,7 @@ export default {
     const toolPages = { "/dns": ["dns", "域名解析查询", "免费域名解析查询：A / AAAA / MX / TXT / NS / CNAME 记录一键查询。"],
       "/port": ["port", "端口开放检测", "免费端口检测：输入 IP 或域名和端口，立即检测端口是否开放。"],
       "/speed": ["speed", "下载速度测试", "免费下载测速：基于 Cloudflare 边缘节点测试你的下载带宽。"],
+      "/tools/short": ["tools", "短链接生成", "免费短链接生成器：长链接变 pbizk.com 短链，点击复制。", "tool-short"],
       "/tools": ["tools", "在线工具箱", "免费在线工具箱：JSON 格式化、二维码生成、子网计算、Base64 编解码、密码与 UUID 生成。"],
       "/tools/json": ["tools", "JSON 格式化", "免费在线 JSON 格式化工具：格式化、压缩、转义、排序、语法高亮，一键复制下载。", "tool-json"],
       "/tools/qr": ["tools", "二维码生成", "免费在线二维码生成器：输入文本或链接立即生成二维码。", "tool-qr"],
