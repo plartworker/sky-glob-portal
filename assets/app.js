@@ -870,7 +870,8 @@
     (function initExtras() {
       const intro = document.getElementById("introOverlay");
       var conn = navigator.connection || {};
-      if (intro && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && !conn.saveData && !/2g/.test(conn.effectiveType || "")) {
+      if (intro && window.__introPlay && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && !conn.saveData && !/2g/.test(conn.effectiveType || "")) {
+        var iv = intro.querySelector("video"); if (iv && iv.dataset.src) { iv.src = iv.dataset.src; iv.play && iv.play().catch(function(){}); }
         document.body.classList.add("intro-active");
         const dismiss = () => { intro.style.display = "none"; };
         const fadeOut = () => {
@@ -880,7 +881,7 @@
         };
         intro.addEventListener("click", () => { document.body.classList.add("intro-done"); dismiss(); });
         setTimeout(fadeOut, 3400);
-      }
+      } else if (intro) { intro.style.display = "none"; }
       const hour = new Date().getHours();
       const greet = hour < 6 ? "夜深了" : hour < 9 ? "早上好" : hour < 12 ? "上午好"
         : hour < 14 ? "中午好" : hour < 18 ? "下午好" : hour < 23 ? "晚上好" : "夜深了";
@@ -1282,6 +1283,12 @@
       ["收藏", "Favorites", "お気に入り", "즐겨찾기", "Favoris", "Favoriten", "Favoritos", "Preferiti", "Favoritos", "Избранное", "Favorieten", "Ulubione", "Favoriter"],
       ["最近访问", "Recent", "最近のアクセス", "최근 방문", "Récents", "Zuletzt besucht", "Recientes", "Recenti", "Recentes", "Недавние", "Recent", "Ostatnie", "Senaste"],
       ["搜索", "Search", "検索", "검색", "Rechercher", "Suchen", "Buscar", "Cerca", "Pesquisar", "Поиск", "Zoeken", "Szukaj", "Sök"],
+      ["收进一页", "all on one page", "すべてを1ページに", "한 페이지에 모두", "tout sur une page", "alles auf einer Seite", "todo en una página", "tutto in una pagina", "tudo numa página", "всё на одной странице", "alles op één pagina", "wszystko na jednej stronie", "allt på en sida"],
+      ["德国", "Germany", "ドイツ", "독일", "Allemagne", "Deutschland", "Alemania", "Germania", "Alemanha", "Германия", "Duitsland", "Niemcy", "Tyskland"],
+      ["中国", "China", "中国", "중국", "Chine", "China", "China", "Cina", "China", "Китай", "China", "Chiny", "Kina"],
+      ["美国", "United States", "アメリカ", "미국", "États-Unis", "USA", "Estados Unidos", "Stati Uniti", "Estados Unidos", "США", "Verenigde Staten", "Stany Zjednoczone", "USA"],
+      ["日本", "Japan", "日本", "일본", "Japon", "Japan", "Japón", "Giappone", "Japão", "Япония", "Japan", "Japonia", "Japan"],
+      ["新加坡", "Singapore", "シンガポール", "싱가포르", "Singapour", "Singapur", "Singapur", "Singapore", "Singapura", "Сингапур", "Singapore", "Singapur", "Singapore"],
       ["在线", "online", "オンライン", "온라인", "en ligne", "online", "en línea", "online", "online", "онлайн", "online", "online", "online"],
       ["平均延迟", "avg latency", "平均遅延", "평균 지연", "latence moy.", "Ø Latenz", "latencia media", "latenza media", "latência média", "средняя задержка", "gem. latentie", "śr. opóźnienie", "gen. latens"],
       ["节点", "nodes", "ノード", "노드", "nœuds", "Knoten", "nodos", "nodi", "nós", "узлов", "knopen", "węzłów", "noder"],
@@ -1383,6 +1390,7 @@
       ["浏览器内 Photoshop 平替，在线修图", "Photoshop alternative in the browser, online photo editing", "ブラウザ内 Photoshop 代替、オンライン画像編集", "브라우저 내 Photoshop 대안, 온라인 사진 편집", "Alternative à Photoshop dans le navigateur, retouche en ligne", "Photoshop-Alternative im Browser, Online-Fotobearbeitung", "Alternativa a Photoshop en el navegador, edición en línea", "Alternativa a Photoshop nel browser, fotoritocco online", "Alternativa ao Photoshop no navegador, edição online", "Альтернатива Photoshop в браузере, онлайн-редактирование фото", "Photoshop-alternatief in de browser, online fotobewerking", "Alternatywa dla Photoshopa w przeglądarce, edycja zdjęć online", "Photoshop-alternativ i webbläsaren, fotoredigering online"],
       ["网页时光机与免费数字图书馆", "Web time machine & free digital library", "ウェブタイムマシンと無料デジタル図書館", "웹 타임머신과 무료 디지털 도서관", "Machine à remonter le web et bibliothèque numérique gratuite", "Web-Zeitmaschine & kostenlose digitale Bibliothek", "Máquina del tiempo web y biblioteca digital gratuita", "Macchina del tempo web e biblioteca digitale gratuita", "Máquina do tempo web e biblioteca digital gratuita", "Веб-машина времени и бесплатная цифровая библиотека", "Webtijdmachine & gratis digitale bibliotheek", "Maszyna czasu sieci i darmowa biblioteka cyfrowa", "Webbtidsmaskin & gratis digitalt bibliotek"],
       ["边缘在线", "Edge online", "エッジオンライン", "엣지 온라인", "Edge en ligne", "Edge online", "Edge en línea", "Edge online", "Edge online", "Edge онлайн", "Edge online", "Edge online", "Edge online"],
+      ["边缘", "edge", "エッジ", "엣지", "edge", "Edge", "edge", "edge", "edge", "edge", "edge", "edge", "edge"],
       ["🧰 小工具", "🧰 Tools", "🧰 ツール", "🧰 도구", "🧰 Outils", "🧰 Werkzeuge", "🧰 Herramientas", "🧰 Strumenti", "🧰 Ferramentas", "🧰 Инструменты", "🧰 Tools", "🧰 Narzędzia", "🧰 Verktyg"],
       ["三天预报", "3-day forecast", "3日間予報", "3일 예보", "Prévisions 3 jours", "3-Tage-Vorhersage", "Pronóstico de 3 días", "Previsioni 3 giorni", "Previsão de 3 dias", "Прогноз на 3 дня", "3-daagse voorspelling", "Prognoza 3-dniowa", "3-dagarsprognos"],
       ["二维码生成", "QR code generator", "QRコード生成", "QR 코드 생성", "Générateur QR", "QR-Code-Generator", "Generador QR", "Generatore QR", "Gerador QR", "Генератор QR", "QR-codegenerator", "Generator QR", "QR-kodgenerator"],

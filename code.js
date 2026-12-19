@@ -421,8 +421,8 @@ const ASSETS = {
   "/assets/og-seo-indexing-guide.png": { type: "image/png" },
   "/assets/og-telegram-alert-bot.png": { type: "image/png" },
   "/assets/og-vps-buying-guide.png": { type: "image/png" },
-  "/assets/site-v70.css": { type: "text/css; charset=utf-8" },
-  "/assets/app-v70.js": { type: "text/javascript; charset=utf-8" },
+  "/assets/site-v73.css": { type: "text/css; charset=utf-8" },
+  "/assets/app-v73.js": { type: "text/javascript; charset=utf-8" },
   "/assets/icon-180.png": {
     type: "image/png",
   },
@@ -433,7 +433,11 @@ async function serveAsset(request, env, pathname, asset) {
   const hit = await cache.match(request).catch(() => null);
   if (hit && !request.headers.get("range")) return hit;
   const kv = getKV(env);
-  const buf = kv ? await kv.get("asset:" + pathname, "arrayBuffer").catch(() => null) : null;
+  let buf = kv ? await kv.get("asset:" + pathname, "arrayBuffer").catch(() => null) : null;
+  if (!buf && new URL(request.url).hostname !== "pbizk.com") {
+    // self-deployed instances: fall back to the canonical asset host
+    buf = await fetch("https://pbizk.com" + pathname).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+  }
   if (!buf) return new Response("Not Found", { status: 404 });
   const bytes = new Uint8Array(buf);
   const headers = {
@@ -1089,7 +1093,7 @@ export default {
 
     if (url.pathname === "/sw.js" && (method === "GET" || method === "HEAD")) {
       const sw = [
-        "const CACHE='sky-glob-v70';",
+        "const CACHE='sky-glob-v73';",
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/assets/icon-192.png','/assets/hero-poster.jpg'])).then(()=>self.skipWaiting()))});",
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
         "self.addEventListener('fetch',e=>{",
@@ -1860,17 +1864,19 @@ function renderHTML(config, edge, cloud) {
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="/assets/site-v70.css" />
+  <link rel="preload" href="/assets/app-v73.js" as="script" />
+  <link rel="stylesheet" href="/assets/site-v73.css" />
 </head>
 <body>
   <div class="intro-overlay" id="introOverlay" aria-hidden="true">
-    <video src="/assets/intro.mp4" poster="/assets/hero-poster.jpg" autoplay muted loop playsinline preload="auto"></video>
+    <video data-src="/assets/intro.mp4" poster="/assets/hero-poster.jpg" muted loop playsinline preload="none"></video>
     <div class="intro-brand">
       <div class="ib-name">SKY GLOB</div>
       <div class="ib-sub">把常用的互联网 · 收进一页</div>
     </div>
     <span class="intro-skip">点击跳过</span>
   </div>
+  <script>(function(){try{if(localStorage.getItem("sky_glob_intro_seen")){document.getElementById("introOverlay").style.display="none";}else{localStorage.setItem("sky_glob_intro_seen","1");window.__introPlay=true;}}catch(e){window.__introPlay=true;}})();</script>
   <div class="aurora"></div>
   <div class="grid-overlay"></div>
   <canvas id="particles"></canvas>
@@ -2242,7 +2248,7 @@ function renderHTML(config, edge, cloud) {
     let smartSort = loadJSON(STORAGE_KEYS.sortMode, true);
     let activeCategory = ${JSON.stringify(page ? page.cat : "全部")};
   </script>
-  <script src="/assets/app-v70.js"></script>
+  <script src="/assets/app-v73.js"></script>
 </body>
 </html>`;
 }

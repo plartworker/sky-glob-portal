@@ -1,0 +1,2 @@
+# Admin panel password (set a strong one). The deploy flow prompts for this.
+ADMIN_PASSWORD=change-me-to-a-strong-password

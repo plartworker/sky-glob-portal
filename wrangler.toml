@@ -1,0 +1,14 @@
+name = "sky-glob-portal"
+main = "code.js"
+compatibility_date = "2025-01-01"
+
+# Deploy button provisions these automatically.
+[[kv_namespaces]]
+binding = "SKY_GLOB_DATA"
+
+[[d1_databases]]
+binding = "SKY_GLOB_DB"
+database_name = "sky-glob"
+
+[triggers]
+crons = ["0 */6 * * *"]

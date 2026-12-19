@@ -6,6 +6,10 @@ Your whole web, on one page. A personal start page running on Cloudflare Workers
 
 **Live demo: https://pbizk.com/**
 
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/plartworker/sky-glob-portal)
+
+One click: Cloudflare clones this repo, provisions KV + D1, and asks for your admin password. Static assets fall back to the canonical host until you upload your own.
+
 ## Features
 
 - 43 curated sites in 5 categories (AI & Dev / Cloud & Domains / Network & Proxy / Utilities / Creative), with per-site detail pages and category landing pages
@@ -14,12 +18,12 @@ Your whole web, on one page. A personal start page running on Cloudflare Workers
 - 11 skins + night auto-switch, 13 languages (English by default for new visitors)
 - Toolbox drawer (QR code / password / timestamp / JSON / Base64 / color), Pomodoro, sticky note, share image
 - Domain-probe and Nezha node status, USD exchange rates, world clock, 3-day weather forecast
-- Original content: 8 site-building guides and a serialized novel; health patrol every 6 hours, sites unreachable 3 times in a row are auto-discarded with a Telegram alert
+- Original content: 10 site-building guides (zh/en) and a serialized novel, visitor analytics (source / country / device / UV), a deployment-service landing page; health patrol every 6 hours, sites unreachable 3 times in a row are auto-discarded with a Telegram alert
 - Admin panel: site CRUD, import/export (JSON / Chrome bookmarks), version history, TOTP 2FA, login rate-limiting and logs
 - SEO/GEO: sitemap, llms.txt, JSON-LD, IndexNow auto-push, RSS
 - PWA + new-tab extension (extension/), fully responsive (phone / tablet / desktop)
 
-## Deploy
+## Deploy manually
 
 1. Create a Worker on Cloudflare and paste all of `code.js` into it.
 2. Bind a KV namespace (binding name `SKY_GLOB_KV` or `SKY_GLOB_DATA`).
@@ -33,7 +37,9 @@ Telegram `@SKY_GLOB` · Email `j2eework@hotmail.com`
 
 ## Layout
 
-- `code.js` — the Worker (single file, all pages and APIs)
+- `code.js` — the Worker (all pages and APIs)
+- `assets/site.css` / `assets/app.js` — homepage CSS/JS sources (served from KV in production; self-deploys fall back to pbizk.com assets)
+- `wrangler.toml` — bindings for the one-click deploy
 - `extension/` — Chrome/Edge new-tab extension
 - `PRODUCT.md` / `PROMOTION.md` — product and promotion notes
 - `patches/` — feature patch scripts (development history)

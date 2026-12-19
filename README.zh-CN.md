@@ -6,6 +6,10 @@
 
 **在线演示：https://pbizk.com/**
 
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/plartworker/sky-glob-portal)
+
+一键部署：Cloudflare 自动克隆仓库、创建 KV + D1，并让你设置管理密码。静态资源在你上传自己的之前会回退到主站。
+
 ## 功能
 
 - 43 个精选站点，5 个分类（AI 与开发 / 云与域名 / 网络与代理 / 实用工具 / 创作与灵感），站点详情页、分类落地页
@@ -15,11 +19,11 @@
 - 小工具抽屉（二维码/密码/时间戳/JSON/Base64/颜色）、番茄钟、便签、分享图
 - 域名探针与 Nezha 节点状态联动、美元汇率、世界时钟、三天天气预报
 - 管理后台：站点增删、导入导出（JSON/Chrome 书签）、版本历史、TOTP 两步验证、登录限流与日志
-- 原创内容：建站指南 8 篇、连载小说《觉醒协议》；每 6 小时站点巡检，连续 3 次打不开自动废弃并 Telegram 通知
+- 原创内容：建站指南 10 篇（中英双语）、连载小说《觉醒协议》、访客来源统计（来源/国家/设备/UV）、代部署落地页；每 6 小时站点巡检，连续 3 次打不开自动废弃并 Telegram 通知
 - SEO/GEO：sitemap、llms.txt、JSON-LD、IndexNow 自动推送、RSS
 - PWA + 新标签页扩展（extension/ 目录）、全设备响应式（手机/平板/电脑）
 
-## 部署
+## 手动部署
 
 1. 在 Cloudflare 创建一个 Worker，把 `code.js` 全部粘贴进去部署。
 2. 绑定一个 KV 命名空间（绑定名 `SKY_GLOB_KV` 或 `SKY_GLOB_DATA` 均可）。
@@ -33,7 +37,9 @@ Telegram `@SKY_GLOB` · 邮箱 `j2eework@hotmail.com`
 
 ## 目录
 
-- `code.js` — Worker 主程序（单文件，含全部页面与 API）
+- `code.js` — Worker 主程序（含全部页面与 API）
+- `assets/site.css` / `assets/app.js` — 首页 CSS/JS 源文件（生产环境存 KV；自部署时回退主站资源）
+- `wrangler.toml` — 一键部署的绑定声明
 - `extension/` — Chrome/Edge 新标签页扩展
 - `PRODUCT.md` / `PROMOTION.md` — 产品化与推广笔记
 - `patches/` — 历次功能补丁脚本（开发记录）
