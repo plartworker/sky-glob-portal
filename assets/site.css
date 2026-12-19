@@ -2012,3 +2012,9 @@
     }
 
     .value-line { font-size: 14px; font-weight: 600; letter-spacing: .02em; color: var(--accent, #e8c476); margin: 14px 0 0; }
+    .footer-bottom a { color: var(--text-sub); text-decoration: none; transition: color .2s; }
+    .footer-bottom a:hover { color: var(--accent, #e8c476); }
+
+    .daily-pick { font-size: 13px; color: var(--text-sub); margin: 10px 0 0; }
+    .daily-pick a { color: var(--accent, #e8c476); text-decoration: none; font-weight: 600; }
+    .daily-pick a:hover { text-decoration: underline; }

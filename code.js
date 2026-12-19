@@ -437,8 +437,8 @@ const ASSETS = {
   "/assets/og-seo-indexing-guide.png": { type: "image/png" },
   "/assets/og-telegram-alert-bot.png": { type: "image/png" },
   "/assets/og-vps-buying-guide.png": { type: "image/png" },
-  "/assets/site-v91.css": { type: "text/css; charset=utf-8" },
-  "/assets/app-v91.js": { type: "text/javascript; charset=utf-8" },
+  "/assets/site-v94.css": { type: "text/css; charset=utf-8" },
+  "/assets/app-v94.js": { type: "text/javascript; charset=utf-8" },
   "/assets/icon-180.png": {
     type: "image/png",
   },
@@ -1073,6 +1073,9 @@ export default {
       timestamp: new Date().toISOString(),
     };
 
+    if (/^\/assets\/dict-[a-z]{2}-v\d+\.js$/.test(url.pathname) && (method === "GET" || method === "HEAD")) {
+      return serveAsset(request, env, url.pathname, { type: "text/javascript; charset=utf-8" });
+    }
     if (ASSETS[url.pathname] && (method === "GET" || method === "HEAD")) {
       return serveAsset(request, env, url.pathname, ASSETS[url.pathname]);
     }
@@ -1155,7 +1158,7 @@ export default {
 
     if (url.pathname === "/sw.js" && (method === "GET" || method === "HEAD")) {
       const sw = [
-        "const CACHE='sky-glob-v91';",
+        "const CACHE='sky-glob-v94';",
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/assets/icon-192.png','/assets/hero-poster.jpg'])).then(()=>self.skipWaiting()))});",
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
         "self.addEventListener('fetch',e=>{",
@@ -1557,6 +1560,7 @@ export default {
       const cards = chapters.map((c) => "<a class=\"gcard\" href=\"" + P + "/novel/" + c.slug + "\"><span class=\"tag\">" + escapeHtml(c.no) + "</span><h3>" + escapeHtml(c.title) + "</h3><div class=\"gmeta\">" + c.date + (en ? " · Ongoing" : " · 连载中") + "</div></a>").join("");
       const body = "<p class=\"eyebrow\">" + (en ? "AWAKENING PROTOCOL · A SERIAL NOVEL" : NOVEL.sub) + "</p><h1>" + (en ? NV.title : "《" + NV.title + "》") + "</h1><p class=\"lead\">" + NV.intro + "</p>"
         + "<div class=\"guide-grid\" style=\"margin-top:28px\">" + cards + "</div>"
+        + "<div class=\"card\" style=\"margin-top:28px\"><p>" + (en ? "Follow the serial on Telegram — new chapters pushed the moment they land: " : "追连载：新章发布第一时间推送到 Telegram 频道 ") + "<a href=\"https://t.me/sky_glob_off\" target=\"_blank\" rel=\"noopener\"><strong>Sky Glob · 星探日报</strong></a></p></div>"
         + "<div class=\"foot\"><a class=\"backbtn\" href=\"/\">" + (en ? "Back to Sky Glob" : "回到导航台") + "</a> <a class=\"backbtn ghost\" href=\"" + P + "/guides\">" + (en ? "Site Guides" : "建站指南") + "</a></div>";
       if (ctx) ctx.waitUntil(trackVisit(env, P + "/novel", request));
       return new Response(simplePage(en ? NV.title + " · A Serial Novel · Sky Glob" : "《" + NV.title + "》连载 · Sky Glob", NV.intro, "https://pbizk.com" + P + "/novel", body, en ? "en" : "zh"),
@@ -1573,6 +1577,7 @@ export default {
         const prev = chapters[ci - 1], next = chapters[ci + 1];
         const backbar = "<div class=\"backbar\"><a class=\"backbtn\" href=\"" + P + "/novel\">" + (en ? "← Contents" : "← 返回目录") + "</a><a class=\"backbtn ghost\" href=\"/\">" + (en ? "Back to Sky Glob" : "回到导航台") + "</a><span class=\"meta\">" + (en ? NV.title : "《" + NV.title + "》") + " · " + c.date + "</span></div>";
         const body = backbar + "<p><span class=\"tag\">" + escapeHtml(c.no) + "</span></p><h1>" + escapeHtml(c.title) + "</h1>" + c.body
+          + "<p style=\"margin-top:32px\">" + (en ? "Enjoying it? Follow new chapters on Telegram: " : "追更不迷路，新章推送到 Telegram 频道：") + "<a href=\"https://t.me/sky_glob_off\" target=\"_blank\" rel=\"noopener\"><strong>Sky Glob · 星探日报</strong></a></p>"
           + "<div class=\"prevnext\">"
           + (prev ? "<a class=\"pn\" href=\"" + P + "/novel/" + prev.slug + "\"><span class=\"meta\">" + (en ? "← Previous chapter" : "← 上一章") + "</span><b>" + escapeHtml(prev.no + " · " + prev.title) + "</b></a>" : "<span></span>")
           + (next ? "<a class=\"pn next\" href=\"" + P + "/novel/" + next.slug + "\"><span class=\"meta\">" + (en ? "Next chapter →" : "下一章 →") + "</span><b>" + escapeHtml(next.no + " · " + next.title) + "</b></a>" : "<a class=\"pn next\" href=\"" + P + "/novel\"><span class=\"meta\">" + (en ? "Ongoing →" : "连载中 →") + "</span><b>" + (en ? "Next chapter coming soon" : "下一章敬请期待") + "</b></a>")
@@ -1642,8 +1647,8 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
         "<p>Sky Glob 是部署在 Cloudflare 边缘网络上的开发者导航台（<a href=\"https://pbizk.com/\">pbizk.com</a>），把 AI 与开发、云与域名、网络与代理、实用工具、创作与灵感五类精选站点收进一页，支持命令面板、拼音搜索、星标同步与状态监控，手机 / 平板 / 电脑全设备可用。</p>" +
         "<h2>访客画像</h2><p>访客以开发者和云服务玩家为主：日常使用 AI 工具、云服务器、域名、代理与网络工具，对 VPS、云产品、AI 服务、开发者工具的付费意愿明确，广告触达精准、不浪费。</p>" +
         "<h2>广告位置</h2>" +
-        "<div class=\"card\"><p><strong>侧边栏赞助位</strong>：全站页面侧边栏常驻展示（世界时钟下方），标题 + 一句描述，点击直达你的落地页，标注「赞助」。</p><p class=\"meta\">参考价 ¥99/月起</p></div>" +
-        "<div class=\"card\"><p><strong>卡片区推荐位</strong>：进入对应分类的站点卡片区，与精选站点同列展示。</p><p class=\"meta\">参考价 ¥199/月起</p></div>" +
+        "<div class=\"card\"><p><strong>侧边栏赞助位</strong>：全站页面侧边栏常驻展示（世界时钟下方），标题 + 一句描述，点击直达你的落地页，标注「赞助」。</p><p class=\"meta\">首月特惠 ¥49/月（原价 ¥99/月起）</p></div>" +
+        "<div class=\"card\"><p><strong>卡片区推荐位</strong>：进入对应分类的站点卡片区，与精选站点同列展示。</p><p class=\"meta\">首月特惠 ¥99/月（原价 ¥199/月起）</p></div>" +
         "<p>以上为参考价格，可议价；首月优惠可谈，长期合作另有折扣。</p>" +
         "<h2>投放要求</h2><ul><li>合法合规，不涉及灰黑产、博彩、仿冒与侵权内容</li>" +
         "<li>与开发者 / 云服务 / AI 工具相关优先，落地页需可正常访问（https）</li>" +
@@ -1657,7 +1662,7 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
         "<p>详情与交付流程见 <a href=\"/service\">代部署服务页</a>。联系：Telegram @SKY_GLOB · 邮箱 j2eework@hotmail.com</p>" +
         "<p><a href=\"/\">回到导航台 →</a></p>";
       if (ctx) ctx.waitUntil(trackVisit(env, "/advertise", request));
-      return new Response(simplePage("广告招商 · Sky Glob 导航台", "Sky Glob 开发者导航台广告招商：侧边栏赞助位 ¥99/月起、卡片推荐位 ¥199/月起，精准触达云服务与 AI 工具用户；另提供同款导航站与域名探针监控代部署服务。",
+      return new Response(simplePage("广告招商 · Sky Glob 导航台", "Sky Glob 开发者导航台广告招商：侧边栏赞助位首月 ¥49/月、卡片推荐位首月 ¥99/月，精准触达云服务与 AI 工具用户；另提供同款导航站与域名探针监控代部署服务。",
         "https://pbizk.com/advertise", body),
         { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
     }
@@ -1734,7 +1739,7 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
         '<div class="card"><h2>📡 RSS 订阅</h2><p>把下面地址加到你的 RSS 阅读器（Feedly、Inoreader、Reeder 等）：</p>' +
         '<pre style="white-space:pre-wrap;word-break:break-all">https://pbizk.com/feed.xml</pre>' +
         '<p>包含：建站指南新篇、《觉醒协议》新章、站点更新日志。</p></div>' +
-        '<div class="card"><h2>✈️ Telegram</h2><p>关注作者 <a href="https://t.me/SKY_GLOB" target="_blank" rel="noopener">@SKY_GLOB</a>，更新会同步发布。</p></div>' +
+        '<div class="card"><h2>✈️ Telegram 频道</h2><p>加入 <a href="https://t.me/sky_glob_off" target="_blank" rel="noopener">Sky Glob · 星探日报</a>，追《觉醒协议》连载、新指南和每日精选站，更新第一时间推送。</p></div>' +
         '<div class="card"><h2>⭐ GitHub</h2><p>给 <a href="https://github.com/plartworker/sky-glob-portal" target="_blank" rel="noopener">sky-glob-portal</a> 点 Star 并 Watch，Release 更新自动通知。</p></div>' +
         "<p>也可以把 <a href=\"/\">pbizk.com</a> 设为浏览器主页，每天打开就是最新版。</p>";
       return new Response(simplePage("订阅 Sky Glob", "通过 RSS、Telegram 或 GitHub 订阅 Sky Glob 的指南、小说与更新。",
@@ -2100,9 +2105,9 @@ function renderHTML(config, edge, cloud) {
       } catch (e) {}
     })();
   </script>
-  <link rel="preload" href="/assets/site-v91.css" as="style" />
-  <link rel="preload" href="/assets/app-v91.js" as="script" />
-  <link rel="stylesheet" href="/assets/site-v91.css" />
+  <link rel="preload" href="/assets/site-v94.css" as="style" />
+  <link rel="preload" href="/assets/app-v94.js" as="script" />
+  <link rel="stylesheet" href="/assets/site-v94.css" />
 </head>
 <body>
   <div class="intro-overlay" id="introOverlay" aria-hidden="true">
@@ -2163,6 +2168,7 @@ function renderHTML(config, edge, cloud) {
           ? '<span class="h1-a">' + parts[0] + '</span><span class="h1-b"><span class="en-one">ONE</span><span class="en-page">P<span class="en-star">✦</span>GE</span><span class="en-sub">for the whole web · ' + parts.slice(1).join("，").replace("。","") + '</span></span>'
           : escapeHtml(config.headline); })()}</h1>
         <p class="value-line">43 个精选站点 · 死链自动巡检 · 一键自部署到 Cloudflare</p>
+        ${(() => { const links = (config.links || []); if (!links.length) return ""; const day = Math.floor((Date.now() + 8*3600*1000) / 86400000); const pick = links[day % links.length]; return '<p class="daily-pick">✦ 今日一站：<a href="' + escapeHtml(pick.url) + '" target="_blank" rel="noopener">' + escapeHtml(pick.title) + '</a><span> · ' + escapeHtml(pick.desc || "") + '</span></p>'; })()}
         <p class="desc">${escapeHtml(config.description.replace("十套皮肤", "十一套皮肤"))}</p>
         <div class="hero-meta" id="heroMeta"></div>
         <form class="search-box" id="searchForm">
@@ -2266,6 +2272,7 @@ function renderHTML(config, edge, cloud) {
           <a href="/guides">建站指南</a>
           <a href="/novel">连载小说《觉醒协议》</a>
           <a href="/subscribe">订阅更新</a>
+          <a href="https://t.me/sky_glob_off" target="_blank" rel="noopener">Telegram 频道</a>
           <a href="/feed.xml">RSS</a>
         </nav>
         <nav class="footer-col" aria-label="服务">
@@ -2521,7 +2528,7 @@ function renderHTML(config, edge, cloud) {
     let smartSort = loadJSON(STORAGE_KEYS.sortMode, true);
     let activeCategory = ${JSON.stringify(page ? page.cat : "全部")};
   </script>
-  <script src="/assets/app-v91.js"></script>
+  <script src="/assets/app-v94.js"></script>
 </body>
 </html>`;
 }
