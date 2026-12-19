@@ -429,8 +429,8 @@ const ASSETS = {
   "/assets/og-seo-indexing-guide.png": { type: "image/png" },
   "/assets/og-telegram-alert-bot.png": { type: "image/png" },
   "/assets/og-vps-buying-guide.png": { type: "image/png" },
-  "/assets/site-v76.css": { type: "text/css; charset=utf-8" },
-  "/assets/app-v76.js": { type: "text/javascript; charset=utf-8" },
+  "/assets/site-v79.css": { type: "text/css; charset=utf-8" },
+  "/assets/app-v79.js": { type: "text/javascript; charset=utf-8" },
   "/assets/icon-180.png": {
     type: "image/png",
   },
@@ -1105,7 +1105,7 @@ export default {
 
     if (url.pathname === "/sw.js" && (method === "GET" || method === "HEAD")) {
       const sw = [
-        "const CACHE='sky-glob-v77';",
+        "const CACHE='sky-glob-v79';",
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/assets/icon-192.png','/assets/hero-poster.jpg'])).then(()=>self.skipWaiting()))});",
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
         "self.addEventListener('fetch',e=>{",
@@ -1937,6 +1937,9 @@ function renderHTML(config, edge, cloud) {
   <script>
     (function () {
       try {
+        var mode = localStorage.getItem("sky_glob_mode");
+        if (!mode) mode = (localStorage.getItem("sky_glob_intro_seen") || localStorage.getItem("sky_glob_lang")) ? "full" : "lite";
+        document.documentElement.setAttribute("data-mode", mode);
         var saved = localStorage.getItem("sky_glob_theme");
         var skins = ["moonlight", "nebula", "quantum", "aurora", "ink", "monet", "ukiyo", "mist", "plain", "dusk", "auto"];
         if (skins.indexOf(saved) !== -1) {
@@ -1952,8 +1955,8 @@ function renderHTML(config, edge, cloud) {
       } catch (e) {}
     })();
   </script>
-  <link rel="preload" href="/assets/app-v76.js" as="script" />
-  <link rel="stylesheet" href="/assets/site-v76.css" />
+  <link rel="preload" href="/assets/app-v79.js" as="script" />
+  <link rel="stylesheet" href="/assets/site-v79.css" />
 </head>
 <body>
   <div class="intro-overlay" id="introOverlay" aria-hidden="true">
@@ -1979,6 +1982,7 @@ function renderHTML(config, edge, cloud) {
       <div class="topbar-actions">
         <a class="action-pill guides-pill" href="/guides"><span class="pill-k">原创</span>📖 建站指南</a>
         <a class="action-pill guides-pill" href="/novel"><span class="pill-k">连载</span>✦ 觉醒协议</a>
+        <button class="action-pill" type="button" id="modeToggle" title="切换星尘/星舰模式">🌠 星尘</button>
         <button class="action-pill" type="button" id="adminBtn">控制台</button>
         <select class="lang-select" id="langSelect" aria-label="Language">
           <option value="en" selected>English</option>
@@ -2352,7 +2356,7 @@ function renderHTML(config, edge, cloud) {
     let smartSort = loadJSON(STORAGE_KEYS.sortMode, true);
     let activeCategory = ${JSON.stringify(page ? page.cat : "全部")};
   </script>
-  <script src="/assets/app-v76.js"></script>
+  <script src="/assets/app-v79.js"></script>
 </body>
 </html>`;
 }

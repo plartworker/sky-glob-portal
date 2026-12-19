@@ -1955,3 +1955,30 @@
     }
 
     @media (prefers-reduced-motion: reduce) { .intro-overlay { display: none; } }
+
+    /* ===== 星尘模式（访客简洁版） / 星舰模式（全功能） ===== */
+    html[data-mode="lite"] .edge-card,
+    html[data-mode="lite"] .probe-panel,
+    html[data-mode="lite"] .fx-line,
+    html[data-mode="lite"] .hero-stats,
+    html[data-mode="lite"] .sort-controls,
+    html[data-mode="lite"] .sponsor-card,
+    html[data-mode="lite"] .affiliate-card,
+    html[data-mode="lite"] .world-clock,
+    html[data-mode="lite"] .group-wrap,
+    html[data-mode="lite"] .hero-side,
+    html[data-mode="lite"] .quick-row,
+    html[data-mode="lite"] .recent-row,
+    html[data-mode="lite"] .desc { display: none !important; }
+    html[data-mode="lite"] .hero { grid-template-columns: 1fr !important; }
+    @media (min-width: 1080px) {
+      html[data-mode="lite"] .container { grid-template-columns: minmax(0, 1fr); max-width: 1080px; }
+      html[data-mode="lite"] .hero, html[data-mode="lite"] .cards-wrap,
+      html[data-mode="lite"] footer, html[data-mode="lite"] .toolbar { grid-column: 1; }
+      html[data-mode="lite"] .toolbar {
+        grid-row: auto; position: static; max-height: none; overflow: visible;
+        flex-direction: row; flex-wrap: wrap; align-items: center;
+        background: transparent; border: none; padding: 0;
+      }
+      html[data-mode="lite"] .toolbar > * { width: auto; }
+    }

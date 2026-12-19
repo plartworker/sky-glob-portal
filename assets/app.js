@@ -1307,6 +1307,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       ["推荐站点", "Suggest a site", "サイトを推薦", "사이트 추천", "Proposer un site", "Seite vorschlagen", "Sugerir un sitio", "Suggerisci un sito", "Sugerir site", "Предложить сайт", "Site voorstellen", "Zaproponuj stronę", "Föreslå en sida"],
       ["推荐站点 / 报告失效", "Suggest a site / report a dead link", "サイト推薦 / リンク切れ報告", "사이트 추천 / 깨진 링크 신고", "Proposer un site / signaler un lien mort", "Seite vorschlagen / toten Link melden", "Sugerir sitio / reportar enlace roto", "Suggerisci sito / segnala link rotto", "Sugerir site / reportar link morto", "Предложить сайт / сообщить о битой ссылке", "Site voorstellen / dode link melden", "Zaproponuj stronę / zgłoś martwy link", "Föreslå sida / rapportera död länk"],
       ["提交审核", "Submit for review", "審査に提出", "검토 제출", "Soumettre", "Zur Prüfung senden", "Enviar a revisión", "Invia per revisione", "Enviar para revisão", "Отправить на проверку", "Indienen ter beoordeling", "Wyślij do weryfikacji", "Skicka för granskning"],
+      ["🌠 星尘", "🌠 Stardust", "🌠 星屑", "🌠 별먼지", "🌠 Poussière d'étoiles", "🌠 Sternenstaub", "🌠 Polvo estelar", "🌠 Polvere di stelle", "🌠 Poeira estelar", "🌠 Звёздная пыль", "🌠 Sterrenstof", "🌠 Gwiezdny pył", "🌠 Stjärnstoft"],
+      ["🚀 星舰", "🚀 Starship", "🚀 スターシップ", "🚀 스타십", "🚀 Vaisseau", "🚀 Raumschiff", "🚀 Nave estelar", "🚀 Astronave", "🚀 Nave estelar", "🚀 Звездолёт", "🚀 Sterrenschip", "🚀 Statek kosmiczny", "🚀 Rymdskepp"],
       ["收进一页", "all on one page", "すべてを1ページに", "한 페이지에 모두", "tout sur une page", "alles auf einer Seite", "todo en una página", "tutto in una pagina", "tudo numa página", "всё на одной странице", "alles op één pagina", "wszystko na jednej stronie", "allt på en sida"],
       ["德国", "Germany", "ドイツ", "독일", "Allemagne", "Deutschland", "Alemania", "Germania", "Alemanha", "Германия", "Duitsland", "Niemcy", "Tyskland"],
       ["中国", "China", "中国", "중국", "Chine", "China", "China", "Cina", "China", "Китай", "China", "Chiny", "Kina"],
@@ -2538,4 +2540,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       });
     } catch (e) { box.textContent = "网络错误"; }
   });
+})();
+
+(function () {
+  var btn = document.getElementById("modeToggle");
+  if (!btn) return;
+  function label() {
+    var lite = document.documentElement.getAttribute("data-mode") === "lite";
+    btn.textContent = lite ? "🌠 星尘" : "🚀 星舰";
+    btn.title = lite ? "星尘模式：简洁版，点击切换星舰全功能" : "星舰模式：全功能版，点击切换星尘简洁";
+  }
+  btn.addEventListener("click", function () {
+    var lite = document.documentElement.getAttribute("data-mode") === "lite";
+    var next = lite ? "full" : "lite";
+    document.documentElement.setAttribute("data-mode", next);
+    try { localStorage.setItem("sky_glob_mode", next); } catch (e) {}
+    label();
+  });
+  label();
 })();
