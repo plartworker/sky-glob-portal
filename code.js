@@ -563,6 +563,35 @@ async function loadState(env) {
 
 
 
+
+async function sendWeeklyReport(env) {
+  const db = env.SKY_GLOB_DB;
+  if (!db) return false;
+  const q = async (sql) => (await db.prepare(sql).all()).results || [];
+  const pv = (await q("SELECT COALESCE(SUM(pv),0) AS n FROM stats WHERE day >= date('now','-7 days')"))[0].n;
+  const pvPrev = (await q("SELECT COALESCE(SUM(pv),0) AS n FROM stats WHERE day >= date('now','-14 days') AND day < date('now','-7 days')"))[0].n;
+  const uv = (await q("SELECT COUNT(*) AS n FROM visitors WHERE day >= date('now','-7 days')"))[0].n;
+  const sources = await q("SELECT val, SUM(n) AS n FROM analytics WHERE dim='source' AND day >= date('now','-7 days') GROUP BY val ORDER BY n DESC LIMIT 6");
+  const countries = await q("SELECT val, SUM(n) AS n FROM analytics WHERE dim='country' AND day >= date('now','-7 days') GROUP BY val ORDER BY n DESC LIMIT 5");
+  const paths = await q("SELECT path, SUM(pv) AS n FROM stats WHERE day >= date('now','-7 days') GROUP BY path ORDER BY n DESC LIMIT 6");
+  let pending = 0;
+  try {
+    const kv = getKV(env);
+    const subs = kv ? await kv.get("sky_glob_submissions", "json").catch(() => null) : null;
+    if (Array.isArray(subs)) pending = subs.filter((x) => x.status === "pending").length;
+  } catch (e) {}
+  const delta = pvPrev ? "（环比 " + (pv >= pvPrev ? "+" : "") + Math.round((pv - pvPrev) * 100 / pvPrev) + "%）" : "";
+  const fmt = (rows, k) => rows.length ? rows.map((r) => r[k] + " " + r.n).join("、") : "暂无";
+  const text = ["📊 Sky Glob 周报（近 7 天）",
+    "PV " + pv + delta + " · UV " + uv,
+    "来源：" + fmt(sources, "val"),
+    "地区：" + fmt(countries, "val"),
+    "热门：" + fmt(paths, "path"),
+    "待审推荐提交：" + pending + " 条",
+    "https://pbizk.com"].join("\n");
+  return sendTelegram(env, text);
+}
+
 async function getSettings(env) {
   const kv = getKV(env);
   if (!kv) return {};
@@ -1001,6 +1030,19 @@ async function trackVisit(env, path, request) {
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(runHealthCheck(env, true));
+    const now = new Date();
+    if (now.getUTCDay() === 1 && now.getUTCHours() === 3) {
+      ctx.waitUntil((async () => {
+        const kv = getKV(env);
+        const today = now.toISOString().slice(0, 10);
+        if (kv) {
+          const sent = await kv.get("sky_glob_weekly_sent").catch(() => null);
+          if (sent === today) return;
+          await kv.put("sky_glob_weekly_sent", today).catch(() => {});
+        }
+        await sendWeeklyReport(env);
+      })());
+    }
   },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
