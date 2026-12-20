@@ -461,6 +461,8 @@ const ASSETS = {
   "/assets/og-novel-en-chapter-3.png": { type: "image/png" },
   "/assets/og-novel-chapter-4.png": { type: "image/png" },
   "/assets/og-novel-en-chapter-4.png": { type: "image/png" },
+  "/assets/og-novel-chapter-5.png": { type: "image/png" },
+  "/assets/og-novel-en-chapter-5.png": { type: "image/png" },
   "/assets/og-en-domain-probe-guide.png": { type: "image/png" },
   "/assets/og-en-cloudflare-workers-nav-site.png": { type: "image/png" },
   "/assets/og-en-dns-records-explained.png": { type: "image/png" },
@@ -476,8 +478,8 @@ const ASSETS = {
   "/assets/og-seo-indexing-guide.png": { type: "image/png" },
   "/assets/og-telegram-alert-bot.png": { type: "image/png" },
   "/assets/og-vps-buying-guide.png": { type: "image/png" },
-  "/assets/site-v138.css": { type: "text/css; charset=utf-8" },
-  "/assets/app-v138.js": { type: "text/javascript; charset=utf-8" },
+  "/assets/site-v143.css": { type: "text/css; charset=utf-8" },
+  "/assets/app-v143.js": { type: "text/javascript; charset=utf-8" },
   "/assets/icon-180.png": {
     type: "image/png",
   },
@@ -1208,14 +1210,14 @@ export default {
 
     if (url.pathname === "/sw.js" && (method === "GET" || method === "HEAD")) {
       const sw = [
-        "const CACHE='sky-glob-v138';",
+        "const CACHE='sky-glob-v143';",
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/assets/icon-192.png','/assets/hero-poster.jpg'])).then(()=>self.skipWaiting()))});",
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
         "self.addEventListener('fetch',e=>{",
         "  const u=new URL(e.request.url);",
         "  if(e.request.method!=='GET'||u.pathname.startsWith('/api/'))return;",
         "  if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).then(r=>{if(u.pathname==='/'){const c=r.clone();caches.open(CACHE).then(x=>x.put('/',c));}return r;}).catch(()=>caches.match(e.request).then(m=>m||caches.match('/'))));return;}",
-        "  if(u.pathname.startsWith('/assets/')){e.respondWith(caches.match(e.request).then(m=>m||fetch(e.request).then(r=>{const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c));return r;})));}",
+        "  if(u.pathname.startsWith('/assets/')){e.respondWith(fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c));}return r;}).catch(()=>caches.match(e.request)));}",
         "});",
       ].join("\n");
       return new Response(sw, { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": "no-cache" } });
@@ -2193,9 +2195,9 @@ function renderHTML(config, edge, cloud) {
       } catch (e) {}
     })();
   </script>
-  <link rel="preload" href="/assets/site-v138.css" as="style" />
-  <link rel="preload" href="/assets/app-v138.js" as="script" />
-  <link rel="stylesheet" href="/assets/site-v138.css" />
+  <link rel="preload" href="/assets/site-v143.css" as="style" />
+  <link rel="preload" href="/assets/app-v143.js" as="script" />
+  <link rel="stylesheet" href="/assets/site-v143.css" />
 </head>
 <body>
   <div class="intro-overlay" id="introOverlay" aria-hidden="true">
@@ -2641,7 +2643,7 @@ function renderHTML(config, edge, cloud) {
     let smartSort = loadJSON(STORAGE_KEYS.sortMode, true);
     let activeCategory = ${JSON.stringify(page ? page.cat : "全部")};
   </script>
-  <script src="/assets/app-v138.js"></script>
+  <script src="/assets/app-v143.js"></script>
 </body>
 </html>`;
 }

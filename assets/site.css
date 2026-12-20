@@ -1313,7 +1313,7 @@ a:visited { color: inherit; }
     .topbar-actions .action-pill.primary { padding: 6px 14px; }
     .topbar-actions .action-pill { font-size: 13px; padding: 6px 11px; gap: 5px; letter-spacing: 0; white-space: nowrap; }
     .topbar-actions .pill-k { font-size: 10px; letter-spacing: 0.06em; }
-    .topbar-actions .lang-select { font-size: 13px; min-width: 0; width: 64px; padding: 6px 14px 6px 6px; text-overflow: ellipsis; }
+    .topbar-actions .lang-select { font-size: 13px; min-width: 0; width: auto; min-width: 86px; padding: 6px 18px 6px 8px; }
     .topbar-actions .live-dot { width: 6px; height: 6px; }
     @media (max-width: 780px) {
       .topbar-actions .action-pill { font-size: 12.5px; padding: 6px 9px; }
@@ -2063,4 +2063,5 @@ html[data-mode="lite"] .lite-fun {
 .lite-fun .fun-wide { grid-column: span 2; font-family: serif; letter-spacing: .2em; color: rgba(212,175,55,.85); }
 .lite-fun .fun-clock { padding: 14px 16px; }
 .lite-fun .fun-date { font-size: 13px; letter-spacing: .3em; color: var(--text-sub); }
-.lite-fun .fun-time { font-size: 40px; font-weight: 200; letter-spacing: .08em; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 24px rgba(212,175,55,.45); } to { opacity: 1; } }
+.lite-fun .fun-time { font-size: 40px; font-weight: 200; letter-spacing: .08em; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 24px rgba(212,175,55,.45); }
+html[data-mode="lite"] .en-sub { margin-left: 120px; }
