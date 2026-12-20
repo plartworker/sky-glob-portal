@@ -978,7 +978,7 @@ function simplePage(title, desc, canonical, bodyHtml, lang, opts) {
     "<meta name=\"description\" content=\"" + escapeHtml(desc) + "\">" +
     "<link rel=\"canonical\" href=\"" + canonical + "\">" +
     (showAlt ? "<link rel=\"alternate\" hreflang=\"" + (en ? "zh-CN" : "en") + "\" href=\"" + altHref + "\">" : "") +
-    "<link rel=\"icon\" type=\"image/png\" href=\"/assets/icon-192.png\">" +
+    "<link rel=\"icon\" type=\"image/png\" href=\"/assets/icon-192.png?v=10\">" +
     "<meta property=\"og:title\" content=\"" + escapeHtml(title) + "\">" +
     "<meta property=\"og:description\" content=\"" + escapeHtml(desc) + "\">" +
     "<meta property=\"og:image\" content=\"" + (opts.ogImage || "https://pbizk.com/assets/hero-poster.jpg") + "\">" +
@@ -1202,7 +1202,7 @@ export default {
         background_color: "#070b14",
         theme_color: "#f59e0b",
         icons: [
-          { src: "/assets/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "/assets/icon-192.png?v=10", sizes: "192x192", type: "image/png", purpose: "any" },
           { src: "/assets/icon-512.jpg", sizes: "512x512", type: "image/jpeg", purpose: "any" },
         ],
       }), { headers: { "content-type": "application/manifest+json; charset=utf-8", "cache-control": "public, max-age=86400" } });
@@ -1211,7 +1211,7 @@ export default {
     if (url.pathname === "/sw.js" && (method === "GET" || method === "HEAD")) {
       const sw = [
         "const CACHE='sky-glob-v143';",
-        "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/assets/icon-192.png','/assets/hero-poster.jpg'])).then(()=>self.skipWaiting()))});",
+        "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/assets/icon-192.png?v=10','/assets/hero-poster.jpg'])).then(()=>self.skipWaiting()))});",
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
         "self.addEventListener('fetch',e=>{",
         "  const u=new URL(e.request.url);",
@@ -2160,8 +2160,8 @@ function renderHTML(config, edge, cloud) {
   <meta name="twitter:title" content="${escapeHtml(config.brandName)}" />
   <meta name="twitter:description" content="${escapeHtml(config.description)}" />
   <meta name="twitter:image" content="https://pbizk.com/assets/hero-poster.jpg" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=10" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon-180.png?v=10" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <script type="application/ld+json">${jsonLd}</script>
   <script>
@@ -2392,7 +2392,7 @@ function renderHTML(config, edge, cloud) {
         </nav>
       </div>
       <div class="footer-bottom">
-        <span>© Sky Glob · pbizk.com · <a href="https://www.rainyun.com/" target="_blank" rel="noopener">本站由雨云提供计算服务</a></span>
+        <span>© Sky Glob · pbizk.com · <a href="https://pbizk.com/s/xdzv6d" target="_blank" rel="noopener">本站由雨云提供计算服务</a></span>
         <span class="mono" id="clock">--:--:--</span>
       </div>
     </footer>
