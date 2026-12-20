@@ -1958,7 +1958,7 @@ a:visited { color: inherit; }
     @media (prefers-reduced-motion: reduce) { .intro-overlay { display: none; } }
 
     /* ===== 星尘模式（访客简洁版） / 星舰模式（全功能） ===== */
-    html[data-mode="lite"] .edge-card,
+        html[data-mode="lite"] .edge-card,
     html[data-mode="lite"] .probe-panel,
     html[data-mode="lite"] .fx-line,
     html[data-mode="lite"] .hero-stats,
@@ -2019,3 +2019,48 @@ a:visited { color: inherit; }
     .daily-pick { font-size: 13px; color: var(--text-sub); margin: 10px 0 0; }
     .daily-pick a { color: var(--accent, #e8c476); text-decoration: none; font-weight: 600; }
     .daily-pick a:hover { text-decoration: underline; }
+
+/* ===== 云端管理后台重设计 2026-12-20 ===== */
+#adminModal .modal { max-width: 860px; border-radius: 26px; padding: 28px; }
+#adminModal .modal-title { font-size: 20px; letter-spacing: .02em; }
+#adminModal .admin-section {
+  padding: 18px 20px; border-radius: 18px; margin-bottom: 16px;
+  background: linear-gradient(145deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 8px 24px rgba(0,0,0,.12);
+}
+#adminModal .admin-section-title {
+  font-size: 14px; font-weight: 700; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+#adminModal .admin-section-title::before {
+  content: ""; width: 4px; height: 16px; border-radius: 2px;
+  background: linear-gradient(180deg, #d4af37, #8a6d1f);
+}
+#adminModal .btn-row { gap: 10px; }
+#adminModal .mini-btn, #adminModal .search-btn { padding: 9px 16px; border-radius: 12px; font-size: 13px; }
+#adminModal .field { padding: 10px 14px; border-radius: 12px; font-size: 13px; }
+#adminModal .field:focus { border-color: #d4af37; box-shadow: 0 0 0 3px rgba(212,175,55,.18); }
+#adminModal .json-editor { min-height: 300px; border-radius: 16px; padding: 14px; font-size: 12px; }
+#adminModal .form-row { align-items: center; }
+#catList .form-row { padding: 6px 0; border-bottom: 1px dashed var(--line-soft); margin-bottom: 0; }
+#catList .form-row:last-child { border-bottom: none; }
+
+/* 星尘模式 hero：右侧趣味小部件 */
+html[data-mode="lite"] .hero { position: relative; }
+.lite-fun { display: none; }
+html[data-mode="lite"] .lite-fun {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  position: absolute; right: 2%; top: 38%; transform: translateY(-50%); width: 300px;
+}
+.lite-fun .fun-card {
+  padding: 16px; border-radius: 18px; text-align: center;
+  background: linear-gradient(145deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
+  border: 1px solid var(--glass-border); backdrop-filter: blur(10px);
+}
+.lite-fun .fun-big { font-size: 30px; font-weight: 700; color: #d4af37; }
+.lite-fun .fun-label { font-size: 12px; color: var(--text-sub); margin-top: 4px; }
+.lite-fun .fun-wide { grid-column: span 2; font-family: serif; letter-spacing: .2em; color: rgba(212,175,55,.85); }
+.lite-fun .fun-clock { padding: 14px 16px; }
+.lite-fun .fun-date { font-size: 13px; letter-spacing: .3em; color: var(--text-sub); }
+.lite-fun .fun-time { font-size: 40px; font-weight: 200; letter-spacing: .08em; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 24px rgba(212,175,55,.45); } to { opacity: 1; } }

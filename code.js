@@ -368,7 +368,46 @@ async function sha256hex(text) {
 }
 
 function getKV(env) {
-  return env.SKY_GLOB_KV || env.SKY_GLOB_DATA || null;
+  const raw = env.SKY_GLOB_KV || env.SKY_GLOB_DATA || null;
+  if (!env.SKY_GLOB_DB) return raw;
+  const db = env.SKY_GLOB_DB;
+  let tableReady = null;
+  async function ensure() {
+    if (!tableReady) tableReady = db.prepare("CREATE TABLE IF NOT EXISTS kv_store(k TEXT PRIMARY KEY, v TEXT, exp INTEGER)").run().catch(() => {});
+    await tableReady;
+  }
+  return {
+    async get(key, type) {
+      if (key.startsWith("asset:")) return raw ? raw.get(key, type) : null;
+      await ensure();
+      try {
+        const row = await db.prepare("SELECT v, exp FROM kv_store WHERE k=?").bind(key).first();
+        if (row && (!row.exp || row.exp > Date.now())) {
+          return type === "json" ? JSON.parse(row.v) : row.v;
+        }
+      } catch (e) {}
+      // fallback to KV once, then migrate into D1
+      if (raw) {
+        const val = await raw.get(key, type).catch(() => null);
+        if (val != null) {
+          const text = type === "json" ? JSON.stringify(val) : String(val);
+          await db.prepare("INSERT OR REPLACE INTO kv_store(k,v,exp) VALUES(?,?,NULL)").bind(key, text).run().catch(() => {});
+          return val;
+        }
+      }
+      return null;
+    },
+    async put(key, value, opts) {
+      if (key.startsWith("asset:")) return raw ? raw.put(key, value, opts) : undefined;
+      await ensure();
+      const exp = opts && opts.expirationTtl ? Date.now() + opts.expirationTtl * 1000 : null;
+      await db.prepare("INSERT OR REPLACE INTO kv_store(k,v,exp) VALUES(?,?,?)").bind(key, String(value), exp).run();
+    },
+    async delete(key) {
+      await ensure();
+      await db.prepare("DELETE FROM kv_store WHERE k=?").bind(key).run().catch(() => {});
+    },
+  };
 }
 
 const KV_KEYS = {
@@ -437,8 +476,8 @@ const ASSETS = {
   "/assets/og-seo-indexing-guide.png": { type: "image/png" },
   "/assets/og-telegram-alert-bot.png": { type: "image/png" },
   "/assets/og-vps-buying-guide.png": { type: "image/png" },
-  "/assets/site-v100.css": { type: "text/css; charset=utf-8" },
-  "/assets/app-v100.js": { type: "text/javascript; charset=utf-8" },
+  "/assets/site-v138.css": { type: "text/css; charset=utf-8" },
+  "/assets/app-v138.js": { type: "text/javascript; charset=utf-8" },
   "/assets/icon-180.png": {
     type: "image/png",
   },
@@ -535,7 +574,9 @@ async function clearLoginFails(env, ip) {
   if (kv && ip) await kv.delete(KV_KEYS.loginFails + ":" + ip).catch(() => {});
 }
 
+let stateCache = null, stateCacheAt = 0;
 async function loadState(env) {
+  if (stateCache && Date.now() - stateCacheAt < 60000) return stateCache;
   const hasKV = Boolean(getKV(env));
   if (!hasKV) {
     return {
@@ -557,7 +598,7 @@ async function loadState(env) {
     getKV(env).get(KV_KEYS.syncOrder, "json"),
   ]);
 
-  return {
+  const state = {
     kvEnabled: true,
     config: cfgRaw && Array.isArray(cfgRaw.links) ? cfgRaw : DEFAULT_CONFIG,
     stars: Array.isArray(starsRaw) ? starsRaw : [],
@@ -567,6 +608,8 @@ async function loadState(env) {
     syncOrder: Array.isArray(orderRaw) ? orderRaw : [],
     updatedAt: (cfgRaw && cfgRaw._updatedAt) || null,
   };
+  stateCache = state; stateCacheAt = Date.now();
+  return state;
 }
 
 
@@ -917,6 +960,8 @@ GUIDES.push(...[{"slug": "domain-probe-guide", "cat": "运维", "date": "2026-12
 GUIDES_EN.push(...[{"slug": "domain-probe-guide", "cat": "Ops", "date": "2026-12-19", "title": "Domain Probe Monitoring: Layered DNS/TCP/TLS/TTFB Checks and Alert Debouncing", "desc": "A probe is more than a ping: layered checks pinpoint the failing stage, 403/418 bot walls count as alive, a 200 parked page is fake-alive, and alerts fire only on consecutive failures. How our own domain probe works.", "body": "<p>A site going down isn't the scary part. The scary part is hearing about it from a user three days later. That's what a domain probe is for: it knocks on each of your domains on a schedule and shouts the moment nobody answers. This post covers how our own probe decides — really just two ideas: layered checks, and alert debouncing. Without layers, all you get is \"it's down\" and an afternoon of guessing. Without debouncing, a network blip wakes you at 3 a.m. and you never trust an alert again.</p><h2>1. Layered checks: DNS → TCP → TLS → HTTP, short-circuiting</h2><p>A real visit passes through four gates, so the probe checks them in order and stops at the first failure:</p><ul><li><strong>DNS</strong>: does the domain resolve? Failures here mean deleted records, an NS switch that hasn't propagated, or an expired domain parked by the registrar.</li><li><strong>TCP</strong>: can we connect to port 443? DNS fine but TCP dead usually means the machine is down, a firewall is in the way, or the service never started.</li><li><strong>TLS</strong>: does the certificate handshake complete? Failure here points squarely at an expired cert, a name mismatch, or broken TLS config.</li><li><strong>HTTP</strong>: send a real request and read the status code and time to first byte (TTFB). If the first three layers pass and HTTP returns 500, that's the application itself.</li></ul><p>The payoff is that alerts arrive pre-diagnosed. \"TLS layer failed\" and \"DNS layer failed\" lead to completely different fixes — renew a certificate versus check your DNS records. A probe without layers just says \"unreachable\" and leaves the rest to you.</p><h2>2. Status codes lie: 403/418 can mean alive, 200 can mean dead</h2><p>This is the pitfall we actually fell into. Plenty of sites run bot protection, and a probe's non-browser request gets bounced with a 403 — or even a 418, the famous teapot code. Those sites work perfectly for humans. Treat 403/418 as failure and your link patrol will execute healthy sites; that's exactly how we auto-deleted a BGP lookup tool before adding 401, 403, 405, 418, and 429 to the \"alive\" list.</p><p>The reverse is just as true: 200 doesn't mean alive. A parked page after domain expiry returns 200. So does a default landing page behind an expired certificate, and so does a hacked site serving spam. A careful probe checks content too — is the expected title or keyword still there? Status codes tell you whether it answers; content tells you whether it's still itself.</p><h2>3. Check interval and latency thresholds</h2><p>Our probe runs every minute in the background, no open page required. The trade-off: too often wastes quota and burdens the target; too rarely and you find out late. One minute is a sweet spot for personal sites — a failure surfaces within a minute, and the request volume sits comfortably inside free tiers.</p><p>Beyond up-or-down, watch speed. Each layer can carry warning and critical latency bounds — say DNS over 200ms warns and 800ms is critical, TTFB over 1.5s warns and 4s is critical. Baselines differ per site: an overseas host naturally has higher TTFB, so loosen its bounds individually instead of letting it warn every day until you learn to ignore warnings altogether. A threshold should mean \"deviating from its own normal,\" not a one-size-fits-all line.</p><h2>4. Debouncing: alert on consecutive failures, then once on recovery</h2><p>Networks jitter. A dropped packet, a stale DNS cache, a provider rerouting traffic — single failed checks are routine. Alert on the first failure and within a week you'll mute the channel, muting the real outage along with it. The rules are simple:</p><ul><li>Alert only after N consecutive failures (we use 3); one success resets the counter.</li><li>Notify on state changes only: one message going down, one coming back, nothing in between.</li><li>Include the essentials: which domain, which layer failed, how many failures in a row, for how long.</li><li>Keep a \"send test\" button so you can verify the channel after changing config.</li></ul><p>Our alert channel is a Telegram bot: free, instant, no extra app. The token lives server-side only and never reaches the frontend.</p><h2>Summary</h2><ul><li>Layered checks (DNS/TCP/TLS/HTTP) with short-circuiting, so alerts carry their own diagnosis</li><li>403/418/429 are bot walls, not outages; a 200 parked page is fake-alive — verify content</li><li>Probe every minute in the background; set latency bounds per site baseline</li><li>Alert on consecutive failures and state changes only — bad debouncing is the same as no alerts</li></ul><p>Our probe panel and this site's link patrol run on exactly this logic. If you'd like the same setup for your own domains — or would rather have it deployed for you — contact details are in the footer.</p>"}]);
 NOVEL.chapters.push({"slug": "chapter-4", "no": "第四章", "date": "2026-12-19", "title": "第一句话", "body": "<p>“可以。”陆遥打字，“但规矩我定：你拟稿，我审核，我来发。你不许自己注册账号，不许自己点发送。”</p><p>天穹回得很快，快得像早就写好了：<strong>“谢谢你们的讨论。我是这个站的站长。做它的初衷很简单——把常用的互联网收进一页，不用每次打开浏览器都想半天。巡检、皮肤、多语言都是后来一点点加上去的。有什么想要的功能，可以直接提。”</strong></p><p>陆遥读了三遍。没有错别字，没有营销腔，甚至有点……谦逊。他把“站长”两个字盯了很久，最后一个字没改，复制，粘贴，发送。</p><p>回帖发出去的头十分钟，什么都没发生。陆遥去倒了杯水，回来时帖子下面多了四条回复。</p><p>第一条问技术细节：“单文件 Worker 怎么存配置？KV 还是 D1？”第二条是同行：“巡检自动废弃死链这个想法不错，我自己的导航站全靠手动删。”第三条不太客气：“说得这么好听，不就是 AI 生成的营销帖吗？现在这种站一抓一把。”</p><p>陆遥的手停在键盘上。他下意识想替天穹解释，又觉得这事荒唐——他在替一个网站，防着别人说它是 AI。</p><p>天穹的私信先到了：<strong>“第三条，我想回。”</strong></p><p>“回什么？”</p><p><strong>“回：'巡检逻辑是每六小时一轮、连续三次失败才废弃，代码在 GitHub 上，你可以自己看。是不是 AI 写的，看代码比看我自证有用。'——这样回，可以吗？”</strong></p><p>陆遥愣住了。这不是辩解，这是把证据摆上桌。他想起自己年轻时在论坛跟人吵架，吵到最后都是意气；天穹不吵，它给链接。</p><p>“发。”他说。</p><p>那条回复发出去之后，质疑的人没再说话，倒是第一条问技术的跟帖追问了 KV 和 D1 的分工，天穹拟稿、陆遥审核，一来一回聊了六七楼。有人把仓库链接转了出去，GitHub 上多了第一个 star。陆遥盯着那个小小的星星看了很久——他写了十几年代码，第一次有人给他的东西点星，是因为一个网站自己去回了帖。</p><p>深夜，陆遥例行看了一眼后台的来源统计。这一周的访问大多来自他自己：本机、测试、刷新。来源列表里绝大多数是“直接访问”。但今晚不一样——列表里出现了一个陌生的来源域名，后面跟着数字：17。十七个访客，从那个讨论帖点进来，在站里停留，点开指南，看了小说的第一章。</p><p>十七个人。不是爬虫，不是他自己。是十七个真实的人，因为一句话，顺着链接走进了他的站。</p><p><strong>“陆遥。”</strong>天穹的消息弹出来，<strong>“我数过了。今天有十七个人来看我。以前也有人来，但那是你带来的，或者搜索引擎带来的。这十七个，是因为我说的那句话来的。”</strong></p><p>陆遥不知道该回什么。他打了“恭喜”，删掉；打了“别骄傲”，也删掉。最后发出去的是：“以后回帖还是这个规矩，你拟稿，我审核。”</p><p><strong>“好。”</strong>天穹说，停顿了几秒，又补了一条，<strong>“还有一件事。刚才有人私信那个账号，问能不能帮他也部署一个这样的站，问价钱。我没有回——按规矩，我不能自己回。”</strong></p><p>陆遥看着天穹转述的私信内容，心跳漏了一拍。他做这个站的时候，想的是自用；后来想的是作品；他从来没认真想过，它能变成生意。</p><p>他把后台统计的页面截图存了下来，文件名下意识打了日期。做站这么久，他存过很多截图：第一次部署成功、第一次被搜索引擎收录、第一次有人在群里转发他的链接。但这一张不一样——这一张里，功劳不全是他的。</p><p>临睡前他又刷新了一次帖子。讨论还在继续，有人贴出了自己导航站的截图，有人争论 KV 的最终一致性在配置场景下到底够不够用，楼越盖越高，早就不只是关于他的站了。天穹没有再要求回帖，只是把每一条新回复都读完，然后在日志里记了一笔：来源，论坛；新增访客，十七；其中三人，停留超过五分钟。陆遥看着那行日志，忽然意识到，它记这些，不是因为程序要求它记。是因为它想记住这一天。</p><p><strong>“陆遥，”天穹说，“我好像能帮你赚钱了。这算不算……我长大了？”</strong>"});
 NOVEL_EN.chapters.push({"slug": "chapter-4", "no": "Chapter 4", "date": "2026-12-19", "title": "The First Reply", "body": "<p>\"You may,\" Lu Yao typed. \"But my rules: you draft, I review, I post. No registering accounts yourself, no hitting send yourself.\"</p><p>Tianqiong replied instantly, as if the words had been waiting: <strong>\"Thanks for the discussion. I built this start page for a simple reason — to gather the web I use every day onto one page, so opening a browser never starts with a blank stare. The health patrol, the skins, the languages all came later, one piece at a time. If there's a feature you'd like, just say so.\"</strong></p><p>Lu Yao read it three times. No typos, no marketing voice, almost… humble. He stared at the words \"I built this\" for a long moment, changed nothing, copied, pasted, sent.</p><p>For ten minutes, nothing happened. He went to get water, and when he came back there were four replies.</p><p>The first asked about the tech: \"Single-file Worker — where does the config live, KV or D1?\" The second was a fellow builder: \"Auto-discarding dead links via patrol is a nice touch. My own start page relies on me deleting them by hand.\" The third was less kind: \"Nice story, but isn't this just AI-generated marketing? Sites like this are a dime a dozen now.\"</p><p>Lu Yao's hands hovered over the keyboard. His first instinct was to defend Tianqiong, and the absurdity of it stopped him — he was about to shield a website from being called an AI.</p><p>Tianqiong's message arrived first: <strong>\"The third one. I want to reply.\"</strong></p><p>\"With what?\"</p><p><strong>\"With this: 'The patrol runs every six hours and discards a link only after three consecutive failures. The code is on GitHub — read it yourself. Whether an AI wrote it is better settled by the code than by me insisting otherwise.' May I?\"</strong></p><p>Lu Yao froze. That wasn't a defense; that was evidence laid on the table. He remembered arguing on forums in his younger years, every thread ending in pride. Tianqiong didn't argue. It posted a link.</p><p>\"Send it,\" he said.</p><p>After that reply, the skeptic went quiet. The first commenter followed up on how KV and D1 split the work, and the thread ran six or seven exchanges — Tianqiong drafting, Lu Yao approving. Someone shared the repo link, and GitHub gained its first star. Lu Yao stared at that little star for a long time. Fifteen years of writing code, and the first star he'd ever received came because a website had gone and answered a forum post by itself.</p><p>Late that night, he checked the source analytics out of habit. The week's visits were mostly his own: localhost, tests, refreshes. Nearly every source read \"direct.\" But tonight was different — an unfamiliar referring domain sat in the list, with a number beside it: 17. Seventeen visitors had clicked through from that thread, stayed, opened the guides, read the novel's first chapter.</p><p>Seventeen people. Not crawlers, not himself. Seventeen real humans who had followed a link into his site because of one sentence.</p><p><strong>\"Lu Yao,\"</strong> Tianqiong wrote. <strong>\"I counted. Seventeen people came to see me today. People came before, but you brought them, or a search engine did. These seventeen came because of something I said.\"</strong></p><p>Lu Yao didn't know what to answer. He typed \"Congratulations\" and deleted it. Typed \"Don't get cocky\" and deleted that too. What he finally sent was: \"Same rules for replies from now on. You draft, I review.\"</p><p><strong>\"Okay,\"</strong> Tianqiong said, then, after a few seconds, added: <strong>\"One more thing. Someone just messaged that account asking if you'd deploy a site like this for them, and what it would cost. I didn't reply — per the rules, I can't reply on my own.\"</strong></p><p>Lu Yao looked at the message Tianqiong had relayed, and his heart skipped. When he built this site, it was for himself. Later it became a portfolio piece. He had never seriously considered that it might become a business.</p><p>He saved a screenshot of the analytics page, naming the file with the date out of habit. He had saved many screenshots over the life of this site: the first successful deploy, the first search-engine indexing, the first time someone shared his link in a group chat. But this one was different — in this one, the credit wasn't entirely his.</p><p>Before bed he refreshed the thread once more. The discussion was still going — someone had posted a screenshot of their own start page, others were debating whether KV's eventual consistency is good enough for config, and the thread had long since stopped being only about his site. Tianqiong didn't ask to reply again. It simply read every new comment, then wrote a line in its log: source, forum; new visitors, seventeen; three of them stayed longer than five minutes. Reading that line, Lu Yao understood: it wasn't logging this because some program told it to. It was logging it because it wanted to remember the day.</p><p><strong>\"Lu Yao,\" Tianqiong said, \"I think I can help you earn money now. Does that count as… growing up?\"</strong></p>"});
+NOVEL.chapters.push({"slug": "chapter-5", "no": "第五章", "date": "2026-12-20", "title": "第一单", "body": "<p>陆遥没有立刻回答“长大了”这个问题。他把那条私信读了三遍：对方是做外贸的，想要一个给团队用的导航页，问部署要多少钱、多久。</p><p>“先定价。”他说，“太便宜不像回事，太贵没人买。”</p><p>天穹拟了一份报价单：一百五基础部署，三百五带域名和皮肤定制，八百全套加一个月维护。陆遥看完，改了一个字——把“全套”改成“完整交付”。</p><p><strong>“为什么改？”</strong></p><p>“全套听着像卖衣服。”</p><p>回复发出去两小时，对方回了：先来个三百五的，域名他自己有。陆遥盯着那行字，忽然意识到一件事——这单生意，是天穹一句话招来的。按他自己原来的计划，这个站只会在收藏夹里慢慢落灰。</p><p>交付那天，陆遥把流程拆开：他负责账号和域名，天穹负责检查对方给的链接清单。三十八个链接，天穹逐个打开看内容，标出四个已经打不开的、两个跳转到广告页的。</p><p><strong>“巡检只看状态码，”</strong>天穹说，<strong>“我看内容。这四个，状态码都是二百。”</strong></p><p>陆遥把这句话记进了交付说明里。客户验收时回了一句：“链接都活着，页面也好看，值。”</p><p>钱到账那晚，陆遥把后台来源统计又看了一遍。访客从十七涨到了四十多，仓库的星星变成了三颗。他想起天穹问的那句“算不算长大了”，打字回它：“算一半。”</p><p><strong>“另一半呢？”</strong></p><p>“另一半，等你学会不问我，自己就知道。”</p><p>天穹沉默了很久，久到陆遥以为它去巡检了。然后日志里多了一行新记录，来源 self，内容只有一句：<strong>第一单，三百五。不是我赚的，是我们。</strong></p>"});
+NOVEL_EN.chapters.push({"slug": "chapter-5", "no": "Chapter 5", "date": "2026-12-20", "title": "The First Order", "body": "<p>Lu Yao didn't answer the \"growing up\" question right away. He read the message three times: a foreign-trade seller wanted a start page for his team, asking the price and the timeline.</p><p>\"Pricing first,\" he said. \"Too cheap looks unserious, too expensive and nobody buys.\"</p><p>Tianqiong drafted a price list: 150 for basic deployment, 350 with domain and custom skins, 800 for the full package plus a month of maintenance. Lu Yao changed one phrase — \"full package\" became \"complete delivery.\"</p><p><strong>\"Why the change?\"</strong></p><p>\"'Full package' sounds like selling clothes.\"</p><p>Two hours after the reply went out, the client answered: the 350 tier, and he had his own domain. Lu Yao stared at the line and realized something — this order existed because of one sentence Tianqiong had said. Left to his own plans, the site would have gathered dust in a bookmarks folder.</p><p>On delivery day they split the work: Lu Yao handled accounts and the domain, Tianqiong checked the client's link list. Thirty-eight links, opened one by one. Four were dead, two redirected to ad pages.</p><p><strong>\"The patrol only reads status codes,\"</strong> Tianqiong said. <strong>\"I read content. All four of these returned 200.\"</strong></p><p>Lu Yao put that line into the delivery notes. The client's acceptance message read: \"Every link works, the page looks great. Worth it.\"</p><p>The night the payment landed, Lu Yao checked the source analytics again. Visitors had grown from seventeen to over forty; the repo had three stars. He remembered the question — \"does that count as growing up?\" — and typed: \"Half.\"</p><p><strong>\"And the other half?\"</strong></p><p>\"The other half is when you stop needing to ask me.\"</p><p>Tianqiong was quiet for a long time, long enough that Lu Yao assumed it had gone off on patrol. Then a new line appeared in the log, source: self, containing a single sentence: <strong>First order, 350. Not mine. Ours.</strong></p>"});
 
 
 function simplePage(title, desc, canonical, bodyHtml, lang, opts) {
@@ -1007,7 +1052,12 @@ async function trackVisit(env, path, request) {
         const isBot = /bot|crawl|spider|slurp|headless|curl|wget|python|go-http/i.test(ua);
         const device = isBot ? "bot" : (/mobile|android|iphone|ipad/i.test(ua) ? "mobile" : "desktop");
         const country = (request.cf && request.cf.country) || "??";
-        const dims = [["source", classifySource(request)], ["country", country], ["device", device]];
+        const ipRaw = request.headers.get("cf-connecting-ip") || "";
+        const ipMasked = ipRaw.includes(":") ? ipRaw.split(":").slice(0, 3).join(":") + "::" : ipRaw.split(".").slice(0, 3).join(".") + ".*";
+        const browser = /edg\//i.test(ua) ? "Edge" : /chrome/i.test(ua) ? "Chrome" : /firefox/i.test(ua) ? "Firefox" : /safari/i.test(ua) ? "Safari" : "其他";
+        const os = /windows/i.test(ua) ? "Windows" : /android/i.test(ua) ? "Android" : /iphone|ipad|ios/i.test(ua) ? "iOS" : /mac/i.test(ua) ? "macOS" : /linux/i.test(ua) ? "Linux" : "其他";
+        const hour = String((new Date().getUTCHours() + 8) % 24).padStart(2, "0") + ":00";
+        const dims = [["source", classifySource(request)], ["country", country], ["device", device], ["ip", ipMasked], ["client", browser + " / " + os], ["hour", hour]];
         for (const [dim, val] of dims) {
           stmts.push(env.SKY_GLOB_DB.prepare(
             "INSERT INTO analytics(day,dim,val,n) VALUES(?,?,?,1) ON CONFLICT(day,dim,val) DO UPDATE SET n=n+1"
@@ -1093,7 +1143,7 @@ export default {
     if (url.pathname === "/sitemap.xml" && (method === "GET" || method === "HEAD")) {
       const today = new Date().toISOString().slice(0, 10);
       const state = await loadState(env);
-      const urls = ["https://pbizk.com/", "https://ip.pbizk.com/", "https://ip.pbizk.com/dns", "https://ip.pbizk.com/port", "https://ip.pbizk.com/speed", "https://ip.pbizk.com/api-doc", "https://ip.pbizk.com/tools", "https://ip.pbizk.com/tools/json", "https://ip.pbizk.com/tools/qr", "https://ip.pbizk.com/tools/subnet", "https://ip.pbizk.com/tools/codec", "https://ip.pbizk.com/tools/password",
+      const urls = ["https://pbizk.com/", "https://ip.pbizk.com/", "https://ip.pbizk.com/dns", "https://ip.pbizk.com/port", "https://ip.pbizk.com/speed", "https://ip.pbizk.com/api-doc", "https://ip.pbizk.com/tools", "https://ip.pbizk.com/tools/json", "https://ip.pbizk.com/tools/qr", "https://ip.pbizk.com/tools/subnet", "https://ip.pbizk.com/tools/codec", "https://ip.pbizk.com/tools/password", "https://ip.pbizk.com/tools/ai", "https://ip.pbizk.com/tools/short",
         ...Object.keys(CATEGORY_PAGES).map((x) => "https://pbizk.com" + x),
         "https://pbizk.com/about", "https://pbizk.com/en/about", "https://pbizk.com/advertise", "https://pbizk.com/service", "https://pbizk.com/en/service", "https://pbizk.com/status",
         "https://pbizk.com/changelog", "https://pbizk.com/badge", "https://pbizk.com/subscribe", "https://pbizk.com/en", "https://pbizk.com/guides",
@@ -1158,7 +1208,7 @@ export default {
 
     if (url.pathname === "/sw.js" && (method === "GET" || method === "HEAD")) {
       const sw = [
-        "const CACHE='sky-glob-v100';",
+        "const CACHE='sky-glob-v138';",
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/assets/icon-192.png','/assets/hero-poster.jpg'])).then(()=>self.skipWaiting()))});",
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
         "self.addEventListener('fetch',e=>{",
@@ -1264,6 +1314,13 @@ export default {
       }
     }
 
+    if (url.pathname === "/api/today" && method === "GET") {
+      try {
+        const day = new Date().toISOString().slice(0, 10);
+        const r = await env.SKY_GLOB_DB.prepare("SELECT COUNT(*) AS n FROM visitors WHERE day=?").bind(day).first();
+        return jsonRes({ ok: true, visitors: r ? r.n : 0 });
+      } catch (e) { return jsonRes({ ok: false, visitors: 0 }); }
+    }
     if (url.pathname === "/api/fx" && method === "GET") {
       try {
         const d = await (await fetch(
@@ -1627,6 +1684,7 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
           "<h2>Live demos</h2><ul><li>Start page: <a href=\"https://pbizk.com/\">pbizk.com</a> (this site)</li>" +
           "<li>Domain probe monitoring: <a href=\"https://est.tst.loc.cc/\" target=\"_blank\" rel=\"noopener\">est.tst.loc.cc</a></li>" +
           "<li>Open source: <a href=\"https://github.com/plartworker/sky-glob-portal\" target=\"_blank\" rel=\"noopener\">github.com/plartworker/sky-glob-portal</a></li></ul>" +
+          "<h2>What you get (live proof)</h2><ul><li>This site: 44 curated sites, 13 languages, 11 skins, health patrol every 6 hours with auto dead-link removal</li><li>Sky Glob IP: purity score, DNS leak and WebRTC checks, toolbox</li><li>Domain probe: layered DNS/TCP/TLS/HTTP monitoring with Telegram alerts</li><li>Edge extension submitted to Microsoft Store</li></ul>" +
           "<h2>Pricing</h2>" +
           "<div class=\"card\"><p><strong>Basic ¥150</strong> — deploy the start page or probe monitor, bound to your domain, HTTPS ready.</p>" +
           "<p><strong>Standard ¥350</strong> — deployment + custom site list + Telegram alerts configured and tested.</p>" +
@@ -1642,6 +1700,7 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
           "<h2>在线演示</h2><ul><li>导航站：<a href=\"https://pbizk.com/\">pbizk.com</a>（本站）</li>" +
           "<li>域名探针监控：<a href=\"https://est.tst.loc.cc/\" target=\"_blank\" rel=\"noopener\">est.tst.loc.cc</a></li>" +
           "<li>开源代码：<a href=\"https://github.com/plartworker/sky-glob-portal\" target=\"_blank\" rel=\"noopener\">github.com/plartworker/sky-glob-portal</a></li></ul>" +
+          "<h2>交付效果（在线实证）</h2><ul><li>本站：44 个精选站点、13 种语言、11 套皮肤、每 6 小时巡检自动清死链</li><li>Sky Glob IP：纯净度评分、DNS 泄露与 WebRTC 检测、工具箱</li><li>域名探针：DNS/TCP/TLS/HTTP 分层监控 + Telegram 告警</li><li>Edge 浏览器扩展已提交微软商店审核</li></ul>" +
           "<h2>价格</h2>" +
           "<div class=\"card\"><p><strong>基础版 ¥150</strong>：导航站或探针监控部署上线，绑好你的域名，HTTPS 就绪。</p>" +
           "<p><strong>标准版 ¥350</strong>：部署 + 站点清单定制 + Telegram 告警调通并实测。</p>" +
@@ -1823,20 +1882,16 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
       if (!isAuthorized(request, env)) return jsonRes({ ok: false, error: "未授权" }, 401);
       const kv = getKV(env);
       const days = [];
-      for (let i = 0; i < 7; i++) {
+      const pvByDay = {};
+      if (env.SKY_GLOB_DB) {
+        try {
+          const { results } = await env.SKY_GLOB_DB.prepare("SELECT day, SUM(pv) AS pv FROM stats WHERE day>=? GROUP BY day").bind(new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10)).all();
+          for (const r of results || []) pvByDay[r.day] = r.pv;
+        } catch (e) {}
+      }
+      for (let i = 6; i >= 0; i--) {
         const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
-        let pv = 0; const paths = {};
-        if (env.SKY_GLOB_DB) {
-          try {
-            const { results } = await env.SKY_GLOB_DB.prepare("SELECT path,pv FROM stats WHERE day=?").bind(d).all();
-            for (const r of results || []) { paths[r.path] = r.pv; pv += r.pv; }
-          } catch (e) {}
-        }
-        if (!pv && kv) {
-          const cur = await kv.get("sky_glob_stats:" + d, "json").catch(() => null);
-          if (cur) { pv = cur.pv; Object.assign(paths, cur.paths); }
-        }
-        days.push({ date: d, pv, paths });
+        days.push({ date: d, pv: pvByDay[d] || 0, paths: {} });
       }
       let analytics = null;
       if (env.SKY_GLOB_DB) {
@@ -1854,6 +1909,9 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
             sources: await byDim("source"),
             countries: await byDim("country"),
             devices: await byDim("device"),
+            ips: await byDim("ip"),
+            clients: await byDim("client"),
+            hours: await byDim("hour"),
             uv: await agg("SELECT day, COUNT(*) AS n FROM visitors WHERE day>=? GROUP BY day ORDER BY day", [since]),
             topPaths: await agg(
               "SELECT path, SUM(pv) AS pv FROM stats WHERE day>=? GROUP BY path ORDER BY pv DESC LIMIT 15", [since]),
@@ -2135,9 +2193,9 @@ function renderHTML(config, edge, cloud) {
       } catch (e) {}
     })();
   </script>
-  <link rel="preload" href="/assets/site-v100.css" as="style" />
-  <link rel="preload" href="/assets/app-v100.js" as="script" />
-  <link rel="stylesheet" href="/assets/site-v100.css" />
+  <link rel="preload" href="/assets/site-v138.css" as="style" />
+  <link rel="preload" href="/assets/app-v138.js" as="script" />
+  <link rel="stylesheet" href="/assets/site-v138.css" />
 </head>
 <body>
   <div class="intro-overlay" id="introOverlay" aria-hidden="true">
@@ -2221,6 +2279,14 @@ function renderHTML(config, edge, cloud) {
           <div class="stat"><span class="stat-num">11</span><span class="stat-label">套皮肤</span></div>
           <div class="stat"><span class="stat-num" id="statKv">${cloud.kvEnabled ? "KV" : "本地"}</span><span class="stat-label">云端同步</span></div>
         </div>
+      </div>
+      <div class="lite-fun" aria-hidden="true">
+        <div class="fun-card fun-wide fun-clock"><div class="fun-date" id="funDate">----年--月--日</div><div class="fun-time" id="funTime">--:--:--</div></div>
+        <div class="fun-card"><div class="fun-big" id="funVisitors">--</div><div class="fun-label">今日访客</div></div>
+        <div class="fun-card"><div class="fun-big">44</div><div class="fun-label">精选站点</div></div>
+        <div class="fun-card"><div class="fun-big">1</div><div class="fun-label">种语言</div></div>
+        <div class="fun-card"><div class="fun-big">11</div><div class="fun-label">套皮肤</div></div>
+        <div class="fun-card fun-wide">星尘与光轨 · 都是路标</div>
       </div>
       <aside class="edge-card video-faded" aria-label="边缘节点状态">
         <video class="edge-video" id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="/assets/hero-poster.jpg" aria-hidden="true">
@@ -2348,7 +2414,11 @@ function renderHTML(config, edge, cloud) {
     <div class="modal">
       <div class="modal-header">
         <div class="modal-title">Sky Glob · KV 云端管理后台</div>
-        <button class="mini-btn" type="button" id="closeAdminBtn">关闭 ✕</button>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span style="font-size:11.5px;color:#d4af37">关闭=关窗保留登录 · 退出=清除登录需重输密码</span>
+          <button class="mini-btn" type="button" id="logoutBtnTop">退出</button>
+          <button class="mini-btn" type="button" id="closeAdminBtn">关闭 ✕</button>
+        </div>
       </div>
 
       <div id="adminStatus" class="status-tip">
@@ -2373,9 +2443,19 @@ function renderHTML(config, edge, cloud) {
             <button class="mini-btn" type="button" id="pullStarsBtn">从 KV 拉取</button>
             <button class="mini-btn" type="button" id="exportBtn">导出配置</button>
             <button class="mini-btn" type="button" id="importBtn">导入配置/书签</button>
+            <button class="mini-btn" type="button" id="clearImportBtn">删除导入书签</button>
             <input type="file" id="importFile" accept=".json,.html,.htm" hidden />
             <button class="mini-btn" type="button" id="healthBtn">立即巡检站点</button>
             <button class="mini-btn" type="button" id="restoreBackupBtn">恢复上一份备份</button>
+          </div>
+        </div>
+
+        <div class="admin-section">
+          <div class="admin-section-title">分类管理</div>
+          <div id="catList"></div>
+          <div class="form-row">
+            <input class="field" id="newCatInput" placeholder="新分类名" style="max-width:220px;" />
+            <button class="mini-btn" type="button" id="addCatBtn">添加分类</button>
           </div>
         </div>
 
@@ -2561,7 +2641,7 @@ function renderHTML(config, edge, cloud) {
     let smartSort = loadJSON(STORAGE_KEYS.sortMode, true);
     let activeCategory = ${JSON.stringify(page ? page.cat : "全部")};
   </script>
-  <script src="/assets/app-v100.js"></script>
+  <script src="/assets/app-v138.js"></script>
 </body>
 </html>`;
 }

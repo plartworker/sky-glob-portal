@@ -28,8 +28,34 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const loginBtn = document.getElementById("loginBtn");
     const configEditor = document.getElementById("configEditor");
 
+    window.skyToast = function (msg, ok = true) {
+      let toast = document.getElementById("skyToast");
+      if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "skyToast";
+        toast.style.cssText = "position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-16px);z-index:9999;padding:12px 22px;border-radius:14px;background:rgba(20,30,45,.82);backdrop-filter:blur(14px);color:#fff;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transition:all .35s;pointer-events:none;max-width:88vw;text-align:center";
+        document.body.appendChild(toast);
+      }
+      toast.textContent = (ok ? "✓ " : "⚠ ") + msg;
+      toast.style.background = ok ? "rgba(16,60,44,.88)" : "rgba(80,26,26,.9)";
+      requestAnimationFrame(() => { toast.style.opacity = "1"; toast.style.transform = "translateX(-50%) translateY(0)"; });
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { toast.style.opacity = "0"; toast.style.transform = "translateX(-50%) translateY(-16px)"; }, 2500);
+    };
     function setAdminTip(msg, ok = true) {
       adminStatus.innerHTML = '<span class="' + (ok ? "status-ok" : "status-err") + '">' + escapeHtml(msg) + "</span>";
+      let toast = document.getElementById("skyToast");
+      if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "skyToast";
+        toast.style.cssText = "position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-16px);z-index:9999;padding:12px 22px;border-radius:14px;background:rgba(20,30,45,.82);backdrop-filter:blur(14px);color:#fff;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transition:all .35s;pointer-events:none;max-width:88vw;text-align:center";
+        document.body.appendChild(toast);
+      }
+      toast.textContent = (ok ? "✓ " : "⚠ ") + msg;
+      toast.style.background = ok ? "rgba(16,60,44,.88)" : "rgba(80,26,26,.9)";
+      requestAnimationFrame(() => { toast.style.opacity = "1"; toast.style.transform = "translateX(-50%) translateY(0)"; });
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { toast.style.opacity = "0"; toast.style.transform = "translateX(-50%) translateY(-16px)"; }, 3200);
     }
 
     const THEMES = [
@@ -72,6 +98,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           htmlEl.setAttribute("data-theme", resolveTheme(t.id));
           htmlEl.setAttribute("data-theme-pref", t.id);
           try { localStorage.setItem(STORAGE_KEYS.theme, t.id); } catch (e) {}
+          if (window.skyToast) window.skyToast("皮肤：" + t.name);
           syncThemeButton();
           closeThemeMenu();
         });
@@ -190,13 +217,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       setAdminTip("已解锁后台");
     });
 
-    document.getElementById("logoutBtn").addEventListener("click", () => {
+    const doLogout = () => {
       adminPassword = "";
       sessionStorage.removeItem(STORAGE_KEYS.adminPwd);
       loginBox.style.display = "block";
       editorBox.style.display = "none";
       setAdminTip("已退出登录");
-    });
+    };
+    document.getElementById("logoutBtn").addEventListener("click", doLogout);
+    const logoutBtnTop = document.getElementById("logoutBtnTop");
+    if (logoutBtnTop) logoutBtnTop.addEventListener("click", doLogout);
 
     document.getElementById("pushStarsBtn").addEventListener("click", async () => {
       const res = await fetch("/api/sync/stars", {
@@ -235,6 +265,86 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     const importFile = document.getElementById("importFile");
     document.getElementById("importBtn").addEventListener("click", () => importFile.click());
+    function renderCatList() {
+      const box = document.getElementById("catList");
+      if (!box) return;
+      let parsed;
+      try { parsed = JSON.parse(configEditor.value); } catch (e) { box.innerHTML = ""; return; }
+      box.innerHTML = "";
+      (parsed.categories || []).forEach((cat) => {
+        const n = parsed.links.filter((l) => l.category === cat).length;
+        const row = document.createElement("div");
+        row.className = "form-row";
+        const input = document.createElement("input");
+        input.className = "field"; input.value = cat; input.style.maxWidth = "220px";
+        const langNow = document.body.getAttribute("data-lang");
+        if (langNow && langNow !== "zh" && window.__SKY_DICT__) {
+          const hit = window.__SKY_DICT__.find((p) => p[0] === cat);
+          if (hit) { input.value = hit[1]; input.dataset.orig = cat; }
+        }
+        const count = document.createElement("span"); count.textContent = n + " 个";
+        const renameBtn = document.createElement("button");
+        renameBtn.className = "mini-btn"; renameBtn.type = "button"; renameBtn.textContent = "修改";
+        renameBtn.addEventListener("click", () => {
+          const name = (input.dataset.orig && input.value.trim() !== input.value ? input.value.trim() : input.value.trim());
+          if (!name || name === cat) return;
+          const p = JSON.parse(configEditor.value);
+          p.categories = p.categories.map((c) => c === cat ? name : c);
+          p.links.forEach((l) => { if (l.category === cat) l.category = name; });
+          configEditor.value = JSON.stringify(p, null, 2);
+          renderCatList();
+          setAdminTip("分类已改名为「" + name + "」，点击「保存到 KV」生效");
+        });
+        const delBtn = document.createElement("button");
+        delBtn.className = "mini-btn"; delBtn.type = "button"; delBtn.textContent = "删除";
+        delBtn.addEventListener("click", () => {
+          const p = JSON.parse(configEditor.value);
+          p.categories = p.categories.filter((c) => c !== cat);
+          p.links.forEach((l) => { if (l.category === cat) l.category = "星藏"; });
+          if (!p.categories.includes("星藏")) p.categories.push("星藏");
+          configEditor.value = JSON.stringify(p, null, 2);
+          renderCatList();
+          setAdminTip("分类「" + cat + "」已删除，站点移入星藏，点击「保存到 KV」生效");
+        });
+        row.append(input, renameBtn, delBtn, count);
+        box.appendChild(row);
+      });
+    }
+    const addCatBtn = document.getElementById("addCatBtn");
+    if (addCatBtn) addCatBtn.addEventListener("click", () => {
+      const name = document.getElementById("newCatInput").value.trim();
+      if (!name) return;
+      const p = JSON.parse(configEditor.value);
+      if (!p.categories.includes(name)) p.categories.push(name);
+      configEditor.value = JSON.stringify(p, null, 2);
+      document.getElementById("newCatInput").value = "";
+      renderCatList();
+      setAdminTip("分类「" + name + "」已添加，点击「保存到 KV」生效");
+    });
+    configEditor.addEventListener("change", renderCatList);
+    setInterval(() => { if (document.getElementById("catList") && !document.getElementById("catList").children.length) renderCatList(); }, 2000);
+    const clearImportBtn = document.getElementById("clearImportBtn");
+    if (clearImportBtn) clearImportBtn.addEventListener("click", () => {
+      try {
+        const parsed = JSON.parse(configEditor.value);
+        const before = parsed.links.length;
+        parsed.links = parsed.links.filter((l) => l.badge !== "IMP" && l.category !== "星藏" && l.category !== "导入书签" && l.category !== "我的收藏");
+        configEditor.value = JSON.stringify(parsed, null, 2);
+        setAdminTip("已删除 " + (before - parsed.links.length) + " 个导入书签，点击「保存到 KV」生效");
+      } catch (e) { setAdminTip("删除失败：编辑器内容不是有效 JSON", false); }
+    });
+    function autoCategory(url, title) {
+      const t = (url + " " + title).toLowerCase();
+      const rules = [
+        ["AI 与开发", /github|gitlab|stackoverflow|openai|chatgpt|claude|huggingface|kaggle|leetcode|juejin|csdn|v2ex|hacker|dev\.|api\.|docs\./],
+        ["云与域名", /cloudflare|aws|amazon|azure|google cloud|gcp|vultr|digitalocean|linode|oracle|aliyun|tencent|域名|domain|namecheap|porkbun/],
+        ["网络与代理", /vpn|proxy|机场|节点|vless|trojan|shadowsocks|clash|sing-box|nezha|探针|ping|ip\./],
+        ["创作与灵感", /youtube|bilibili|twitter|x\.com|instagram|tiktok|douyin|小红书|知乎|weibo|figma|dribbble|behance|unsplash/],
+        ["实用工具", /tool|工具|convert|json|regex|qr|password|translate|翻译|地图|map|weather|天气/],
+      ];
+      for (const [cat, re] of rules) if (re.test(t)) return cat;
+      return "星藏";
+    }
     importFile.addEventListener("change", async () => {
       const file = importFile.files[0];
       if (!file) return;
@@ -250,10 +360,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             if (l && l.url && !parsed.links.some((x) => x.url === l.url)) {
               parsed.links.push({
                 title: l.title || l.url, desc: l.desc || "导入的站点", url: l.url,
-                category: l.category || "导入书签", badge: (l.badge || "NEW").slice(0, 5).toUpperCase(),
+                category: l.category || "星藏", badge: (l.badge || "NEW").slice(0, 5).toUpperCase(),
                 accent: l.accent || "#6366f1",
               });
-              if (!parsed.categories.includes(l.category || "导入书签")) parsed.categories.push(l.category || "导入书签");
+              if (!parsed.categories.includes(l.category || "星藏")) parsed.categories.push(l.category || "星藏");
               added++;
             }
           });
@@ -265,13 +375,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             const url = m[1];
             if (!/^https?:\/\//.test(url)) continue;
             if (parsed.links.some((x) => x.url === url)) continue;
+            const title = (m[2] || url).trim().slice(0, 60);
+            const cat = autoCategory(url, title);
             parsed.links.push({
-              title: (m[2] || url).trim().slice(0, 60), desc: "从浏览器书签导入", url,
-              category: "导入书签", badge: "IMP", accent: "#6366f1",
+              title, desc: "从浏览器书签导入", url,
+              category: cat, badge: "IMP", accent: "#6366f1",
             });
+            if (!parsed.categories.includes(cat)) parsed.categories.push(cat);
             added++;
           }
-          if (added && !parsed.categories.includes("导入书签")) parsed.categories.push("导入书签");
+
         }
         configEditor.value = JSON.stringify(parsed, null, 2);
         setAdminTip("已导入 " + added + " 个新站点到编辑器，点击「保存到 KV」生效");
@@ -307,10 +420,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
 
 
-    function showExtra(text) {
-      const el = document.getElementById("adminExtra");
-      el.style.display = "block";
-      el.textContent = text;
+    function showExtra(text, title) {
+      var overlay = document.createElement("div");
+      overlay.style.cssText = "position:fixed;inset:0;z-index:10000;background:rgba(5,10,18,.66);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px";
+      var box = document.createElement("div");
+      box.style.cssText = "width:min(640px,94vw);max-height:86vh;overflow:auto;border-radius:22px;padding:26px;background:linear-gradient(160deg,#16233a,#0d1626);border:1px solid rgba(212,175,55,.35);color:#eef2f8;box-shadow:0 30px 80px rgba(0,0,0,.5);white-space:pre-wrap;word-break:break-all;line-height:1.8";
+      box.textContent = text;
+      var head = document.createElement("div");
+      head.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;white-space:normal";
+      head.innerHTML = '<h2 style="margin:0;font-size:20px">' + (title || "详情") + '</h2>';
+      var close = document.createElement("button");
+      close.textContent = "关闭 ✕";
+      close.style.cssText = "border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:6px 14px;cursor:pointer";
+      close.addEventListener("click", () => overlay.remove());
+      head.appendChild(close);
+      box.prepend(head);
+      overlay.appendChild(box);
+      overlay.addEventListener("click", (e) => { if (e.target === overlay) overlay.remove(); });
+      document.body.appendChild(overlay);
     }
     async function saveSettings(extra) {
       const body = {
@@ -413,33 +540,37 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       try {
         const res = await fetch("/api/admin/stats", { headers: { Authorization: "Bearer " + adminPassword } });
         const data = await res.json();
-        if (data.ok) {
-          var lines = ["最近 7 天 PV / UV"];
-          var uvMap = {};
-          if (data.analytics) data.analytics.uv.forEach((r) => { uvMap[r.day] = r.n; });
-          data.days.forEach((d) => lines.push(d.date + "  PV " + d.pv + "  UV " + (uvMap[d.date] || 0)));
-          if (data.analytics) {
-            var sec = (title, rows, key) => {
-              lines.push("", title);
-              if (!rows.length) lines.push("（暂无数据，新统计从今天开始）");
-              rows.forEach((r) => lines.push("  " + r[key] + "  " + (r.n !== undefined ? r.n : r.pv)));
-            };
-            sec("来源（7天）", data.analytics.sources, "val");
-            sec("国家/地区（7天）", data.analytics.countries, "val");
-            sec("设备（7天）", data.analytics.devices, "val");
-            sec("热门页面（7天）", data.analytics.topPaths, "path");
-          }
-          showExtra(lines.join("\n"));
-          return;
+        if (!data.ok) return setAdminTip("读取失败", false);
+        var uvMap = {};
+        if (data.analytics) data.analytics.uv.forEach((r) => { uvMap[r.day] = r.n; });
+        var maxPv = Math.max(1, ...data.days.map((d) => d.pv));
+        var bar = (label, n, max) => '<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:130px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + label + '</span><div style="flex:1;height:14px;border-radius:7px;background:rgba(255,255,255,.08)"><div style="height:100%;border-radius:7px;background:linear-gradient(90deg,#d4af37,#f0d98c);width:' + Math.round(n / max * 100) + '%"></div></div><b style="width:56px;text-align:right">' + n + '</b></div>';
+        var sec = (title, rows, key) => {
+          if (!rows || !rows.length) return "";
+          var max = Math.max(1, ...rows.map((r) => r.n !== undefined ? r.n : r.pv));
+          return '<h3 style="margin:20px 0 8px;color:#d4af37;font-size:15px">' + title + '</h3>' + rows.slice(0, 10).map((r) => bar(r[key], r.n !== undefined ? r.n : r.pv, max)).join("");
+        };
+        var today = data.days[data.days.length - 1] || { pv: 0, date: "" };
+        var html = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 6px">'
+          + '<div style="padding:16px;border-radius:16px;background:linear-gradient(145deg,rgba(212,175,55,.18),rgba(255,255,255,.03));text-align:center"><div style="font-size:32px;font-weight:700;color:#d4af37">' + today.pv + '</div><div style="font-size:12px;opacity:.75">今日 PV</div></div>'
+          + '<div style="padding:16px;border-radius:16px;background:linear-gradient(145deg,rgba(212,175,55,.18),rgba(255,255,255,.03));text-align:center"><div style="font-size:32px;font-weight:700;color:#d4af37">' + (uvMap[today.date] || 0) + '</div><div style="font-size:12px;opacity:.75">今日 UV</div></div></div>'
+          + '<h3 style="margin:16px 0 8px;color:#d4af37;font-size:15px">最近 7 天 PV</h3>'
+          + data.days.map((d) => bar(d.date.slice(5), d.pv, maxPv)).join("");
+        if (data.analytics) {
+          html += sec("来源（7天）", data.analytics.sources, "val")
+            + sec("国家/地区（7天）", data.analytics.countries, "val")
+            + sec("设备（7天）", data.analytics.devices, "val")
+            + sec("热门页面（7天）", data.analytics.topPaths, "path")
+            + sec("访客 IP（脱敏，7天）", data.analytics.ips, "val")
+            + sec("客户端（7天）", data.analytics.clients, "val")
+            + sec("访问时段（北京时间，7天）", data.analytics.hours, "val");
         }
-      } catch (e) {}
-      const top = Object.entries(clickMap).sort((a, b) => b[1] - a[1]).slice(0, 10);
-      const total = Object.values(clickMap).reduce((a, b) => a + b, 0);
-      showExtra("总点击 " + total + " 次 · 星标 " + starredSet.size + " 个\n" +
-        (top.length ? top.map(([u, n], i) => {
-          const item = CONFIG.links.find((l) => l.url === u);
-          return (i + 1) + ". " + (item ? item.title : u) + "  " + n + " 次";
-        }).join("\n") : "暂无点击数据"));
+        var overlay = document.createElement("div");
+        overlay.style.cssText = "position:fixed;inset:0;z-index:10000;background:rgba(5,10,18,.66);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px";
+        overlay.innerHTML = '<div style="width:min(640px,94vw);max-height:86vh;overflow:auto;border-radius:22px;padding:26px;background:linear-gradient(160deg,#16233a,#0d1626);border:1px solid rgba(212,175,55,.35);color:#eef2f8;box-shadow:0 30px 80px rgba(0,0,0,.5)"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:20px">📊 使用统计</h2><button id="statsClose" style="border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:6px 14px;cursor:pointer">关闭 ✕</button></div>' + html + '</div>';
+        document.body.appendChild(overlay);
+        overlay.addEventListener("click", (e) => { if (e.target === overlay || e.target.id === "statsClose") overlay.remove(); });
+      } catch (e) { setAdminTip("读取失败", false); }
     });
 
     document.getElementById("addLinkBtn").addEventListener("click", () => {
@@ -1193,7 +1324,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 ;
   (function () {
     var DICT = [];
-    var DICT_VER = "v100";
+    var DICT_VER = "v138";
     var dictCache = {};
     function loadDict(l, cb) {
       if (l === "zh") { DICT = []; cb && cb(); return; }
@@ -1271,10 +1402,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });
 
     var sel = document.getElementById("langSelect");
+    if (document.documentElement.getAttribute("data-mode") === "lite") {
+      lang = "zh";
+      if (sel) { sel.innerHTML = '<option value="zh">中文</option>'; sel.value = "zh"; }
+    }
     if (sel) sel.addEventListener("change", function () {
+      if (document.documentElement.getAttribute("data-mode") === "lite") {
+        sel.value = "zh"; lang = "zh"; apply();
+        if (window.skyToast) window.skyToast("星尘模式仅中文，星舰模式支持多语言", false);
+        return;
+      }
       lang = sel.value;
       try { localStorage.setItem("sky_glob_lang", lang); } catch (e) {}
       loadDict(lang, apply);
+      if (window.skyToast) window.skyToast("Language: " + sel.options[sel.selectedIndex].text);
     });
     loadDict(lang, function () { apply(); setTimeout(apply, 600); });
   })();
@@ -2334,8 +2475,31 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       document.documentElement.setAttribute("data-mode", next);
       try { localStorage.setItem("sky_glob_mode", next); } catch (e) {}
       label();
+      if (window.skyToast) window.skyToast(next === "lite" ? "已切换星尘模式（简洁版）" : "已切换星舰模式（全功能版）");
       requestAnimationFrame(function () { if (main) main.style.opacity = "1"; });
     }, 150);
   });
   label();
+  function tickClock() {
+    var hero = document.querySelector(".hero");
+    if (!hero) return;
+    var d = new Date();
+    var fc = document.getElementById("funClock");
+    if (fc) fc.textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    hero.setAttribute("data-clock", String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"));
+  }
+  function tickFun() {
+    var d = new Date();
+    var fd = document.getElementById("funDate"), ft = document.getElementById("funTime");
+    if (fd) fd.textContent = d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日 星期" + "日一二三四五六"[d.getDay()];
+    if (ft) ft.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()].map(function (n) { return String(n).padStart(2, "0"); }).join(":");
+  }
+  var quotes = ["宜探索","宜收藏","宜出发","宜专注","宜分享","宜尝试新工具","宜整理书签"];
+  var q = document.getElementById("funQuoteLabel");
+  if (q) q.textContent = quotes[new Date().getDate() % quotes.length];
+  fetch("/api/today").then(function (r) { return r.json(); }).then(function (j) {
+    var w = document.getElementById("funVisitors");
+    if (w && j.ok) w.textContent = j.visitors;
+  }).catch(function () {});
+  tickClock(); tickFun(); setInterval(tickClock, 20000); setInterval(tickFun, 1000);
 })();
