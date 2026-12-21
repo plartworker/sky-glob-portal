@@ -1,13 +1,20 @@
+<div align="center">
+
 # Sky Glob · Edge Hub
 
-<p align="center"><img src="https://pbizk.com/assets/og-logo.jpg" alt="Sky Glob" width="420"></p>
+<img src="https://pbizk.com/assets/og-logo.jpg" alt="Sky Glob" width="420">
 
-[![Sky Glob](https://pbizk.com/badge.svg?v=3)](https://pbizk.com/?utm_source=badge)
-English · [简体中文](README.zh-CN.md)
+**Bookmarks gathering dust? One click to a start page.**
+
+[![Sky Glob](https://pbizk.com/badge.svg?v=3)](https://pbizk.com/?utm_source=badge) &nbsp; English · [简体中文](README.zh-CN.md)
 
 Your whole web, on one page. A personal start page running on Cloudflare Workers — single-file deployment, KV for config and assets, D1 for articles and stats.
 
-**Live demo: https://pbizk.com/**
+**Live demo: https://pbizk.com/** · **IP checker: https://ip.pbizk.com/**
+
+</div>
+
+---
 
 ![Import your browser bookmarks in one click](https://pbizk.com/assets/import-bookmarks.gif)
 
