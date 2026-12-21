@@ -44,3 +44,7 @@ Telegram `@SKY_GLOB` · Email `j2eework@hotmail.com`
 - `extension/` — Chrome/Edge new-tab extension
 - `PRODUCT.md` / `PROMOTION.md` — product and promotion notes
 - `patches/` — feature patch scripts (development history)
+
+## Brand assets
+
+The Sky Glob name, moon-wreath logo, golden-koi icon, and other brand assets are © 2026 Sky Glob, all rights reserved. They are **not** covered by the open-source license of the code in this repository and may not be used without prior written permission.
