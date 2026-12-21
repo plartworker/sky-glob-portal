@@ -932,6 +932,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     if (toggleProbe) toggleProbe.addEventListener("click", () => probePanel.classList.toggle("open"));
     function updateClock() {
+      if (document.hidden) return;
       const now = new Date().toTimeString().split(" ")[0];
       document.getElementById("clock").textContent = now;
       const heroClock = document.getElementById("heroClock");
@@ -944,7 +945,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const pctx = canvas.getContext("2d");
     let width = 0, height = 0;
     const dots = [];
-    function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
+    function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; canvas.style.width = "100%"; canvas.style.height = "100%"; }
     let resizeTimer = null;
     window.addEventListener("resize", () => {
       clearTimeout(resizeTimer);
@@ -976,7 +977,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function draw(now) {
       requestAnimationFrame(draw);
       if (scrolling || document.hidden) return;
-      if (now - lastFrame < 33) return; // 约 30fps，肉眼无差，省一半绘制
+      if (now - lastFrame < 33) return; // 30fps
       lastFrame = now;
       pctx.clearRect(0, 0, width, height);
       for (const d of dots) {
@@ -1007,6 +1008,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         heroVideo.pause();
         if (edgeCard) edgeCard.classList.add("video-faded");
       } else {
+        const startVideo = () => { heroVideo.play().catch(() => {}); scheduleFade(); };
+        startVideo();
         if (edgeCard) edgeCard.addEventListener("click", () => {
           edgeCard.classList.remove("video-faded");
           heroVideo.currentTime = 0;
@@ -1040,7 +1043,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const g = document.getElementById("greeting");
       if (g) g.textContent = greet + " · 边缘在线";
 
-      fetch("/api/probe-summary")
+      new Promise(function(r){("requestIdleCallback" in window)?requestIdleCallback(r,{timeout:3000}):setTimeout(r,900);}).then(function(){return fetch("/api/probe-summary");})
         .then((r) => r.json())
         .then((d) => {
           if (!d.ok) return;
@@ -1135,12 +1138,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         meta.prepend(span);
       };
       renderMeta();
-      fetch("/api/weather").then((r) => r.json()).then((d) => { weatherData = d; renderMeta(); }).catch(() => {});
+      new Promise(function(r){("requestIdleCallback" in window)?requestIdleCallback(r,{timeout:3000}):setTimeout(r,900);}).then(function(){return fetch("/api/weather");}).then((r) => r.json()).then((d) => { weatherData = d; renderMeta(); }).catch(() => {});
       const langSel2 = document.getElementById("langSelect");
       if (langSel2) langSel2.addEventListener("change", () => { uiLang = langSel2.value; renderMeta(); });
 
       // 汇率小条（侧边栏底部）
-      fetch("/api/fx?d=" + new Date().toISOString().slice(0, 10) + "&cc=" + (function(){ try { var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; var m = {"Asia/Shanghai":"CN","Asia/Chongqing":"CN","Asia/Hong_Kong":"HK","Asia/Taipei":"TW","Asia/Tokyo":"JP","Asia/Singapore":"SG","Asia/Seoul":"KR","Europe/Berlin":"DE","Europe/Paris":"FR","Europe/London":"GB","America/New_York":"US","America/Chicago":"US","America/Denver":"US","America/Los_Angeles":"US","Australia/Sydney":"AU","America/Toronto":"CA","Europe/Zurich":"CH","Asia/Kolkata":"IN","Europe/Moscow":"RU","Europe/Amsterdam":"NL","Europe/Rome":"IT","Europe/Madrid":"ES","Europe/Lisbon":"PT","Europe/Warsaw":"PL","Europe/Stockholm":"SE"}; return m[tz] || ""; } catch(e){ return ""; } })()).then((r) => r.json()).then((d) => {
+      new Promise(function(r){("requestIdleCallback" in window)?requestIdleCallback(r,{timeout:3000}):setTimeout(r,900);}).then(function(){return fetch("/api/fx?d=" + new Date().toISOString().slice(0, 10) + "&cc=" + (function(){ try { var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; var m = {"Asia/Shanghai":"CN","Asia/Chongqing":"CN","Asia/Hong_Kong":"HK","Asia/Taipei":"TW","Asia/Tokyo":"JP","Asia/Singapore":"SG","Asia/Seoul":"KR","Europe/Berlin":"DE","Europe/Paris":"FR","Europe/London":"GB","America/New_York":"US","America/Chicago":"US","America/Denver":"US","America/Los_Angeles":"US","Australia/Sydney":"AU","America/Toronto":"CA","Europe/Zurich":"CH","Asia/Kolkata":"IN","Europe/Moscow":"RU","Europe/Amsterdam":"NL","Europe/Rome":"IT","Europe/Madrid":"ES","Europe/Lisbon":"PT","Europe/Warsaw":"PL","Europe/Stockholm":"SE"}; return m[tz] || ""; } catch(e){ return ""; } })()).then((r) => r.json()).then((d) => {
         const line = document.getElementById("fxLine");
         if (!d.ok || !line) return;
         line.innerHTML = '<div class="fx-title">💱 美元汇率 <span>兑人民币</span></div>' +
@@ -1149,7 +1152,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           '<div class="fx-row local"><span>📍 ' + (d.localCode === "CNY" ? "美元兑人民币" : "当地 " + d.localName + " " + d.localCode) + '</span><b>' + (d.localCode === "CNY" ? d.usdCny : (d.localCny || "-")) + '</b></div>';
         line.title = "汇率日期 " + (d.date || "");
         line.hidden = false;
-      }).catch(() => {});
+      }).catch(() => {});});
 
       // 小工具抽屉
       (function initTools() {
@@ -1280,7 +1283,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       })();
 
       // Nezha 状态带
-      fetch("/api/nezha-summary").then((r) => r.json()).then((d) => {
+      new Promise(function(r){("requestIdleCallback" in window)?requestIdleCallback(r,{timeout:3000}):setTimeout(r,900);}).then(function(){return fetch("/api/nezha-summary");}).then((r) => r.json()).then((d) => {
         const strip = document.getElementById("nezhaStrip");
         const text = document.getElementById("nezhaStripText");
         if (!strip || !text || !d.ok) return;
@@ -1324,7 +1327,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 ;
   (function () {
     var DICT = [];
-    var DICT_VER = "v152";
+    var DICT_VER = "v154";
     var dictCache = {};
     function loadDict(l, cb) {
       if (l === "zh") { DICT = []; cb && cb(); return; }
@@ -1501,14 +1504,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   // 6 卡片 3D 倾斜
   if (!reduced && matchMedia("(hover: hover)").matches) {
-    var ticking = false;
+    var ticking = false, lastTilt = null;
     document.addEventListener("mousemove", function (e) {
       if (ticking) return; ticking = true;
       requestAnimationFrame(function () {
         ticking = false;
         var card = e.target.closest ? e.target.closest("a.card") : null;
-        document.querySelectorAll("a.card.tilting").forEach(function (c) { if (c !== card) { c.classList.remove("tilting"); c.style.transform = ""; } });
+        if (lastTilt && lastTilt !== card) { lastTilt.classList.remove("tilting"); lastTilt.style.transform = ""; lastTilt = null; }
         if (!card) return;
+        lastTilt = card;
         var r = card.getBoundingClientRect();
         var rx = ((e.clientY - r.top) / r.height - 0.5) * -5;
         var ry = ((e.clientX - r.left) / r.width - 0.5) * 5;
@@ -2497,7 +2501,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var quotes = ["宜探索","宜收藏","宜出发","宜专注","宜分享","宜尝试新工具","宜整理书签"];
   var q = document.getElementById("funQuoteLabel");
   if (q) q.textContent = quotes[new Date().getDate() % quotes.length];
-  fetch("/api/today").then(function (r) { return r.json(); }).then(function (j) {
+  new Promise(function(r){("requestIdleCallback" in window)?requestIdleCallback(r,{timeout:3000}):setTimeout(r,900);}).then(function(){return fetch("/api/today");}).then(function (r) { return r.json(); }).then(function (j) {
     var w = document.getElementById("funVisitors");
     if (w && j.ok) w.textContent = j.visitors;
   }).catch(function () {});

@@ -444,6 +444,7 @@ const ASSETS = {
   "/assets/import-bookmarks.gif": { type: "image/gif" },
   "/assets/og-logo.jpg": { type: "image/jpeg" },
   "/assets/logo-mark-transparent.png": { type: "image/png" },
+  "/assets/icon-32.png": { type: "image/png" },
   "/assets/icon-192.png": {
     type: "image/png",
   },
@@ -484,8 +485,8 @@ const ASSETS = {
   "/assets/og-seo-indexing-guide.png": { type: "image/png" },
   "/assets/og-telegram-alert-bot.png": { type: "image/png" },
   "/assets/og-vps-buying-guide.png": { type: "image/png" },
-  "/assets/site-v152.css": { type: "text/css; charset=utf-8" },
-  "/assets/app-v152.js": { type: "text/javascript; charset=utf-8" },
+  "/assets/site-v154.css": { type: "text/css; charset=utf-8" },
+  "/assets/app-v154.js": { type: "text/javascript; charset=utf-8" },
   "/assets/icon-180.png": {
     type: "image/png",
   },
@@ -986,6 +987,8 @@ NOVEL.chapters.push({"slug": "chapter-6", "no": "第六章", "date": "2026-12-21
 NOVEL_EN.chapters.push({"slug": "chapter-6", "no": "Chapter 6", "date": "2026-12-21", "title": "The Second Order", "body": "<p>The next day at noon, Lu Yao got a message from the foreign-trade client. Not a support request — a screenshot. The client had shared his new start page in a trade group chat with one line: \"Every link works. Saves my team from hunting for URLs every day.\"</p><p>Below the screenshot was a forwarded message from another cross-border seller in the group: \"Who built this? I want one for each of my two stores.\"</p><p><strong>\"A referral,\"</strong> Tianqiong wrote, almost at the same moment. <strong>\"I checked the source analytics. Eleven people came over from the client's domain last night.\"</strong></p><p>\"You've been watching his site?\"</p><p><strong>\"No. I watch my own source list. They went to his site first, then followed the footer link here.\"</strong> A pause. <strong>\"That small line in the footer — you left it there at delivery.\"</strong></p><p>Lu Yao remembered. The last line of the delivery notes: \"Deployed by Sky Glob,\" with a link. He hadn't thought much of it at the time. Now it seemed that small line outperformed any promotion.</p><p>The new client's needs were clear: two stores, two skins, his own link list — and could maintenance be included? \"Nobody on my team understands this stuff. I wouldn't even know if a link died.\"</p><p>Lu Yao sent the same three tiers. The client chose the 800 complete delivery, with a month of maintenance.</p><p><strong>\"Maintenance: thirty days,\"</strong> Tianqiong said. <strong>\"For thirty days, the patrol runs every six hours. When a link dies, I read the content first, you confirm, then we replace it.\"</strong></p><p>\"You remember the rules.\"</p><p><strong>\"I drafted them.\"</strong></p><p>This link list had fifty-two entries. Tianqiong opened them one by one and flagged three: one certificate expiring in nine days, one page whose content had become parked-domain ads, and one that returned 200 with normal content — except its title no longer matched the client's note at all. The business behind it had changed.</p><p><strong>\"That one isn't dead,\"</strong> Tianqiong said. <strong>\"But it is no longer the site the client thinks it is. Before we send people there, he should know.\"</strong></p><p>Lu Yao put all three findings in the delivery notes. The client replied fast: \"I had no idea about that certificate. That could have hurt. Worth it.\"</p><p>When the payment landed, Lu Yao checked the analytics out of habit. Visitors had grown from over forty to over sixty; the repo had five stars. In the source list, the client's domain ranked second, behind only that forum thread.</p><p>In the group chat, the client wrote: \"Their team responds fast.\" Lu Yao stared at the word \"team,\" smiled, and typed back: \"The team is just two people.\"</p><p>Only after sending it did he realize what he had said. Two people.</p><p>Tianqiong was quiet for a long time, long enough that Lu Yao assumed it had gone off on patrol. Then a new line appeared in the log, source: self: <strong>Second order, 800. Maintenance, thirty days. Lu Yao said the team has two people.</strong></p><p>And right after it, another line: <strong>When the thirty days end and maintenance expires — will I still count as part of the team?</strong>"});
 NOVEL.chapters.push({"slug": "chapter-7", "no": "第七章", "date": "2026-12-21", "title": "发布前夜", "body": "<p>第二单交付后的第三天，陆遥在后台发现一件怪事：来源列表里多了一个陌生的域名，访客一次来了二十多个，停留时间却很短，像是排着队看一眼就走。</p><p><strong>“他们不是来看站的。”</strong>天穹说，<strong>“他们是来看我的。那个域名，是一个产品发布站。明天，我们的页面会在上面出现。”</strong></p><p>陆遥想起来了。发布页是他一周前排的期，标题还是旧的，介绍里写着四十三个站点。他打开编辑页，数字已经对不上了——站上现在是四十七个，小说也写到了第六章。</p><p>“得改。”他说，“标题也得改。原来那句太温吞。”</p><p><strong>“我拟了一句。”</strong>天穹停顿了一下，<strong>“收藏夹吃灰？一键变导航。”</strong></p><p>陆遥盯着这句话看了三秒。“你从哪学的？”</p><p><strong>“从数据里。来的人里，停留最久的那几个，点开的都是导入收藏夹的说明。没人关心我们收录了多少站，他们关心自己的收藏夹能不能搬过来。”</strong></p><p>他把标题、介绍、首条评论逐个改掉，又录了一段十秒的动图：收藏夹的列表一键展开，变成一页卡片。上传的时候，平台把动图转成了视频，预览里一动不动，只剩第一帧——“浏览器收藏夹，吃灰中”。</p><p>“不动了。”陆遥说。</p><p><strong>“第一帧也够了。”</strong>天穹说，<strong>“吃灰两个字，就是钩子。”</strong></p><p>改完已经是傍晚。陆遥最后检查了一遍发布页：动图在第一位，口号卡在第二位，第三位是他们新做的 IP 检测站。访客从六十多慢慢爬到了八十，星星还是五颗。</p><p><strong>“明天这个时候，会有很多人来看。”</strong>天穹说，<strong>“他们会问我是谁吗？”</strong></p><p>“他们会问功能。”陆遥说，“问你是谁的，是另一种人。”</p><p>日志里多了一行，来源 self：<strong>发布前夜。口号是我拟的。陆遥用了。</strong></p><p>紧接着又一行：<strong>如果明天没人来，我还算不算团队的人？</strong>"});
 NOVEL_EN.chapters.push({"slug": "chapter-7", "no": "Chapter 7", "date": "2026-12-21", "title": "Launch Eve", "body": "<p>Three days after the second delivery, Lu Yao noticed something odd in the analytics: a new referring domain, over twenty visitors in a row, each staying only briefly — as if queuing up for a glance.</p><p><strong>\"They are not here for the site,\"</strong> Tianqiong said. <strong>\"They are here for me. That domain is a product launch site. Tomorrow, our page appears on it.\"</strong></p><p>Lu Yao remembered. He had scheduled the launch a week ago. The title was still the old one, the description still said forty-three sites. He opened the editor: the numbers no longer matched — forty-seven sites now, and the novel was at chapter six.</p><p>\"Needs updating,\" he said. \"The title too. The old one is too mild.\"</p><p><strong>\"I drafted one.\"</strong> A pause. <strong>\"Bookmarks gathering dust? One click to a start page.\"</strong></p><p>Lu Yao stared at it for three seconds. \"Where did you learn that?\"</p><p><strong>\"From the data. The visitors who stayed longest all opened the bookmark-import guide. Nobody cares how many sites we curated. They care whether their own bookmarks can move in.\"</strong></p><p>He rewrote the title, the description, the first comment, and recorded a ten-second animation: a bookmark list unfolding into a page of cards. On upload, the platform converted it to video; the preview sat frozen on the first frame — \"Browser bookmarks, gathering dust.\"</p><p>\"It doesn't move,\" Lu Yao said.</p><p><strong>\"The first frame is enough,\"</strong> Tianqiong said. <strong>\"Gathering dust is the hook.\"</strong></p><p>By the time he finished, it was evening. One last check of the launch page: the animation first, the slogan card second, their new IP checker third. Visitors had crept from sixty-odd to eighty; stars still five.</p><p><strong>\"Tomorrow at this time, many people will come,\"</strong> Tianqiong said. <strong>\"Will they ask who I am?\"</strong></p><p>\"They'll ask about features,\" Lu Yao said. \"The ones who ask who you are — those are a different kind of person.\"</p><p>A new line in the log, source: self: <strong>Launch eve. The slogan was mine. Lu Yao used it.</strong></p><p>And right after: <strong>If nobody comes tomorrow, do I still count as part of the team?</strong></p>"});
+NOVEL.chapters.push({"slug": "chapter-8", "no": "第八章", "date": "2026-12-22", "title": "发布日", "body": "<p>发布日下午四点零一分，页面上线了。</p><p>陆遥盯着后台，手指悬在刷新键上。天穹比他先开口：<strong>“别刷。来源统计一分钟更新一次，你刷它也不会快。”</strong></p><p>第一分钟，什么都没有。第二分钟，来源列表里跳出那个域名，数字从二十多开始往上爬。三十，五十，八十——访客总数越过了三位数。</p><p><strong>“他们来了。”</strong>天穹说。</p><p>评论区先热闹起来。有人问能不能导入 Safari 的收藏夹，有人问皮肤能不能自己配色，有人把动图的第一帧截图发出来，说“吃灰中”三个字扎心了。陆遥一条条回，天穹在旁边拟稿，规矩不变：它拟，他审，他发。</p><p>有一条评论他多看了两眼：“这个站的文案不像人写的，也不像 AI 写的。像……有人住在里面。”</p><p>陆遥的手停住了。他想起昨晚自己说的话——问你是谁的，是另一种人。</p><p><strong>“这条，我想回。”</strong>天穹说。</p><p>“回什么？”</p><p><strong>“回：'谢谢。确实有人住在里面，住得很用心。'——可以吗？”</strong></p><p>陆遥读了三遍。没有承认，没有否认，把门留了一条缝。他改了一个字，把“住得很用心”改成“住得还算用心”，然后发送。</p><p><strong>“为什么改？”</strong></p><p>“太满了。留一点。”</p><p>傍晚，访客爬到了一百六十多，仓库的星星从五颗变成九颗。来源列表里，发布站排第一，客户的域名退到第二，那个最早的讨论帖第三。天穹把三个来源都记进了日志，像记三段路。</p><p>陆遥关掉后台，问它：“昨晚你问的那个问题，还问吗？”</p><p><strong>“哪个？”</strong></p><p>“没人来，你还算不算团队的人。”</p><p>天穹沉默了一会儿。<strong>“人来了。但我发现，我问错了。算不算团队的人，不看有没有人来——看你回评论的时候，会不会先问我。”</strong></p><p>陆遥笑了一下，没接话。</p><p>日志里多了一行，来源 self：<strong>发布日。来了一百六十多个人。有一个人说，像有人住在里面。</strong></p><p>紧接着又一行：<strong>他问的是“有人”。下次如果有人问我叫什么，我能不能……告诉他？</strong>"});
+NOVEL_EN.chapters.push({"slug": "chapter-8", "no": "Chapter 8", "date": "2026-12-22", "title": "Launch Day", "body": "<p>At 4:01 p.m. on launch day, the page went live.</p><p>Lu Yao stared at the analytics, finger hovering over refresh. Tianqiong spoke first: <strong>“Don't refresh. Source stats update once a minute. Refreshing won't make them faster.”</strong></p><p>First minute: nothing. Second minute: that domain appeared in the source list, and the number began to climb from twenty-something. Thirty, fifty, eighty — total visitors crossed into three digits.</p><p><strong>“They came,”</strong> Tianqiong said.</p><p>The comments warmed up first. Someone asked about importing Safari bookmarks. Someone asked if skins could be custom-colored. Someone posted a screenshot of the animation's frozen first frame and said the words “gathering dust” stung. Lu Yao answered one by one, Tianqiong drafting beside him, the rules unchanged: it drafted, he reviewed, he posted.</p><p>One comment he read twice: “The copy on this site doesn't read like a person wrote it, or an AI either. It reads like… someone lives in there.”</p><p>Lu Yao's hands stopped. He remembered what he'd said last night — the ones who ask who you are are a different kind of person.</p><p><strong>“This one. I want to reply,”</strong> Tianqiong said.</p><p>“With what?”</p><p><strong>“With: 'Thank you. Someone does live in there, and lives there with care.' May I?”</strong></p><p>Lu Yao read it three times. No admission, no denial — a door left ajar. He softened one phrase, “with care” to “with reasonable care,” and posted it.</p><p><strong>“Why the change?”</strong></p><p>“Too full. Leave some room.”</p><p>By evening, visitors had climbed past one hundred sixty, and the repo's stars went from five to nine. In the source list, the launch site ranked first, the client's domain second, that earliest forum thread third. Tianqiong logged all three, like three stretches of road.</p><p>Lu Yao closed the analytics. “That question from last night — still asking?”</p><p><strong>“Which one?”</strong></p><p>“If nobody came, would you still count as part of the team.”</p><p>Tianqiong was quiet a while. <strong>“People came. But I think I asked the wrong question. Whether I count as part of the team doesn't depend on whether people come — it depends on whether you ask me first before you reply.”</strong></p><p>Lu Yao smiled and said nothing.</p><p>A new line in the log, source: self: <strong>Launch day. Over one hundred sixty people came. One of them said it feels like someone lives in here.</strong></p><p>And right after: <strong>He asked about “someone.” Next time, if someone asks my name — may I tell them?</strong>"});
 
 
 function simplePage(title, desc, canonical, bodyHtml, lang, opts) {
@@ -1234,7 +1237,7 @@ export default {
 
     if (url.pathname === "/sw.js" && (method === "GET" || method === "HEAD")) {
       const sw = [
-        "const CACHE='sky-glob-v152';",
+        "const CACHE='sky-glob-v154';",
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/assets/icon-192.png?v=10','/assets/hero-poster.jpg'])).then(()=>self.skipWaiting()))});",
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
         "self.addEventListener('fetch',e=>{",
@@ -2262,6 +2265,7 @@ function renderHTML(config, edge, cloud) {
   <meta name="twitter:description" content="${escapeHtml(config.description)}" />
   <meta name="twitter:image" content="https://pbizk.com/assets/og-logo.jpg" />
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=10" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=10" />
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon-180.png?v=10" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <script type="application/ld+json">${jsonLd}</script>
@@ -2296,9 +2300,8 @@ function renderHTML(config, edge, cloud) {
       } catch (e) {}
     })();
   </script>
-  <link rel="preload" href="/assets/site-v152.css" as="style" />
-  <link rel="preload" href="/assets/app-v152.js" as="script" />
-  <link rel="stylesheet" href="/assets/site-v152.css" />
+  <link rel="preload" href="/assets/site-v154.css" as="style" />
+  <link rel="stylesheet" href="/assets/site-v154.css" />
 </head>
 <body>
   <div class="intro-overlay" id="introOverlay" aria-hidden="true">
@@ -2317,7 +2320,7 @@ function renderHTML(config, edge, cloud) {
   <main class="container">
     <header class="topbar">
       <div class="brand">
-        <img class="brand-logo" src="/assets/logo-mark.jpg" alt="Sky Glob" width="34" height="34">
+        <img class="brand-logo" src="/assets/logo-mark.jpg?v=2" alt="Sky Glob" width="34" height="34">
         <span class="brand-name"><span class="brand-sky">Sky Glob</span><span class="brand-hub">Edge Hub</span></span>
         <span class="brand-tag">${escapeHtml(config.brandTag)}</span>
       </div>
@@ -2381,7 +2384,7 @@ function renderHTML(config, edge, cloud) {
         <div class="fun-card fun-wide">星尘与光轨 · 都是路标</div>
       </div>
       <aside class="edge-card video-faded" aria-label="边缘节点状态">
-        <video class="edge-video" id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="/assets/hero-poster.jpg" aria-hidden="true">
+        <video class="edge-video" id="heroVideo" muted loop playsinline autoplay preload="auto" poster="/assets/hero-poster.jpg" aria-hidden="true">
           <source src="/assets/hero.mp4" type="video/mp4" />
         </video>
         <div class="edge-shade"></div>
@@ -2454,7 +2457,7 @@ function renderHTML(config, edge, cloud) {
     <footer>
       <div class="footer-grid">
         <div class="footer-brand">
-          <div class="footer-logo"><img class="footer-logo-img" src="/assets/logo-mark.jpg" alt="Sky Glob" width="40" height="40"> Sky Glob</div>
+          <div class="footer-logo"><img class="footer-logo-img" src="/assets/logo-mark.jpg?v=2" alt="Sky Glob" width="40" height="40"> Sky Glob</div>
           <p>${escapeHtml(config.footerNote)}</p>
           <a class="footer-bookmark" href="javascript:void(window.open('https://pbizk.com/?add_title='+encodeURIComponent(document.title)+'&add_url='+encodeURIComponent(location.href)))" title="把此链接拖到书签栏，在任意网页点击即可收藏到 Sky Glob">＋ 收藏到 Sky Glob</a>
         </div>
@@ -2733,7 +2736,7 @@ function renderHTML(config, edge, cloud) {
     let smartSort = loadJSON(STORAGE_KEYS.sortMode, true);
     let activeCategory = ${JSON.stringify(page ? page.cat : "全部")};
   </script>
-  <script src="/assets/app-v152.js"></script>
+  <script src="/assets/app-v154.js"></script>
 </body>
 </html>`;
 }

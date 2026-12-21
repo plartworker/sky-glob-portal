@@ -26,7 +26,7 @@ details p{margin:10px 0 2px}
 <h2>域名解析</h2><p><code>GET https://ip.pbizk.com/api/dns?name=pbizk.com</code></p>
 <h2>端口检测</h2><p><code>GET https://ip.pbizk.com/api/port?host=8.8.8.8&port=53</code></p>
 <p><a href="/">← 回到 Sky Glob IP</a></p></body></html>`;
-const VERSION = "1797859111";
+const VERSION = "1797861422";
 const HTML = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sky Glob IP · IP 地址查询 / 纯净度检测</title>
@@ -63,7 +63,7 @@ button:hover{background:#3d6d91}.ip{font-size:36px;font-weight:800;color:#23405c
 .aff a{background:#fff;border:1px solid #e2eaf2;border-radius:14px;padding:16px;color:#2c3e50;text-decoration:none}
 .aff a:hover{border-color:#bcd2e4}.aff b{display:flex;align-items:center;gap:8px;margin-bottom:4px;color:#23405c}.aff img{width:20px;height:20px;border-radius:5px}.aff span{color:#93a5b8;font-size:13px}
 footer a{text-decoration:none}
-footer{margin-top:36px;padding:0;border:none}
+footer{margin-top:14px;padding:0;border:none}
 .foot-card{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(238,246,251,.92));border:1px solid #dbe7f1;border-radius:24px;padding:34px 36px 24px;box-shadow:0 18px 44px rgba(35,64,92,.08);text-align:left}
 .foot-card::before{content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(74,127,165,.16),transparent 68%)}
 .foot-grid{position:relative;display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:28px}
@@ -519,7 +519,11 @@ var EN={"查询任意 IP":"Look up any IP","你的 IP 地址":"Your IP address",
 "风险较高 · 机房/代理特征明显":"Higher risk · datacenter/proxy traits","纯净 · 大概率家宽/正常出口":"Pure · likely residential","一般 · 机房或商用网络":"Average · datacenter/commercial",
 "高风险 · 代理/Tor 特征":"High risk · proxy/Tor traits",
 "未泄露":"No leak","无":"none","可达":"Reachable","不可达":"Unreachable","开放":"open","关闭/超时":"closed/timeout",
-"数据来源：Cloudflare 边缘 · ip.sb · 五大 DNS 黑名单，仅供参考 · © Sky Glob ·":"Data: Cloudflare edge · ip.sb · five DNS blacklists, for reference · © Sky Glob ·"};
+"IP 纯净度":"IP Purity","DNS 解析":"DNS Lookup","工具":"Tools","短链接":"Short Links","免费 API":"Free API",
+"导航台":"Portal","建站指南":"Guides","连载小说":"Novel",
+"轻、快、随处可达，跑在 Cloudflare 边缘。":"Light, fast, reachable anywhere — running on the Cloudflare edge.",
+"数据来源：Cloudflare 边缘 · ip.sb · 五大 DNS 黑名单，仅供参考 ·":"Data: Cloudflare edge · ip.sb · five DNS blacklists, for reference ·",
+"© 2026 Sky Glob · Logo 与品牌资产保留所有权利，未经许可不得使用":"© 2026 Sky Glob · Logo and brand assets, all rights reserved, no use without permission"};
 var langZh=true;
 function toggleLang(){langZh=!langZh;
 setTimeout(function(){if(window.__mapData&&window.__mapPoint)
@@ -528,7 +532,7 @@ if(document.getElementById("addrresult").innerHTML)nearbyAddr()},50);document.ge
 var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
 var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
 nodes.forEach(function(n){var t=n.textContent.trim();if(!t)return;
-if(t.indexOf("IP 查询")===0){if(!langZh){n.__zh=n.textContent;n.textContent="IP lookup · Purity · Leak checks \u00a0|\u00a0 "}else if(n.__zh)n.textContent=n.__zh;return}
+if(t.indexOf("IP 查询")===0){if(!langZh){n.__zh=n.textContent;n.textContent=(n.parentElement&&n.parentElement.className==="foot-tag")?"IP lookup · Purity · Leak checks":"IP lookup · Purity · Leak checks \u00a0|\u00a0 "}else if(n.__zh)n.textContent=n.__zh;return}
 if(!langZh&&EN[t]){n.__zh=n.textContent;n.textContent=n.textContent.replace(t,EN[t])}
 else if(!langZh){var orig=n.textContent,out=orig;
 Object.keys(EN).forEach(function(k){if(k.length>2&&out.indexOf(k)>=0)out=out.split(k).join(EN[k])});
@@ -543,6 +547,7 @@ var PH={"q":["输入 IP，如 8.8.8.8；多个用空格或逗号分隔","Enter I
 "phost":["IP 或域名，如 8.8.8.8","IP or domain, e.g. 8.8.8.8"],"pport":["端口，如 443","Port, e.g. 443"],"revgeo":["坐标反查：50.1049, 8.6295","Reverse geocode: 50.1049, 8.6295"]};
 Object.keys(PH).forEach(function(id){var el=document.getElementById(id);if(el)el.placeholder=langZh?PH[id][0]:PH[id][1]});
 if(lastData)rows(document.getElementById("grid"),lastData);
+var tc=document.getElementById("todaycount");if(tc&&window.__todayCount!=null)tc.textContent=langZh?("今日检测 "+window.__todayCount+" 次"):("Checked "+window.__todayCount+" times today");
 document.title=langZh?"Sky Glob IP · IP 地址查询 / 纯净度检测":"Sky Glob IP · IP Lookup / Purity Check"}
 function batchLookup(){var ips=document.getElementById("batch").value.split(/[\s,]+/).filter(Boolean).slice(0,10);
 var el=document.getElementById("batchresult");if(!ips.length){el.textContent="先输入 IP";return}
@@ -577,7 +582,7 @@ el.innerHTML=d.error?d.error:(!d.found?"未找到有效证书":('<div class="dns
 .catch(function(){el.textContent="检测失败"})}
 function presetPort(p){document.getElementById("pport").value=p;portCheck()}
 fetch("/api/stats").then(function(r){return r.json()}).then(function(d){
-document.getElementById("todaycount").textContent="今日检测 "+d.count+" 次"}).catch(function(){});
+window.__todayCount=d.count;document.getElementById("todaycount").textContent=langZh?("今日检测 "+d.count+" 次"):("Checked "+d.count+" times today")}).catch(function(){});
 function multiPing(){var el=document.getElementById("multiping");el.textContent="检测中…";
 var nodes=[["Cloudflare 边缘","https://speed.cloudflare.com/__down?bytes=0"],
 ["Google","https://www.google.com/generate_204"],["GitHub","https://github.com/favicon.ico"],
@@ -1043,6 +1048,13 @@ export default {
       "/tools/subnet": ["tools", "子网计算器", "免费子网计算器：输入 CIDR 计算网络地址、广播地址、子网掩码与可用 IP 数。", "tool-subnet"],
       "/tools/codec": ["tools", "Base64 编解码", "免费 Base64 / URL 编解码与时间戳转换工具。", "tool-codec"],
       "/tools/password": ["tools", "强密码生成器", "免费强密码与 UUID 生成器，浏览器本地生成不上传。", "tool-gen"] };
+    const isIpPath = /^\/[0-9]{1,3}(\.[0-9]{1,3}){3}$/.test(enPath);
+    if (enPath !== "/" && !toolPages[enPath] && !isIpPath) {
+      const nf = isEn
+        ? '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 · Sky Glob IP</title></head><body style="font-family:system-ui,sans-serif;background:#f2f7fb;color:#243044;text-align:center;padding:80px 20px"><h1 style="font-size:64px;margin:0">404</h1><p>Page not found.</p><p><a href="/en" style="color:#4a7fa5">Back to Sky Glob IP</a></p></body></html>'
+        : '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 · Sky Glob IP</title></head><body style="font-family:system-ui,sans-serif;background:#f2f7fb;color:#243044;text-align:center;padding:80px 20px"><h1 style="font-size:64px;margin:0">404</h1><p>页面不存在。</p><p><a href="/" style="color:#4a7fa5">返回 Sky Glob IP 首页</a></p></body></html>';
+      return new Response(nf, { status: 404, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+    }
     let html = HTML;
     if (toolPages[enPath]) {
       const [tab, title, desc, anchor] = toolPages[enPath];

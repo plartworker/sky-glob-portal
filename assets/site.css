@@ -2065,3 +2065,6 @@ html[data-mode="lite"] .lite-fun {
 .lite-fun .fun-date { font-size: 13px; letter-spacing: .3em; color: var(--text-sub); }
 .lite-fun .fun-time { font-size: 40px; font-weight: 200; letter-spacing: .08em; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 24px rgba(212,175,55,.45); }
 html[data-mode="lite"] .en-sub { margin-left: 120px; }
+.brand-logo{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none}
+.footer-logo{display:flex;align-items:center;gap:10px}
+.footer-logo-img{width:40px;height:40px;border-radius:50%;object-fit:cover}
