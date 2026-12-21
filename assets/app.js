@@ -1324,7 +1324,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 ;
   (function () {
     var DICT = [];
-    var DICT_VER = "v143";
+    var DICT_VER = "v152";
     var dictCache = {};
     function loadDict(l, cb) {
       if (l === "zh") { DICT = []; cb && cb(); return; }
@@ -1335,7 +1335,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       s.onerror = function () { cb && cb(); };
       document.head.appendChild(s);
     }
-    var LANGS = ["zh", "en", "ja", "ko", "fr", "de", "es", "it", "pt", "ru", "nl", "pl", "sv"];
+    var LANGS = ["zh", "en"];
     var stored = null;
     try { stored = localStorage.getItem("sky_glob_lang"); } catch (e) {}
     var lang = LANGS.indexOf(stored) >= 0 ? stored : "en";
@@ -1409,7 +1409,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (sel) sel.addEventListener("change", function () {
       if (document.documentElement.getAttribute("data-mode") === "lite") {
         sel.value = "zh"; lang = "zh"; apply();
-        if (window.skyToast) window.skyToast("星尘模式仅中文，星舰模式支持多语言", false);
+        if (window.skyToast) window.skyToast("星尘模式仅中文，星舰模式支持中英双语", false);
         return;
       }
       lang = sel.value;
@@ -1692,7 +1692,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var nSites = sitesCache ? sitesCache.length : 40;
     g.fillStyle = "rgba(255,255,255,0.78)";
     g.font = "500 30px system-ui, sans-serif";
-    g.fillText(nSites + " 精选站点 · 5 分类 · 11 套皮肤 · 13 种语言", 84, 512);
+    g.fillText(nSites + " 精选站点 · 5 分类 · 11 套皮肤 · 2 种语言", 84, 512);
     g.fillStyle = "#fcd34d";
     g.font = "700 34px ui-monospace, Menlo, monospace";
     g.fillText("pbizk.com", 84, 572);

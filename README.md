@@ -20,7 +20,7 @@ One click: Cloudflare clones this repo, provisions KV + D1, and asks for your ad
 - 47 curated sites in 5 categories (AI & Dev / Cloud & Domains / Network & Proxy / Utilities / Creative), with per-site detail pages and category landing pages
 - Command palette (Ctrl+K), search suggestions, bang commands (!gh / !yt / !bd…), pinyin-initial and fuzzy search
 - Quick-access Dock (heat-ranked + pinned), stars/heat/recent visits synced to KV
-- 11 skins + night auto-switch, 13 languages (English by default for new visitors)
+- 11 skins + night auto-switch, 2 languages (Chinese / English) (English by default for new visitors)
 - Toolbox drawer (QR code / password / timestamp / JSON / Base64 / color), Pomodoro, sticky note, share image
 - Domain-probe and Nezha node status, USD exchange rates, world clock, 3-day weather forecast
 - Original content: 11 site-building guides (zh/en) and a serialized novel (6 chapters), visitor analytics (source / country / device / UV), a deployment-service landing page; health patrol every 6 hours, sites unreachable 3 times in a row are auto-discarded with a Telegram alert

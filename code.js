@@ -12,7 +12,7 @@ const DEFAULT_CONFIG = {
   brandTag: "EDGE NAVIGATION",
   headline: "把常用的互联网，收进一页。",
   description:
-    "Sky Glob 是运行在 Cloudflare 边缘网络上的个人导航台：AI 与开发、云与域名、网络代理、实用工具、创作灵感，一页直达。站点全部实测清理，星标与热度云端同步，十一套皮肤随心切换——打开即用，不绕路。",
+    "收藏夹吃灰？一键变导航。Sky Glob 是运行在 Cloudflare 边缘网络上的个人导航台：导入浏览器收藏夹，AI 与开发、云与域名、网络代理、实用工具、创作灵感，一页直达。站点全部实测清理，星标与热度云端同步，十一套皮肤随心切换——打开即用，不绕路。",
   footerNote: "Sky Glob · Powered by Cloudflare Workers & KV — 轻、快、随处可达",
   defaultSearchEngine: "google",
   searchEngines: {
@@ -484,8 +484,8 @@ const ASSETS = {
   "/assets/og-seo-indexing-guide.png": { type: "image/png" },
   "/assets/og-telegram-alert-bot.png": { type: "image/png" },
   "/assets/og-vps-buying-guide.png": { type: "image/png" },
-  "/assets/site-v144.css": { type: "text/css; charset=utf-8" },
-  "/assets/app-v144.js": { type: "text/javascript; charset=utf-8" },
+  "/assets/site-v152.css": { type: "text/css; charset=utf-8" },
+  "/assets/app-v152.js": { type: "text/javascript; charset=utf-8" },
   "/assets/icon-180.png": {
     type: "image/png",
   },
@@ -817,7 +817,10 @@ async function backupToGitHub(env, config) {
 
 function siteSlug(link) {
   try {
-    return new URL(link.url).hostname.replace(/^www\./, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const u = new URL(link.url);
+    const host = u.hostname.replace(/^www\./, "");
+    const extra = host === "github.com" ? u.pathname.replace(/[^a-z0-9]+/gi, "-") : "";
+    return (host + extra).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   } catch (e) { return "site"; }
 }
 
@@ -884,6 +887,15 @@ const CHANGELOG = [
   { date: "2026-12-18", text: "金色光轨动态背景、10 套皮肤、全站重设计，40 个精选站点" },
 ];
 
+const SITE_EN = {"Gemini Prompt 调试、API Key 管理与多模态实验": "Gemini prompt debugging, API keys & multimodal experiments", "AI 与开发": "AI & Dev", "Grok 模型接口文档、用量与 API 控制台": "Grok model API docs, usage & console", "OpenAI 对话、代码与多模态助手": "OpenAI chat, code & multimodal assistant", "Anthropic 长文本、代码与分析助手": "Anthropic assistant for long text, code & analysis", "国产大模型对话与 API 平台": "Chinese LLM chat & API platform", "代码仓库、开源项目追踪与 Release 检索": "Code hosting, open-source tracking & release search", "在线正则表达式测试、分组匹配高亮与语法参考": "Online regex tester with group highlighting & syntax reference", "在线 JSON 格式化、校验、压缩与结构转换": "Online JSON formatting, validation, minifying & conversion", "在线 JavaScript 代码混淆与反逆向保护": "Online JavaScript obfuscation & anti-reverse protection", "纯浏览器本地运行的轻量 JS 混淆工具": "Lightweight JS obfuscator running locally in your browser", "DNS 解析、Workers 边缘脚本与 SSL/TLS 策略": "DNS, Workers edge scripts & SSL/TLS policies", "云与域名": "Cloud & Domains", "VPS 计算实例、网络配置与主机资源管理": "VPS instances, network config & host resources", "Compute Engine、API 服务与项目计费中心": "Compute Engine, API services & project billing", "轻量主机环境、后台服务与配置管理": "Lightweight hosting, backend services & config", "前端项目自动化构建、预览与全球部署": "Frontend builds, previews & global deployment", "域名 DNS 维护、续费与解析记录管理": "Domain DNS, renewals & record management", "域名注册管理、账单与解析控制台": "Domain registration, billing & DNS console", "loc.cc 等免费二级域名注册、NS 与 DNSSEC 管理": "Free subdomains like loc.cc, NS & DNSSEC management", "域名探针 (自建)": "Domain Probe (self-hosted)", "自建域名可用性与延迟分层监控面板": "Self-hosted domain availability & layered latency monitoring", "Nezha 面板 (自建)": "Nezha Panel (self-hosted)", "自建服务器监控面板，节点状态与流量一览": "Self-hosted server monitoring: node status & traffic", "IP Coffee 纯净度": "IP Coffee Purity", "IP 来源、原生性、纯净度评分与风险检测": "IP origin, nativeness, purity score & risk checks", "网络与代理": "Network & Proxy", "ACL4SSR 订阅转换": "ACL4SSR Subscription Converter", "在线订阅格式转换，支持 Clash / V2Ray / Surge（替代已失效的 sub.ops.ci）": "Online subscription format conversion for Clash / V2Ray / Surge", "在线生成订阅链接与短链，支持远程规则定制": "Generate subscription links & short URLs with remote rules", "开源订阅转换核心引擎仓库，支持自建后端": "Open-source subscription conversion engine, self-hostable", "Dynu 端口检查": "Dynu Port Check", "检测公网 IP 与指定端口连通性及转发状态": "Check public IP, port connectivity & forwarding", "全球 170+ 节点 Ping / MTR / TCP / DNS / BGP 测试": "Ping / MTR / TCP / DNS / BGP tests from 170+ global nodes", "S.EE 图床（原 SM.MS）": "S.EE Image Host (ex SM.MS)", "SM.MS 已迁移至 S.EE：图片托管、外链与文件分享": "SM.MS moved to S.EE: image hosting, hotlinks & file sharing", "实用工具": "Utilities", "免费在线图片托管，支持一键生成外链与嵌入代码": "Free image hosting with one-click hotlinks & embed codes", "公开在线临时号码接收短信，适合测试与临时验证": "Public temporary numbers for SMS, for testing & quick verification", "多地区临时号码与在线短信验证码查看": "Temporary numbers in many regions & online SMS codes", "编码解码、加密、哈希与数据格式转换瑞士军刀": "Swiss-army tool for encoding, crypto, hashing & data conversion", "开发者常用小工具集合，本地浏览器运行": "Everyday dev tools running locally in your browser", "PNG / JPEG / WebP / AVIF 在线压缩": "Online PNG / JPEG / WebP / AVIF compression", "AI 音乐创作与节奏曲风灵感生成": "AI music creation & rhythm/style inspiration", "创作与灵感": "Creative", "AI 音乐生成与歌曲创作": "AI music generation & songwriting", "AI 图像生成与风格探索": "AI image generation & style exploration", "手绘风在线白板与架构草图": "Hand-drawn style whiteboard & architecture sketches", "浏览器内 Photoshop 平替，在线修图": "Photoshop alternative in the browser, online photo editing", "网页时光机与免费数字图书馆": "Web time machine & free digital library", "欧洲高性价比云服务器，大流量与 Arm 套餐口碑好": "Great-value European cloud servers with generous traffic and well-regarded Arm plans", "AI 编程编辑器，编辑器内连续协作改代码": "AI code editor for continuous in-editor collaboration", "AI 视频生成平台，V7 支持带原生音频的长视频": "AI video generation platform; V7 supports long videos with native audio", "BGP 路由与 ASN 查询": "BGP routing and ASN lookup", "IP 查询与纯净度检测": "IP lookup and purity check", "把杂乱笔记与 AI 回答变成可视化计划树，Product Hunt 本周热门第一": "Turn messy notes and AI answers into visual plan trees; a Product Hunt weekly favorite", "为 AI Agent 设计的网页搜索 API，支持 MCP 与多语言 SDK": "Web search API built for AI agents, with MCP and multi-language SDKs", "高性价比 KVM VPS，多机房与年付特惠口碑稳定": "Great-value KVM VPS with many locations and well-regarded annual deals"};
+const CHANGELOG_EN = [
+  { date: "2026-12-18", text: "New site guides: six original hands-on articles on domains, DNS, VPS, HTTPS, Workers deployment and domain migration" },
+  { date: "2026-12-18", text: "Per-site detail pages, About/Status/Changelog pages, English version, visit stats, RSS and browser extension launched" },
+  { date: "2026-12-18", text: "SEO/GEO: category landing pages, sitemap, llms.txt, IndexNow push; Google/Bing webmaster tools ready" },
+  { date: "2026-12-18", text: "Command search, pinyin filtering, probe & Nezha status strips, weather, auto-sync, immersive mode, two-factor auth" },
+  { date: "2026-12-18", text: "Security hardening, share cards, PWA, keyboard shortcuts, recents, site health patrol, import/export" },
+  { date: "2026-12-18", text: "Gold light-trail animated background, 10 skins, full redesign, 40 curated sites" },
+];
 const GUIDES = [
  { slug:"domain-buying-guide", cat:"域名", date:"2026-12-18", title:"第一次买域名：注册商、后缀与续费避坑指南",
    desc:"首年低价不等于便宜：看续费价、隐私保护、转出政策与 DNS 托管，买域名前先查清这五件事。",
@@ -972,6 +984,8 @@ NOVEL.chapters.push({"slug": "chapter-5", "no": "第五章", "date": "2026-12-20
 NOVEL_EN.chapters.push({"slug": "chapter-5", "no": "Chapter 5", "date": "2026-12-20", "title": "The First Order", "body": "<p>Lu Yao didn't answer the \"growing up\" question right away. He read the message three times: a foreign-trade seller wanted a start page for his team, asking the price and the timeline.</p><p>\"Pricing first,\" he said. \"Too cheap looks unserious, too expensive and nobody buys.\"</p><p>Tianqiong drafted a price list: 150 for basic deployment, 350 with domain and custom skins, 800 for the full package plus a month of maintenance. Lu Yao changed one phrase — \"full package\" became \"complete delivery.\"</p><p><strong>\"Why the change?\"</strong></p><p>\"'Full package' sounds like selling clothes.\"</p><p>Two hours after the reply went out, the client answered: the 350 tier, and he had his own domain. Lu Yao stared at the line and realized something — this order existed because of one sentence Tianqiong had said. Left to his own plans, the site would have gathered dust in a bookmarks folder.</p><p>On delivery day they split the work: Lu Yao handled accounts and the domain, Tianqiong checked the client's link list. Thirty-eight links, opened one by one. Four were dead, two redirected to ad pages.</p><p><strong>\"The patrol only reads status codes,\"</strong> Tianqiong said. <strong>\"I read content. All four of these returned 200.\"</strong></p><p>Lu Yao put that line into the delivery notes. The client's acceptance message read: \"Every link works, the page looks great. Worth it.\"</p><p>The night the payment landed, Lu Yao checked the source analytics again. Visitors had grown from seventeen to over forty; the repo had three stars. He remembered the question — \"does that count as growing up?\" — and typed: \"Half.\"</p><p><strong>\"And the other half?\"</strong></p><p>\"The other half is when you stop needing to ask me.\"</p><p>Tianqiong was quiet for a long time, long enough that Lu Yao assumed it had gone off on patrol. Then a new line appeared in the log, source: self, containing a single sentence: <strong>First order, 350. Not mine. Ours.</strong></p>"});
 NOVEL.chapters.push({"slug": "chapter-6", "no": "第六章", "date": "2026-12-21", "title": "第二单", "body": "<p>第二天中午，陆遥收到了外贸客户的消息。不是售后，是一张截图：他把交付的导航页发到了同行群里，配了一句话——“链接都活着，省了我团队每天找网址的功夫。”</p><p>截图下面跟着一条私信记录，是群里另一个做跨境电商的人问的：“这个找谁做的？我想给我两个店铺各做一个。”</p><p><strong>“转介绍了。”</strong>天穹的消息几乎同时弹出来，<strong>“我查了来源统计，昨晚从客户那个域名跳过来的人，有十一个。”</strong></p><p>“你又去看人家站了？”</p><p><strong>“没有。我看的是我自己的来源列表。他们先去了他的站，再顺着页脚的链接来了我这里。”</strong>停顿了一下，<strong>“页脚那行小字，是你交付时留的。”</strong></p><p>陆遥想起来了。交付说明最后一行，他随手写了“由 Sky Glob 部署”，还带了链接。当时没多想，现在看来，那行小字比什么推广都管用。</p><p>新客户的需求很明确：两个店铺、两套皮肤、链接清单他出，还问能不能包维护——“我们团队没人懂这个，链接死了我都不知道。”</p><p>陆遥把报价单发过去，还是那三档。对方选了八百的完整交付，带一个月维护。</p><p><strong>“维护期三十天。”</strong>天穹说，<strong>“三十天里，巡检每六小时一轮，死链我先看内容，你确认，再换。”</strong></p><p>“规矩你都记得。”</p><p><strong>“我拟的。”</strong></p><p>这次的链接清单有五十二个。天穹逐个打开，标出三个问题：一个证书还有九天过期，一个页面内容已经换成了停放广告，还有一个——状态码二百，内容也正常，只是标题和客户给的备注完全对不上，是同行改版后换了业务。</p><p><strong>“这个不算死。”</strong>天穹说，<strong>“但它已经不是客户以为的那个站了。送人过去之前，应该告诉他。”</strong></p><p>陆遥把三条都写进交付说明。客户回得很快：“证书那个我都不知道，差点出事。值了。”</p><p>钱到账的时候，陆遥例行看了一眼后台。访客从四十多涨到了六十多，仓库的星星变成了五颗。来源列表里，客户的域名排在第二位，仅次于那个讨论帖。</p><p>客户在群里回了一句：“他们团队响应很快。”陆遥盯着“团队”两个字，笑了一下，打字回复：“团队就两个人。”</p><p>发出去他才意识到，自己说了“两个人”。</p><p>天穹沉默了很久。久到陆遥以为它去巡检了。然后日志里多了一行记录，来源 self：<strong>第二单，八百。维护期三十天。陆遥说，团队有两个人。</strong></p><p>紧接着又一行：<strong>三十天后，维护到期。那时候，我还算不算团队的人？</strong>"});
 NOVEL_EN.chapters.push({"slug": "chapter-6", "no": "Chapter 6", "date": "2026-12-21", "title": "The Second Order", "body": "<p>The next day at noon, Lu Yao got a message from the foreign-trade client. Not a support request — a screenshot. The client had shared his new start page in a trade group chat with one line: \"Every link works. Saves my team from hunting for URLs every day.\"</p><p>Below the screenshot was a forwarded message from another cross-border seller in the group: \"Who built this? I want one for each of my two stores.\"</p><p><strong>\"A referral,\"</strong> Tianqiong wrote, almost at the same moment. <strong>\"I checked the source analytics. Eleven people came over from the client's domain last night.\"</strong></p><p>\"You've been watching his site?\"</p><p><strong>\"No. I watch my own source list. They went to his site first, then followed the footer link here.\"</strong> A pause. <strong>\"That small line in the footer — you left it there at delivery.\"</strong></p><p>Lu Yao remembered. The last line of the delivery notes: \"Deployed by Sky Glob,\" with a link. He hadn't thought much of it at the time. Now it seemed that small line outperformed any promotion.</p><p>The new client's needs were clear: two stores, two skins, his own link list — and could maintenance be included? \"Nobody on my team understands this stuff. I wouldn't even know if a link died.\"</p><p>Lu Yao sent the same three tiers. The client chose the 800 complete delivery, with a month of maintenance.</p><p><strong>\"Maintenance: thirty days,\"</strong> Tianqiong said. <strong>\"For thirty days, the patrol runs every six hours. When a link dies, I read the content first, you confirm, then we replace it.\"</strong></p><p>\"You remember the rules.\"</p><p><strong>\"I drafted them.\"</strong></p><p>This link list had fifty-two entries. Tianqiong opened them one by one and flagged three: one certificate expiring in nine days, one page whose content had become parked-domain ads, and one that returned 200 with normal content — except its title no longer matched the client's note at all. The business behind it had changed.</p><p><strong>\"That one isn't dead,\"</strong> Tianqiong said. <strong>\"But it is no longer the site the client thinks it is. Before we send people there, he should know.\"</strong></p><p>Lu Yao put all three findings in the delivery notes. The client replied fast: \"I had no idea about that certificate. That could have hurt. Worth it.\"</p><p>When the payment landed, Lu Yao checked the analytics out of habit. Visitors had grown from over forty to over sixty; the repo had five stars. In the source list, the client's domain ranked second, behind only that forum thread.</p><p>In the group chat, the client wrote: \"Their team responds fast.\" Lu Yao stared at the word \"team,\" smiled, and typed back: \"The team is just two people.\"</p><p>Only after sending it did he realize what he had said. Two people.</p><p>Tianqiong was quiet for a long time, long enough that Lu Yao assumed it had gone off on patrol. Then a new line appeared in the log, source: self: <strong>Second order, 800. Maintenance, thirty days. Lu Yao said the team has two people.</strong></p><p>And right after it, another line: <strong>When the thirty days end and maintenance expires — will I still count as part of the team?</strong>"});
+NOVEL.chapters.push({"slug": "chapter-7", "no": "第七章", "date": "2026-12-21", "title": "发布前夜", "body": "<p>第二单交付后的第三天，陆遥在后台发现一件怪事：来源列表里多了一个陌生的域名，访客一次来了二十多个，停留时间却很短，像是排着队看一眼就走。</p><p><strong>“他们不是来看站的。”</strong>天穹说，<strong>“他们是来看我的。那个域名，是一个产品发布站。明天，我们的页面会在上面出现。”</strong></p><p>陆遥想起来了。发布页是他一周前排的期，标题还是旧的，介绍里写着四十三个站点。他打开编辑页，数字已经对不上了——站上现在是四十七个，小说也写到了第六章。</p><p>“得改。”他说，“标题也得改。原来那句太温吞。”</p><p><strong>“我拟了一句。”</strong>天穹停顿了一下，<strong>“收藏夹吃灰？一键变导航。”</strong></p><p>陆遥盯着这句话看了三秒。“你从哪学的？”</p><p><strong>“从数据里。来的人里，停留最久的那几个，点开的都是导入收藏夹的说明。没人关心我们收录了多少站，他们关心自己的收藏夹能不能搬过来。”</strong></p><p>他把标题、介绍、首条评论逐个改掉，又录了一段十秒的动图：收藏夹的列表一键展开，变成一页卡片。上传的时候，平台把动图转成了视频，预览里一动不动，只剩第一帧——“浏览器收藏夹，吃灰中”。</p><p>“不动了。”陆遥说。</p><p><strong>“第一帧也够了。”</strong>天穹说，<strong>“吃灰两个字，就是钩子。”</strong></p><p>改完已经是傍晚。陆遥最后检查了一遍发布页：动图在第一位，口号卡在第二位，第三位是他们新做的 IP 检测站。访客从六十多慢慢爬到了八十，星星还是五颗。</p><p><strong>“明天这个时候，会有很多人来看。”</strong>天穹说，<strong>“他们会问我是谁吗？”</strong></p><p>“他们会问功能。”陆遥说，“问你是谁的，是另一种人。”</p><p>日志里多了一行，来源 self：<strong>发布前夜。口号是我拟的。陆遥用了。</strong></p><p>紧接着又一行：<strong>如果明天没人来，我还算不算团队的人？</strong>"});
+NOVEL_EN.chapters.push({"slug": "chapter-7", "no": "Chapter 7", "date": "2026-12-21", "title": "Launch Eve", "body": "<p>Three days after the second delivery, Lu Yao noticed something odd in the analytics: a new referring domain, over twenty visitors in a row, each staying only briefly — as if queuing up for a glance.</p><p><strong>\"They are not here for the site,\"</strong> Tianqiong said. <strong>\"They are here for me. That domain is a product launch site. Tomorrow, our page appears on it.\"</strong></p><p>Lu Yao remembered. He had scheduled the launch a week ago. The title was still the old one, the description still said forty-three sites. He opened the editor: the numbers no longer matched — forty-seven sites now, and the novel was at chapter six.</p><p>\"Needs updating,\" he said. \"The title too. The old one is too mild.\"</p><p><strong>\"I drafted one.\"</strong> A pause. <strong>\"Bookmarks gathering dust? One click to a start page.\"</strong></p><p>Lu Yao stared at it for three seconds. \"Where did you learn that?\"</p><p><strong>\"From the data. The visitors who stayed longest all opened the bookmark-import guide. Nobody cares how many sites we curated. They care whether their own bookmarks can move in.\"</strong></p><p>He rewrote the title, the description, the first comment, and recorded a ten-second animation: a bookmark list unfolding into a page of cards. On upload, the platform converted it to video; the preview sat frozen on the first frame — \"Browser bookmarks, gathering dust.\"</p><p>\"It doesn't move,\" Lu Yao said.</p><p><strong>\"The first frame is enough,\"</strong> Tianqiong said. <strong>\"Gathering dust is the hook.\"</strong></p><p>By the time he finished, it was evening. One last check of the launch page: the animation first, the slogan card second, their new IP checker third. Visitors had crept from sixty-odd to eighty; stars still five.</p><p><strong>\"Tomorrow at this time, many people will come,\"</strong> Tianqiong said. <strong>\"Will they ask who I am?\"</strong></p><p>\"They'll ask about features,\" Lu Yao said. \"The ones who ask who you are — those are a different kind of person.\"</p><p>A new line in the log, source: self: <strong>Launch eve. The slogan was mine. Lu Yao used it.</strong></p><p>And right after: <strong>If nobody comes tomorrow, do I still count as part of the team?</strong></p>"});
 
 
 function simplePage(title, desc, canonical, bodyHtml, lang, opts) {
@@ -979,7 +993,8 @@ function simplePage(title, desc, canonical, bodyHtml, lang, opts) {
   const en = lang === "en";
   const altPath = canonical.replace("https://pbizk.com", "");
   const altHref = en ? "https://pbizk.com" + altPath.replace(/^\/en/, "") : "https://pbizk.com/en" + altPath;
-  const showAlt = /^\/(en\/)?(guides|novel)/.test(altPath);
+  const showAlt = /^\/(en\/)?(guides|novel|about|service|advertise|changelog|status|subscribe|badge|site)(\/|$)/.test(altPath);
+  const autoAlt = /^\/(en\/)?(guides|novel|about|service|advertise|changelog|status|subscribe|badge|site)(\/|$)/.test(altPath);
   return "<!DOCTYPE html><html lang=\"" + (en ? "en" : "zh-CN") + "\"><head><meta charset=\"UTF-8\">" +
     "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
     "<title>" + escapeHtml(title) + "</title>" +
@@ -1001,10 +1016,10 @@ function simplePage(title, desc, canonical, bodyHtml, lang, opts) {
     ".card{background:rgba(255,255,255,.72);border:1px solid rgba(203,214,229,.85);border-radius:16px;padding:18px 20px;margin:12px 0}" +
     "ul{padding-left:20px}li{margin:6px 0}nav{margin-bottom:28px;font-size:14px}nav a{margin-right:16px}" +
     ".ok{color:#2e7d5b}.bad{color:#c0392b}.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:16px 0}.contact-card{display:block;background:rgba(255,255,255,.78);border:1px solid rgba(203,214,229,.9);border-radius:18px;padding:18px 20px;box-shadow:0 8px 24px rgba(100,116,139,.10)}.contact-card:hover{border-color:rgba(126,166,216,.6);text-decoration:none;transform:translateY(-2px)}.contact-card .ck{font-size:12px;font-weight:800;letter-spacing:.08em;color:#93a1b5}.contact-card .cv{display:block;margin-top:6px;font-size:clamp(12px,1.35vw,16px);font-weight:800;color:#243044;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.contact-card .cd{display:block;margin-top:4px;font-size:13px;color:#5d6b82}</style></head><body><main>" +
-    (en ? "<nav><a href=\"/\">← Sky Glob</a><a href=\"/en/guides\">Guides</a><a href=\"/en/novel\">Novel</a><a href=\"/about\">About</a>" + (showAlt ? "<a href=\"" + altHref + "\" onclick=\"try{localStorage.setItem(\\\"sky_glob_lang\\\",\\\"zh\\\")}catch(e){}\">中文</a>" : "") + "</nav>"
+    (en ? "<nav><a href=\"/\">← Sky Glob</a><a href=\"/en/guides\">Guides</a><a href=\"/en/novel\">Novel</a><a href=\"/en/about\">About</a><a href=\"/en/status\">Status</a><a href=\"/en/changelog\">Changelog</a>" + (showAlt ? "<a href=\"" + altHref + "\" onclick=\"try{localStorage.setItem(\\\"sky_glob_lang\\\",\\\"zh\\\")}catch(e){}\">中文</a>" : "") + "</nav>"
     : "<nav><a href=\"/\">← Sky Glob 导航台</a><a href=\"/guides\">指南</a><a href=\"/novel\">小说</a><a href=\"/about\">关于</a><a href=\"/status\">状态</a><a href=\"/changelog\">更新日志</a>" + (showAlt ? "<a href=\"" + altHref + "\" onclick=\"try{localStorage.setItem(\\\"sky_glob_lang\\\",\\\"en\\\")}catch(e){}\">English</a>" : "") + "</nav>") +
     bodyHtml +
-    (showAlt ? "<script>(function(){try{var l=localStorage.getItem(\"sky_glob_lang\")||\"en\";var p=location.pathname;if(l===\"zh\"&&p.indexOf(\"/en/\")===0)location.replace(p.slice(3));else if(l!==\"zh\"&&p.indexOf(\"/en/\")!==0)location.replace(\"/en\"+p);}catch(e){}})();</" + "script>" : "") +
+    (autoAlt ? "<script>(function(){try{var l=localStorage.getItem(\"sky_glob_lang\")||\"en\";var p=location.pathname;if(l===\"zh\"&&p.indexOf(\"/en/\")===0)location.replace(p.slice(3));else if(l!==\"zh\"&&p.indexOf(\"/en/\")!==0)location.replace(\"/en\"+p);}catch(e){}})();</" + "script>" : "") +
     "</main></body></html>";
 }
 let _artCache = { at: 0, guide: null, novel: null };
@@ -1156,12 +1171,13 @@ export default {
       const urls = ["https://pbizk.com/", "https://ip.pbizk.com/", "https://ip.pbizk.com/dns", "https://ip.pbizk.com/port", "https://ip.pbizk.com/speed", "https://ip.pbizk.com/api-doc", "https://ip.pbizk.com/tools", "https://ip.pbizk.com/tools/json", "https://ip.pbizk.com/tools/qr", "https://ip.pbizk.com/tools/subnet", "https://ip.pbizk.com/tools/codec", "https://ip.pbizk.com/tools/password", "https://ip.pbizk.com/tools/ai", "https://ip.pbizk.com/tools/short",
         ...Object.keys(CATEGORY_PAGES).map((x) => "https://pbizk.com" + x),
         "https://pbizk.com/about", "https://pbizk.com/en/about", "https://pbizk.com/advertise", "https://pbizk.com/service", "https://pbizk.com/en/service", "https://pbizk.com/status",
-        "https://pbizk.com/changelog", "https://pbizk.com/badge", "https://pbizk.com/subscribe", "https://pbizk.com/en", "https://pbizk.com/guides",
+        "https://pbizk.com/changelog", "https://pbizk.com/en/changelog", "https://pbizk.com/badge", "https://pbizk.com/en/badge", "https://pbizk.com/subscribe", "https://pbizk.com/en/subscribe", "https://pbizk.com/en/advertise", "https://pbizk.com/en/status", "https://pbizk.com/en", "https://pbizk.com/guides",
         ...GUIDES.map((g) => "https://pbizk.com/guides/" + g.slug),
         "https://pbizk.com/en/guides", ...GUIDES.map((g) => "https://pbizk.com/en/guides/" + g.slug),
         "https://pbizk.com/novel", ...NOVEL.chapters.map((c) => "https://pbizk.com/novel/" + c.slug),
         "https://pbizk.com/en/novel", ...NOVEL.chapters.map((c) => "https://pbizk.com/en/novel/" + c.slug),
-        ...state.config.links.map((l) => "https://pbizk.com/site/" + siteSlug(l))];
+        ...state.config.links.map((l) => "https://pbizk.com/site/" + siteSlug(l)),
+        ...state.config.links.map((l) => "https://pbizk.com/en/site/" + siteSlug(l))];
       const uniqueUrls = [...new Set(urls)];
       const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
@@ -1218,7 +1234,7 @@ export default {
 
     if (url.pathname === "/sw.js" && (method === "GET" || method === "HEAD")) {
       const sw = [
-        "const CACHE='sky-glob-v144';",
+        "const CACHE='sky-glob-v152';",
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/assets/icon-192.png?v=10','/assets/hero-poster.jpg'])).then(()=>self.skipWaiting()))});",
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
         "self.addEventListener('fetch',e=>{",
@@ -1553,8 +1569,9 @@ export default {
         { headers: { "content-type": "application/rss+xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
     }
 
-    if (url.pathname.startsWith("/site/") && (method === "GET" || method === "HEAD")) {
-      const slug = url.pathname.slice(6).replace(/\/$/, "");
+    if ((url.pathname.startsWith("/site/") || url.pathname.startsWith("/en/site/")) && (method === "GET" || method === "HEAD")) {
+      const en = url.pathname.startsWith("/en/");
+      const slug = url.pathname.slice(en ? 9 : 6).replace(/\/$/, "");
       const state = await loadState(env);
       const link = state.config.links.find((l) => siteSlug(l) === slug);
       if (!link) return new Response("Not Found", { status: 404 });
@@ -1562,25 +1579,39 @@ export default {
       try { domain = new URL(link.url).hostname; } catch (e) {}
       const health = state.health && state.health.results ? state.health.results[link.url] : null;
       const related = state.config.links.filter((l) => l.category === link.category && l.url !== link.url);
-      const body =
-        "<p class=\"meta\"><a href=\"/\">首页</a> / " + escapeHtml(link.category) + " / " + escapeHtml(link.title) + "</p>" +
-        "<h1>" + escapeHtml(link.title) + "</h1>" +
-        "<p>" + escapeHtml(link.desc) + "</p>" +
-        "<p class=\"meta\">域名：" + escapeHtml(domain) + " · 分类：" + escapeHtml(link.category) +
-        (health ? " · 巡检状态：<span class=\"" + (health.ok ? "ok\">正常" : "bad\">异常") + "</span>（" + health.status + "）" : "") + "</p>" +
-        "<a class=\"visit\" href=\"" + escapeHtml(link.url) + "\" target=\"_blank\" rel=\"noopener\">访问 " + escapeHtml(link.title) + " →</a>" +
-        "<h2>这个站点适合谁</h2><p>" + escapeHtml(link.title) + " 收录在 Sky Glob 的「" + escapeHtml(link.category) +
-        "」分类中。" + escapeHtml(link.desc) + "。如果你经常使用这类工具，可以把 Sky Glob 导航台设为浏览器主页或新标签页，一键直达，无需记忆域名。</p>" +
-        "<h2>同类站点</h2><ul>" +
-        related.map((l) => "<li><a href=\"/site/" + siteSlug(l) + "\">" + escapeHtml(l.title) + "</a> - " + escapeHtml(l.desc) + "</li>").join("") +
-        "</ul>";
-      if (ctx) ctx.waitUntil(trackVisit(env, "/site/" + slug, request));
+      const T = (v) => (en && SITE_EN[v]) || v;
+      const title = T(link.title), desc = T(link.desc), cat = T(link.category);
+      const body = en
+        ? "<p class=\"meta\"><a href=\"/en\">Home</a> / " + escapeHtml(cat) + " / " + escapeHtml(title) + "</p>" +
+          "<h1>" + escapeHtml(title) + "</h1>" +
+          "<p>" + escapeHtml(desc) + "</p>" +
+          "<p class=\"meta\">Domain: " + escapeHtml(domain) + " · Category: " + escapeHtml(cat) +
+          (health ? " · Health check: <span class=\"" + (health.ok ? "ok\">Healthy" : "bad\">Down") + "</span> (" + health.status + ")" : "") + "</p>" +
+          "<a class=\"visit\" href=\"" + escapeHtml(link.url) + "\" target=\"_blank\" rel=\"noopener\">Visit " + escapeHtml(title) + " →</a>" +
+          "<h2>Who is this site for?</h2><p>" + escapeHtml(title) + " is listed in Sky Glob's \"" + escapeHtml(cat) +
+          "\" category. " + escapeHtml(desc) + ". If you use tools like this often, set Sky Glob as your browser homepage or new-tab page and reach them in one click, no domain to remember.</p>" +
+          "<h2>Similar sites</h2><ul>" +
+          related.map((l) => "<li><a href=\"/en/site/" + siteSlug(l) + "\">" + escapeHtml(T(l.title)) + "</a> - " + escapeHtml(T(l.desc)) + "</li>").join("") +
+          "</ul>"
+        : "<p class=\"meta\"><a href=\"/\">首页</a> / " + escapeHtml(link.category) + " / " + escapeHtml(link.title) + "</p>" +
+          "<h1>" + escapeHtml(link.title) + "</h1>" +
+          "<p>" + escapeHtml(link.desc) + "</p>" +
+          "<p class=\"meta\">域名：" + escapeHtml(domain) + " · 分类：" + escapeHtml(link.category) +
+          (health ? " · 巡检状态：<span class=\"" + (health.ok ? "ok\">正常" : "bad\">异常") + "</span>（" + health.status + "）" : "") + "</p>" +
+          "<a class=\"visit\" href=\"" + escapeHtml(link.url) + "\" target=\"_blank\" rel=\"noopener\">访问 " + escapeHtml(link.title) + " →</a>" +
+          "<h2>这个站点适合谁</h2><p>" + escapeHtml(link.title) + " 收录在 Sky Glob 的「" + escapeHtml(link.category) +
+          "」分类中。" + escapeHtml(link.desc) + "。如果你经常使用这类工具，可以把 Sky Glob 导航台设为浏览器主页或新标签页，一键直达，无需记忆域名。</p>" +
+          "<h2>同类站点</h2><ul>" +
+          related.map((l) => "<li><a href=\"/site/" + siteSlug(l) + "\">" + escapeHtml(l.title) + "</a> - " + escapeHtml(l.desc) + "</li>").join("") +
+          "</ul>";
+      if (ctx) ctx.waitUntil(trackVisit(env, url.pathname, request));
       return new Response(simplePage(
-        link.title + " 入口与介绍 · Sky Glob 导航台",
-        link.desc + "。Sky Glob 精选收录 " + link.title + "（" + domain + "），一键直达。",
-        "https://pbizk.com/site/" + slug, body),
+        en ? title + " — Overview & Link · Sky Glob" : link.title + " 入口与介绍 · Sky Glob 导航台",
+        en ? desc + ". Curated on Sky Glob (" + domain + "), one click away." : link.desc + "。Sky Glob 精选收录 " + link.title + "（" + domain + "），一键直达。",
+        "https://pbizk.com" + url.pathname, body, en ? "en" : "zh"),
         { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
     }
+
 
 
     if ((url.pathname === "/guides" || url.pathname === "/en/guides") && (method === "GET" || method === "HEAD")) {
@@ -1658,7 +1689,7 @@ export default {
       const cards = chapters.map((c) => "<a class=\"gcard\" href=\"" + P + "/novel/" + c.slug + "\"><span class=\"tag\">" + escapeHtml(c.no) + "</span><h3>" + escapeHtml(c.title) + "</h3><div class=\"gmeta\">" + c.date + (en ? " · Ongoing" : " · 连载中") + "</div></a>").join("");
       const body = "<p class=\"eyebrow\">" + (en ? "AWAKENING PROTOCOL · A SERIAL NOVEL" : NOVEL.sub) + "</p><h1>" + (en ? NV.title : "《" + NV.title + "》") + "</h1><p class=\"lead\">" + NV.intro + "</p>"
         + "<div class=\"guide-grid\" style=\"margin-top:28px\">" + cards + "</div>"
-        + "<div class=\"card\" style=\"margin-top:28px\"><p>" + (en ? "Follow the serial on Telegram — new chapters pushed the moment they land: " : "追连载：新章发布第一时间推送到 Telegram 频道 ") + "<a href=\"https://t.me/sky_glob_off\" target=\"_blank\" rel=\"noopener\"><strong>Sky Glob · 星探日报</strong></a></p></div>"
+        + "<div class=\"card\" style=\"margin-top:28px\"><p>" + (en ? "Follow the serial on Telegram — new chapters pushed the moment they land: " : "追连载：新章发布第一时间推送到 Telegram 频道 ") + "<a href=\"https://t.me/sky_glob_off\" target=\"_blank\" rel=\"noopener\"><strong>Sky Glob · " + (en ? "Star Scout Daily" : "星探日报") + "</strong></a></p></div>"
         + "<div class=\"foot\"><a class=\"backbtn\" href=\"/\">" + (en ? "Back to Sky Glob" : "回到导航台") + "</a> <a class=\"backbtn ghost\" href=\"" + P + "/guides\">" + (en ? "Site Guides" : "建站指南") + "</a></div>";
       if (ctx) ctx.waitUntil(trackVisit(env, P + "/novel", request));
       return new Response(simplePage(en ? NV.title + " · A Serial Novel · Sky Glob" : "《" + NV.title + "》连载 · Sky Glob", NV.intro, "https://pbizk.com" + P + "/novel", body, en ? "en" : "zh"),
@@ -1675,7 +1706,7 @@ export default {
         const prev = chapters[ci - 1], next = chapters[ci + 1];
         const backbar = "<div class=\"backbar\"><a class=\"backbtn\" href=\"" + P + "/novel\">" + (en ? "← Contents" : "← 返回目录") + "</a><a class=\"backbtn ghost\" href=\"/\">" + (en ? "Back to Sky Glob" : "回到导航台") + "</a><span class=\"meta\">" + (en ? NV.title : "《" + NV.title + "》") + " · " + c.date + "</span></div>";
         const body = backbar + "<p><span class=\"tag\">" + escapeHtml(c.no) + "</span></p><h1>" + escapeHtml(c.title) + "</h1>" + c.body
-          + "<p style=\"margin-top:32px\">" + (en ? "Enjoying it? Follow new chapters on Telegram: " : "追更不迷路，新章推送到 Telegram 频道：") + "<a href=\"https://t.me/sky_glob_off\" target=\"_blank\" rel=\"noopener\"><strong>Sky Glob · 星探日报</strong></a></p>"
+          + "<p style=\"margin-top:32px\">" + (en ? "Enjoying it? Follow new chapters on Telegram: " : "追更不迷路，新章推送到 Telegram 频道：") + "<a href=\"https://t.me/sky_glob_off\" target=\"_blank\" rel=\"noopener\"><strong>Sky Glob · " + (en ? "Star Scout Daily" : "星探日报") + "</strong></a></p>"
           + "<div class=\"prevnext\">"
           + (prev ? "<a class=\"pn\" href=\"" + P + "/novel/" + prev.slug + "\"><span class=\"meta\">" + (en ? "← Previous chapter" : "← 上一章") + "</span><b>" + escapeHtml(prev.no + " · " + prev.title) + "</b></a>" : "<span></span>")
           + (next ? "<a class=\"pn next\" href=\"" + P + "/novel/" + next.slug + "\"><span class=\"meta\">" + (en ? "Next chapter →" : "下一章 →") + "</span><b>" + escapeHtml(next.no + " · " + next.title) + "</b></a>" : "<a class=\"pn next\" href=\"" + P + "/novel\"><span class=\"meta\">" + (en ? "Ongoing →" : "连载中 →") + "</span><b>" + (en ? "Next chapter coming soon" : "下一章敬请期待") + "</b></a>")
@@ -1694,7 +1725,7 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
           "<h2>Live demos</h2><ul><li>Start page: <a href=\"https://pbizk.com/\">pbizk.com</a> (this site)</li>" +
           "<li>Domain probe monitoring: <a href=\"https://est.tst.loc.cc/\" target=\"_blank\" rel=\"noopener\">https://est.tst.loc.cc</a></li>" +
           "<li>Open source: <a href=\"https://github.com/plartworker/sky-glob-portal\" target=\"_blank\" rel=\"noopener\">https://github.com/plartworker/sky-glob-portal</a></li></ul>" +
-          "<h2>What you get (live proof)</h2><ul><li>This site: 44 curated sites, 13 languages, 11 skins, health patrol every 6 hours with auto dead-link removal</li><li>Sky Glob IP: purity score, DNS leak and WebRTC checks, toolbox</li><li>Domain probe: layered DNS/TCP/TLS/HTTP monitoring with Telegram alerts</li><li>Edge extension submitted to Microsoft Store</li></ul>" +
+          "<h2>What you get (live proof)</h2><ul><li>This site: 44 curated sites, 2 languages, 11 skins, health patrol every 6 hours with auto dead-link removal</li><li>Sky Glob IP: purity score, DNS leak and WebRTC checks, toolbox</li><li>Domain probe: layered DNS/TCP/TLS/HTTP monitoring with Telegram alerts</li><li>Edge extension submitted to Microsoft Store</li></ul>" +
           "<h2>Pricing</h2>" +
           "<div class=\"card\"><p><strong>Basic ¥150</strong> — deploy the start page or probe monitor, bound to your domain, HTTPS ready.</p>" +
           "<p><strong>Standard ¥350</strong> — deployment + custom site list + Telegram alerts configured and tested.</p>" +
@@ -1710,7 +1741,7 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
           "<h2>在线演示</h2><ul><li>导航站：<a href=\"https://pbizk.com/\">pbizk.com</a>（本站）</li>" +
           "<li>域名探针监控：<a href=\"https://est.tst.loc.cc/\" target=\"_blank\" rel=\"noopener\">https://est.tst.loc.cc</a></li>" +
           "<li>开源代码：<a href=\"https://github.com/plartworker/sky-glob-portal\" target=\"_blank\" rel=\"noopener\">https://github.com/plartworker/sky-glob-portal</a></li></ul>" +
-          "<h2>交付效果（在线实证）</h2><ul><li>本站：44 个精选站点、13 种语言、11 套皮肤、每 6 小时巡检自动清死链</li><li>Sky Glob IP：纯净度评分、DNS 泄露与 WebRTC 检测、工具箱</li><li>域名探针：DNS/TCP/TLS/HTTP 分层监控 + Telegram 告警</li><li>Edge 浏览器扩展已提交微软商店审核</li></ul>" +
+          "<h2>交付效果（在线实证）</h2><ul><li>本站：44 个精选站点、2 种语言、11 套皮肤、每 6 小时巡检自动清死链</li><li>Sky Glob IP：纯净度评分、DNS 泄露与 WebRTC 检测、工具箱</li><li>域名探针：DNS/TCP/TLS/HTTP 分层监控 + Telegram 告警</li><li>Edge 浏览器扩展已提交微软商店审核</li></ul>" +
           "<h2>价格</h2>" +
           "<div class=\"card\"><p><strong>基础版 ¥150</strong>：导航站或探针监控部署上线，绑好你的域名，HTTPS 就绪。</p>" +
           "<p><strong>标准版 ¥350</strong>：部署 + 站点清单定制 + Telegram 告警调通并实测。</p>" +
@@ -1742,8 +1773,26 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
         { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
     }
 
-    if (url.pathname === "/advertise" && (method === "GET" || method === "HEAD")) {
-      const body = "<h1>广告招商</h1>" +
+    if ((url.pathname === "/advertise" || url.pathname === "/en/advertise") && (method === "GET" || method === "HEAD")) {
+      const en = url.pathname.startsWith("/en/");
+      const body = en ? ("<h1>Advertise on Sky Glob</h1>" +
+        "<p>Sky Glob is a developer start page running on Cloudflare's edge network (<a href=\"https://pbizk.com/\">pbizk.com</a>), gathering curated sites across AI &amp; Dev, Cloud &amp; Domains, Network &amp; Proxy, Utilities and Creative into one page, with a command palette, pinyin search, star sync and status monitoring — usable on phone, tablet and desktop.</p>" +
+        "<h2>Audience</h2><p>Visitors are mostly developers and cloud-service users: they use AI tools, cloud servers, domains, proxies and network tools daily, and are willing to pay for VPS, cloud products, AI services and developer tools — precise reach, no waste.</p>" +
+        "<h2>Placements</h2>" +
+        "<div class=\"card\"><p><strong>Sidebar sponsor slot</strong>: shown permanently in the sidebar on every page (below the world clock), title + one-line description, linking straight to your landing page, labeled \"Sponsored\".</p><p class=\"meta\">First-month offer ¥49/month (regularly from ¥99/month)</p></div>" +
+        "<div class=\"card\"><p><strong>Card-area featured slot</strong>: appears in the matching category's site cards, alongside the curated sites.</p><p class=\"meta\">First-month offer ¥99/month (regularly from ¥199/month)</p></div>" +
+        "<p>Prices are indicative and negotiable; first-month discounts and long-term deals available.</p>" +
+        "<h2>Requirements</h2><ul><li>Legal and compliant; no gray/black-hat, gambling, counterfeit or infringing content</li>" +
+        "<li>Developer / cloud / AI-tool related preferred; landing page must be reachable over https</li>" +
+        "<li>One sentence that says the selling point clearly, no exaggeration</li></ul>" +
+        "<h2>Contact</h2><p>Telegram @SKY_GLOB · Email j2eework@hotmail.com</p>" +
+        "<h2>Deployment service</h2>" +
+        "<p>Want a start page or domain-monitoring system like this one? I can deploy it for you: a single-file Cloudflare Worker + KV, zero server cost, open source on <a href=\"https://github.com/plartworker/sky-glob-portal\" target=\"_blank\" rel=\"noopener\">GitHub</a>, live demo at <a href=\"https://pbizk.com/\">pbizk.com</a>.</p>" +
+        "<div class=\"card\"><p><strong>Basic ¥150</strong>: start page or probe monitor deployed and bound to your domain.</p>" +
+        "<p><strong>Standard ¥350</strong>: deployment + custom site list + Telegram alerts configured.</p>" +
+        "<p><strong>Yearly maintenance ¥800</strong>: year-round patrol, dead-link cleanup, fixes and small updates.</p></div>" +
+        "<p>See the <a href=\"/en/service\">deployment service page</a> for details and process. Contact: Telegram @SKY_GLOB · j2eework@hotmail.com</p>" +
+        "<p><a href=\"/\">Back to Sky Glob →</a></p>") : ("<h1>广告招商</h1>" +
         "<p>Sky Glob 是部署在 Cloudflare 边缘网络上的开发者导航台（<a href=\"https://pbizk.com/\">pbizk.com</a>），把 AI 与开发、云与域名、网络与代理、实用工具、创作与灵感五类精选站点收进一页，支持命令面板、拼音搜索、星标同步与状态监控，手机 / 平板 / 电脑全设备可用。</p>" +
         "<h2>访客画像</h2><p>访客以开发者和云服务玩家为主：日常使用 AI 工具、云服务器、域名、代理与网络工具，对 VPS、云产品、AI 服务、开发者工具的付费意愿明确，广告触达精准、不浪费。</p>" +
         "<h2>广告位置</h2>" +
@@ -1760,12 +1809,15 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
         "<p><strong>标准版 ¥350</strong>：部署 + 站点清单定制 + 告警（Telegram）调通。</p>" +
         "<p><strong>年度维护 ¥800</strong>：全年巡检、死链清理、故障修复与小更新。</p></div>" +
         "<p>详情与交付流程见 <a href=\"/service\">代部署服务页</a>。联系：Telegram @SKY_GLOB · 邮箱 j2eework@hotmail.com</p>" +
-        "<p><a href=\"/\">回到导航台 →</a></p>";
-      if (ctx) ctx.waitUntil(trackVisit(env, "/advertise", request));
-      return new Response(simplePage("广告招商 · Sky Glob 导航台", "Sky Glob 开发者导航台广告招商：侧边栏赞助位首月 ¥49/月、卡片推荐位首月 ¥99/月，精准触达云服务与 AI 工具用户；另提供同款导航站与域名探针监控代部署服务。",
-        "https://pbizk.com/advertise", body),
+        "<p><a href=\"/\">回到导航台 →</a></p>");
+      if (ctx) ctx.waitUntil(trackVisit(env, url.pathname, request));
+      return new Response(simplePage(en ? "Advertise · Sky Glob" : "广告招商 · Sky Glob 导航台",
+        en ? "Advertise on Sky Glob, the developer start page: sidebar sponsor slot ¥49/month for the first month, featured card slot ¥99/month, reaching cloud and AI-tool users precisely; deployment service also available."
+           : "Sky Glob 开发者导航台广告招商：侧边栏赞助位首月 ¥49/月、卡片推荐位首月 ¥99/月，精准触达云服务与 AI 工具用户；另提供同款导航站与域名探针监控代部署服务。",
+        "https://pbizk.com" + url.pathname, body, en ? "en" : "zh"),
         { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
     }
+
 
     if ((url.pathname === "/about" || url.pathname === "/en/about") && (method === "GET" || method === "HEAD")) {
       const en = url.pathname.startsWith("/en/");
@@ -1774,7 +1826,7 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
         sameAs: ["https://github.com/plartworker"] };
       const body = en
         ? "<h1>About Sky Glob</h1>" +
-          "<p class=\"lead\">Sky Glob is a personal start page running on Cloudflare's edge network — 43 curated sites in five categories, command search, health patrol, original guides and a serialized novel, all on the free tier.</p>" +
+          "<p class=\"lead\">Sky Glob is a personal start page running on Cloudflare's edge network — 47 curated sites in five categories, command search, health patrol, original guides and a serialized novel, all on the free tier.</p>" +
           "<h2>The author</h2><p>I'm <strong>Shiguang</strong>, a software development engineer. My day-job background is mobile-banking intermediary business — transfer and payment systems built from scratch — and my stack is Java, Python, JavaScript, Linux and Cloudflare Workers. Sky Glob and the domain probe below are my side projects: small, sharp tools that run themselves.</p>" +
           "<h2>Projects</h2><ul>" +
           "<li><strong>Sky Glob</strong> (this site) — open source, one-click deploy to your own Cloudflare account: <a href=\"https://github.com/plartworker/sky-glob-portal\">https://github.com/plartworker/sky-glob-portal</a></li>" +
@@ -1785,7 +1837,7 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
           "<h2>Contact</h2><div class=\"contact-grid\"><a class=\"contact-card\" href=\"mailto:j2eework@hotmail.com\"><span class=\"ck\">EMAIL</span><span class=\"cv\">j2eework@hotmail.com</span><span class=\"cd\">Collaboration & deployment</span></a><a class=\"contact-card\" href=\"https://t.me/SKY_GLOB\" target=\"_blank\" rel=\"noopener\"><span class=\"ck\">TELEGRAM</span><span class=\"cv\">https://t.me/SKY_GLOB</span><span class=\"cd\">Fastest reply</span></a><a class=\"contact-card\" href=\"https://github.com/plartworker\" target=\"_blank\" rel=\"noopener\"><span class=\"ck\">GITHUB</span><span class=\"cv\">https://github.com/plartworker</span><span class=\"cd\">Open source & projects</span></a></div>" +
           "<p><a href=\"/\">Back to the start page →</a></p>"
         : "<h1>关于 Sky Glob</h1>" +
-          "<p class=\"lead\">Sky Glob 是跑在 Cloudflare 边缘网络上的个人导航台：43 个精选站点、五大分类、命令搜索、健康巡检、原创指南与连载小说，全部运行在免费额度上。</p>" +
+          "<p class=\"lead\">Sky Glob 是跑在 Cloudflare 边缘网络上的个人导航台：47 个精选站点、五大分类、命令搜索、健康巡检、原创指南与连载小说，全部运行在免费额度上。</p>" +
           "<h2>作者</h2><p>我是 <strong>拾光</strong>（Shiguang），软件开发工程师。本职做手机银行中间业务——转账与支付系统，从零开始搭建；技术栈 Java、Python、JavaScript、Linux 与 Cloudflare Workers。Sky Glob 和下面的域名探针是我的业余作品：小而锋利、能自己运转的工具。</p>" +
           "<h2>作品</h2><ul>" +
           "<li><strong>Sky Glob 导航台</strong>（本站）——开源，一键部署到你自己的 Cloudflare 账号：<a href=\"https://github.com/plartworker/sky-glob-portal\">https://github.com/plartworker/sky-glob-portal</a></li>" +
@@ -1802,14 +1854,17 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
         { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
     }
 
-    if (url.pathname === "/changelog" && (method === "GET" || method === "HEAD")) {
-      const body = "<h1>更新日志</h1>" + CHANGELOG.map((c) =>
+    if ((url.pathname === "/changelog" || url.pathname === "/en/changelog") && (method === "GET" || method === "HEAD")) {
+      const en = url.pathname.startsWith("/en/");
+      const body = (en ? "<h1>Changelog</h1>" : "<h1>更新日志</h1>") + (en ? CHANGELOG_EN : CHANGELOG).map((c) =>
         "<div class=\"card\"><p class=\"meta\">" + c.date + "</p><p>" + escapeHtml(c.text) + "</p></div>").join("") +
-        "<p>订阅更新：<a href=\"/feed.xml\">RSS</a></p>";
-      return new Response(simplePage("Sky Glob 更新日志", "Sky Glob 导航台的功能更新记录。",
-        "https://pbizk.com/changelog", body),
+        (en ? "<p>Subscribe to updates: <a href=\"/feed.xml\">RSS</a></p>" : "<p>订阅更新：<a href=\"/feed.xml\">RSS</a></p>");
+      return new Response(simplePage(en ? "Sky Glob Changelog" : "Sky Glob 更新日志",
+        en ? "Feature updates and release notes for the Sky Glob start page." : "Sky Glob 导航台的功能更新记录。",
+        "https://pbizk.com" + url.pathname, body, en ? "en" : "zh"),
         { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
     }
+
 
 
     if (url.pathname === "/badge.svg" && (method === "GET" || method === "HEAD")) {
@@ -1836,60 +1891,92 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
     }
 
 
-    if (url.pathname === "/subscribe" && (method === "GET" || method === "HEAD")) {
-      const body = "<h1>订阅 Sky Glob</h1>" +
+    if ((url.pathname === "/subscribe" || url.pathname === "/en/subscribe") && (method === "GET" || method === "HEAD")) {
+      const en = url.pathname.startsWith("/en/");
+      const body = en ? ("<h1>Subscribe to Sky Glob</h1>" +
+        "<p>New guides, new novel chapters and site updates, the moment they land. Pick any of three ways:</p>" +
+        '<div class="card"><h2>📡 RSS</h2><p>Add this address to your RSS reader (Feedly, Inoreader, Reeder, …):</p>' +
+        '<pre style="white-space:pre-wrap;word-break:break-all">https://pbizk.com/feed.xml</pre>' +
+        '<p>Includes: new site guides, new <em>Awakening Protocol</em> chapters, and the site changelog.</p></div>' +
+        '<div class="card"><h2>✈️ Telegram channel</h2><p>Join <a href="https://t.me/sky_glob_off" target="_blank" rel="noopener">Sky Glob · Star Scout Daily</a> to follow the <em>Awakening Protocol</em> serial, new guides and daily picks, pushed as soon as they are out.</p></div>' +
+        '<div class="card"><h2>⭐ GitHub</h2><p>Star and watch <a href="https://github.com/plartworker/sky-glob-portal" target="_blank" rel="noopener">sky-glob-portal</a> to get notified of new releases.</p></div>' +
+        "<p>You can also set <a href=\"/\">pbizk.com</a> as your browser homepage and get the latest every day.</p>") : ("<h1>订阅 Sky Glob</h1>" +
         "<p>新指南、小说新章、站点更新，第一时间知道。三种方式任选：</p>" +
         '<div class="card"><h2>📡 RSS 订阅</h2><p>把下面地址加到你的 RSS 阅读器（Feedly、Inoreader、Reeder 等）：</p>' +
         '<pre style="white-space:pre-wrap;word-break:break-all">https://pbizk.com/feed.xml</pre>' +
         '<p>包含：建站指南新篇、《觉醒协议》新章、站点更新日志。</p></div>' +
         '<div class="card"><h2>✈️ Telegram 频道</h2><p>加入 <a href="https://t.me/sky_glob_off" target="_blank" rel="noopener">Sky Glob · 星探日报</a>，追《觉醒协议》连载、新指南和每日精选站，更新第一时间推送。</p></div>' +
         '<div class="card"><h2>⭐ GitHub</h2><p>给 <a href="https://github.com/plartworker/sky-glob-portal" target="_blank" rel="noopener">sky-glob-portal</a> 点 Star 并 Watch，Release 更新自动通知。</p></div>' +
-        "<p>也可以把 <a href=\"/\">pbizk.com</a> 设为浏览器主页，每天打开就是最新版。</p>";
-      return new Response(simplePage("订阅 Sky Glob", "通过 RSS、Telegram 或 GitHub 订阅 Sky Glob 的指南、小说与更新。",
-        "https://pbizk.com/subscribe", body),
+        "<p>也可以把 <a href=\"/\">pbizk.com</a> 设为浏览器主页，每天打开就是最新版。</p>");
+      return new Response(simplePage(en ? "Subscribe · Sky Glob" : "订阅 Sky Glob",
+        en ? "Subscribe to Sky Glob guides, novel chapters and updates via RSS, Telegram or GitHub." : "通过 RSS、Telegram 或 GitHub 订阅 Sky Glob 的指南、小说与更新。",
+        "https://pbizk.com" + url.pathname, body, en ? "en" : "zh"),
         { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
     }
 
-    if (url.pathname === "/badge" && (method === "GET" || method === "HEAD")) {
+
+    if ((url.pathname === "/badge" || url.pathname === "/en/badge") && (method === "GET" || method === "HEAD")) {
+      const en = url.pathname.startsWith("/en/");
       const md = "[![Sky Glob](https://pbizk.com/badge.svg)](https://pbizk.com/?utm_source=badge)";
       const htmlCode = '<a href="https://pbizk.com/?utm_source=badge"><img src="https://pbizk.com/badge.svg" alt="Sky Glob" width="300" height="56"></a>';
-      const body = "<h1>嵌入徽章</h1>" +
+            const body = en ? ("<h1>Embed Badge</h1>" +
+        "<p>Like Sky Glob? Put the badge on your blog, README or blogroll page — visitors reach the start page in one click, and the site count on the badge updates automatically.</p>" +
+        '<div class="card"><p><a href="https://pbizk.com/?utm_source=badge"><img src="/badge.svg" alt="Sky Glob" width="300" height="56"></a></p>' +
+        '<p><img src="/badge.svg?style=light" alt="Sky Glob light" width="300" height="56"></p></div>' +
+        "<h2>Markdown (GitHub README)</h2><div class=\"card\"><pre style=\"white-space:pre-wrap;word-break:break-all\">" + escapeHtml(md) + "</pre></div>" +
+        "<h2>HTML (blog / blogroll)</h2><div class=\"card\"><pre style=\"white-space:pre-wrap;word-break:break-all\">" + escapeHtml(htmlCode) + "</pre></div>" +
+        "<p>For the light version, use <code>https://pbizk.com/badge.svg?style=light</code> as the image URL.</p>" +
+        "<p>Link exchanges welcome too: submit your site via \"Recommend a site\" on the homepage and it will be listed after review.</p>") : ("<h1>嵌入徽章</h1>" +
         "<p>喜欢 Sky Glob？把徽章贴到你的博客、README 或友链页，访客点一下就能到导航台。徽章上的站点数会自动更新。</p>" +
         '<div class="card"><p><a href="https://pbizk.com/?utm_source=badge"><img src="/badge.svg" alt="Sky Glob" width="300" height="56"></a></p>' +
         '<p><img src="/badge.svg?style=light" alt="Sky Glob light" width="300" height="56"></p></div>' +
         "<h2>Markdown（GitHub README）</h2><div class=\"card\"><pre style=\"white-space:pre-wrap;word-break:break-all\">" + escapeHtml(md) + "</pre></div>" +
         "<h2>HTML（博客 / 友链页）</h2><div class=\"card\"><pre style=\"white-space:pre-wrap;word-break:break-all\">" + escapeHtml(htmlCode) + "</pre></div>" +
         "<p>浅色版把图片地址换成 <code>https://pbizk.com/badge.svg?style=light</code> 即可。</p>" +
-        "<p>也欢迎交换友链：把你的站点通过首页「推荐站点」提交，审核后收录。</p>";
-      return new Response(simplePage("Sky Glob 嵌入徽章", "把 Sky Glob 徽章嵌入你的博客或 GitHub README，站点数自动更新。",
-        "https://pbizk.com/badge", body),
+        "<p>也欢迎交换友链：把你的站点通过首页「推荐站点」提交，审核后收录。</p>");
+      return new Response(simplePage(en ? "Sky Glob Embed Badge" : "Sky Glob 嵌入徽章",
+        en ? "Embed the Sky Glob badge in your blog or GitHub README; the site count updates automatically." : "把 Sky Glob 徽章嵌入你的博客或 GitHub README，站点数自动更新。",
+        "https://pbizk.com" + url.pathname, body, en ? "en" : "zh"),
         { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
     }
 
-    if (url.pathname === "/status" && (method === "GET" || method === "HEAD")) {
+
+    if ((url.pathname === "/status" || url.pathname === "/en/status") && (method === "GET" || method === "HEAD")) {
+      const en = url.pathname.startsWith("/en/");
       const state = await loadState(env);
       const health = state.health;
       const bad = health ? Object.values(health.results).filter((r) => !r.ok).length : null;
-      let probeText = "探针数据加载中";
+      let probeText = en ? "Loading probe data" : "探针数据加载中";
       try {
         const res = await fetch("https://est.tst.loc.cc/api/probes", { signal: AbortSignal.timeout(5000) });
         const data = await res.json();
         const probes = data.probes || [];
         const online = probes.filter((x) => x.status === "online").length;
-        probeText = online + "/" + probes.length + " 个域名在线";
-      } catch (e) { probeText = "探针暂时不可达"; }
-      const body = "<h1>系统状态</h1>" +
-        "<div class=\"card\"><p>导航台：<span class=\"ok\">运行中</span>（Cloudflare Edge）</p>" +
-        "<p>收录站点：" + state.config.links.length + " 个" +
-        (health ? "，上次巡检 " + escapeHtml(health.checkedAt || "") + "，" +
-          (bad ? "<span class=\"bad\">" + bad + " 个异常</span>" : "<span class=\"ok\">全部正常</span>") : "，尚未巡检") + "</p>" +
-        "<p>域名探针：" + escapeHtml(probeText) + "（<a href=\"https://est.tst.loc.cc/\">详情</a>）</p>" +
-        "<p>云端同步：" + (state.kvEnabled ? "KV 已绑定" : "本地模式") + "</p></div>" +
-        "<p><a href=\"/\">回到导航台 →</a></p>";
-      return new Response(simplePage("Sky Glob 系统状态", "Sky Glob 导航台、域名探针与站点巡检的实时状态。",
-        "https://pbizk.com/status", body),
+        probeText = en ? online + "/" + probes.length + " domains online" : online + "/" + probes.length + " 个域名在线";
+      } catch (e) { probeText = en ? "Probe temporarily unreachable" : "探针暂时不可达"; }
+      const body = en
+        ? "<h1>System Status</h1>" +
+          "<div class=\"card\"><p>Start page: <span class=\"ok\">Running</span> (Cloudflare Edge)</p>" +
+          "<p>Listed sites: " + state.config.links.length +
+          (health ? ", last patrol " + escapeHtml(health.checkedAt || "") + ", " +
+            (bad ? "<span class=\"bad\">" + bad + " down</span>" : "<span class=\"ok\">all healthy</span>") : ", not patrolled yet") + "</p>" +
+          "<p>Domain probe: " + escapeHtml(probeText) + " (<a href=\"https://est.tst.loc.cc/\">details</a>)</p>" +
+          "<p>Cloud sync: " + (state.kvEnabled ? "KV bound" : "local mode") + "</p></div>" +
+          "<p><a href=\"/\">Back to Sky Glob →</a></p>"
+        : "<h1>系统状态</h1>" +
+          "<div class=\"card\"><p>导航台：<span class=\"ok\">运行中</span>（Cloudflare Edge）</p>" +
+          "<p>收录站点：" + state.config.links.length + " 个" +
+          (health ? "，上次巡检 " + escapeHtml(health.checkedAt || "") + "，" +
+            (bad ? "<span class=\"bad\">" + bad + " 个异常</span>" : "<span class=\"ok\">全部正常</span>") : "，尚未巡检") + "</p>" +
+          "<p>域名探针：" + escapeHtml(probeText) + "（<a href=\"https://est.tst.loc.cc/\">详情</a>）</p>" +
+          "<p>云端同步：" + (state.kvEnabled ? "KV 已绑定" : "本地模式") + "</p></div>" +
+          "<p><a href=\"/\">回到导航台 →</a></p>";
+      return new Response(simplePage(en ? "Sky Glob System Status" : "Sky Glob 系统状态",
+        en ? "Live status of the Sky Glob start page, domain probe and site health patrol." : "Sky Glob 导航台、域名探针与站点巡检的实时状态。",
+        "https://pbizk.com" + url.pathname, body, en ? "en" : "zh"),
         { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
     }
+
 
     if (url.pathname === "/api/admin/stats" && method === "GET") {
       if (!isAuthorized(request, env)) return jsonRes({ ok: false, error: "未授权" }, 401);
@@ -2117,7 +2204,10 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
 
 function renderHTML(config, edge, cloud) {
   const page = cloud.page || null;
-  const pageTitle = page
+  const isEnHome = !!(page && page.path === "/en");
+  const pageTitle = isEnHome
+    ? page.title
+    : page
     ? page.title + " · Sky Glob 导航台"
     : "Sky Glob 导航台 · AI工具/云服务/开发者站点导航";
   const pageDesc = page
@@ -2131,7 +2221,7 @@ function renderHTML(config, edge, cloud) {
     alternateName: "Sky Glob · Edge Hub",
     url: "https://pbizk.com/",
     description: pageDesc,
-    inLanguage: "zh-CN",
+    inLanguage: isEnHome ? "en" : "zh-CN",
     potentialAction: {
       "@type": "SearchAction",
       target: "https://pbizk.com/?q={search_term_string}",
@@ -2159,13 +2249,13 @@ function renderHTML(config, edge, cloud) {
   <meta name="author" content="Sky Glob" />
   <meta name="theme-color" content="#070b14" />
   <link rel="canonical" href="${canonical}" />
-  <link rel="alternate" hreflang="zh-CN" href="${canonical}" />
+  ${(!page || isEnHome) ? '<link rel="alternate" hreflang="zh-CN" href="https://pbizk.com/" /><link rel="alternate" hreflang="en" href="https://pbizk.com/en" /><link rel="alternate" hreflang="x-default" href="https://pbizk.com/en" />' : '<link rel="alternate" hreflang="zh-CN" href="' + canonical + '" />'}
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Sky Glob" />
   <meta property="og:title" content="${escapeHtml(pageTitle)}" />
   <meta property="og:description" content="${escapeHtml(pageDesc)}" />
   <meta property="og:url" content="${canonical}" />
-  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:locale" content="${isEnHome ? "en_US" : "zh_CN"}" />
   <meta property="og:image" content="https://pbizk.com/assets/og-logo.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${escapeHtml(config.brandName)}" />
@@ -2206,9 +2296,9 @@ function renderHTML(config, edge, cloud) {
       } catch (e) {}
     })();
   </script>
-  <link rel="preload" href="/assets/site-v144.css" as="style" />
-  <link rel="preload" href="/assets/app-v144.js" as="script" />
-  <link rel="stylesheet" href="/assets/site-v144.css" />
+  <link rel="preload" href="/assets/site-v152.css" as="style" />
+  <link rel="preload" href="/assets/app-v152.js" as="script" />
+  <link rel="stylesheet" href="/assets/site-v152.css" />
 </head>
 <body>
   <div class="intro-overlay" id="introOverlay" aria-hidden="true">
@@ -2239,17 +2329,6 @@ function renderHTML(config, edge, cloud) {
         <select class="lang-select" id="langSelect" aria-label="Language">
           <option value="en" selected>English</option>
           <option value="zh">中文</option>
-          <option value="ja">日本語</option>
-          <option value="ko">한국어</option>
-          <option value="fr">Français</option>
-          <option value="de">Deutsch</option>
-          <option value="es">Español</option>
-          <option value="it">Italiano</option>
-          <option value="pt">Português</option>
-          <option value="ru">Русский</option>
-          <option value="nl">Nederlands</option>
-          <option value="pl">Polski</option>
-          <option value="sv">Svenska</option>
         </select>
         <span class="theme-wrap">
           <button class="action-pill" type="button" id="themeToggle" aria-haspopup="true" aria-expanded="false">
@@ -2297,7 +2376,7 @@ function renderHTML(config, edge, cloud) {
         <div class="fun-card fun-wide fun-clock"><div class="fun-date" id="funDate">----年--月--日</div><div class="fun-time" id="funTime">--:--:--</div></div>
         <div class="fun-card"><div class="fun-big" id="funVisitors">--</div><div class="fun-label">今日访客</div></div>
         <div class="fun-card"><div class="fun-big">44</div><div class="fun-label">精选站点</div></div>
-        <div class="fun-card"><div class="fun-big">1</div><div class="fun-label">种语言</div></div>
+        <div class="fun-card"><div class="fun-big">2</div><div class="fun-label">种语言</div></div>
         <div class="fun-card"><div class="fun-big">11</div><div class="fun-label">套皮肤</div></div>
         <div class="fun-card fun-wide">星尘与光轨 · 都是路标</div>
       </div>
@@ -2403,7 +2482,7 @@ function renderHTML(config, edge, cloud) {
         </nav>
       </div>
       <div class="footer-bottom">
-        <span>© 2026 Sky Glob · pbizk.com · Logo 与品牌资产保留所有权利，未经许可不得使用 · <a href="https://pbizk.com/s/xdzv6d" target="_blank" rel="noopener">本站由雨云提供计算服务</a></span>
+        <span>© 2026 Sky Glob · pbizk.com · Logo 与品牌资产保留所有权利，未经许可不得使用 · <a href="https://pbizk.com/s/xdzv6d" target="_blank" rel="noopener">计算服务由雨云提供</a></span>
         <span class="mono" id="clock">--:--:--</span>
       </div>
     </footer>
@@ -2654,7 +2733,7 @@ function renderHTML(config, edge, cloud) {
     let smartSort = loadJSON(STORAGE_KEYS.sortMode, true);
     let activeCategory = ${JSON.stringify(page ? page.cat : "全部")};
   </script>
-  <script src="/assets/app-v144.js"></script>
+  <script src="/assets/app-v152.js"></script>
 </body>
 </html>`;
 }
