@@ -31,7 +31,7 @@
 - 小工具抽屉（二维码/密码/时间戳/JSON/Base64/颜色）、番茄钟、便签、分享图
 - 域名探针与 Nezha 节点状态联动、美元汇率、世界时钟、三天天气预报
 - 管理后台：站点增删、导入导出（JSON/Chrome 书签）、版本历史、TOTP 两步验证、登录限流与日志
-- 原创内容：建站指南 11 篇（中英双语）、连载小说《觉醒协议》6 章、访客来源统计（来源/国家/设备/UV）、代部署落地页；每 6 小时站点巡检，连续 3 次打不开自动废弃并 Telegram 通知
+- 原创内容：建站指南 11 篇（中英双语）、连载小说《觉醒协议》7 章、访客来源统计（来源/国家/设备/UV）、代部署落地页；每 6 小时站点巡检，连续 3 次打不开自动废弃并 Telegram 通知
 - SEO/GEO：sitemap、llms.txt、JSON-LD、IndexNow 自动推送、RSS
 - PWA + 新标签页扩展（extension/ 目录）、全设备响应式（手机/平板/电脑）
 
@@ -50,7 +50,9 @@ Telegram `@SKY_GLOB` · 邮箱 `j2eework@hotmail.com`
 ## 目录
 
 - `code.js` — Worker 主程序（含全部页面与 API）
-- `assets/site.css` / `assets/app.js` — 首页 CSS/JS 源文件（生产环境存 KV；自部署时回退主站资源）
+- `assets/site.css` / `assets/app.js` / `assets/dict-en.js` — 首页 CSS/JS 与英文词典源文件（生产环境存 KV，assets v152；自部署时回退主站资源）
+- `assets/logo/` — 品牌资产（月环 Logo 深/白/透明、金鲤 favicon）
+- `sky-ip/` — Sky Glob IP 检测 Worker（https://ip.pbizk.com，英文 /en/*，sitemap.xml 已同步 GSC/Bing）
 - `wrangler.toml` — 一键部署的绑定声明
 - `extension/` — Chrome/Edge 新标签页扩展
 - `PRODUCT.md` / `PROMOTION.md` — 产品化与推广笔记

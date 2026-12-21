@@ -30,7 +30,7 @@ One click: Cloudflare clones this repo, provisions KV + D1, and asks for your ad
 - 11 skins + night auto-switch, 2 languages (Chinese / English) (English by default for new visitors)
 - Toolbox drawer (QR code / password / timestamp / JSON / Base64 / color), Pomodoro, sticky note, share image
 - Domain-probe and Nezha node status, USD exchange rates, world clock, 3-day weather forecast
-- Original content: 11 site-building guides (zh/en) and a serialized novel (6 chapters), visitor analytics (source / country / device / UV), a deployment-service landing page; health patrol every 6 hours, sites unreachable 3 times in a row are auto-discarded with a Telegram alert
+- Original content: 11 site-building guides (zh/en) and a serialized novel (7 chapters), visitor analytics (source / country / device / UV), a deployment-service landing page; health patrol every 6 hours, sites unreachable 3 times in a row are auto-discarded with a Telegram alert
 - Admin panel: site CRUD, import/export (JSON / Chrome bookmarks), version history, TOTP 2FA, login rate-limiting and logs
 - SEO/GEO: sitemap, llms.txt, JSON-LD, IndexNow auto-push, RSS
 - PWA + new-tab extension (extension/), fully responsive (phone / tablet / desktop)
@@ -52,11 +52,11 @@ By **Shiguang** — Sky Glob IP checker: https://ip.pbizk.com · Domain probe: h
 ## Layout
 
 - `code.js` — the Worker (all pages and APIs)
-- `assets/site.css` / `assets/app.js` — homepage CSS/JS sources (served from KV in production; self-deploys fall back to pbizk.com assets)
+- `assets/site.css` / `assets/app.js` / `assets/dict-en.js` — homepage CSS/JS and English dictionary sources (served from KV in production, assets v152; self-deploys fall back to pbizk.com assets)
 - `wrangler.toml` — bindings for the one-click deploy
 - `extension/` — Chrome/Edge new-tab extension
 - `assets/logo/` — brand assets (moon-wreath logo dark/white/transparent, golden-koi favicon)
-- `sky-ip/` — Sky Glob IP checker Worker (https://ip.pbizk.com)
+- `sky-ip/` — Sky Glob IP checker Worker (https://ip.pbizk.com, English at /en/*, sitemap.xml submitted to Google/Bing)
 - `PRODUCT.md` / `PROMOTION.md` — product and promotion notes
 - `patches/` — feature patch scripts (development history)
 

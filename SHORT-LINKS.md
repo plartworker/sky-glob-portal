@@ -7,3 +7,4 @@
 - Novel (channel): https://pbizk.com/s/7s3uxt -> pbizk.com/novel?utm_source=channel
 - GitHub: https://pbizk.com/s/bjzub2 -> github.com/plartworker/sky-glob-portal
 Use these in all future promotion posts. Clicks counted in KV short:<code>.
+- RainYun: https://pbizk.com/s/xdzv6d -> rain referral (footer link, keep)
