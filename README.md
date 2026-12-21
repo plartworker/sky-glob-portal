@@ -9,6 +9,8 @@ Your whole web, on one page. A personal start page running on Cloudflare Workers
 
 **Live demo: https://pbizk.com/**
 
+![Import your browser bookmarks in one click](https://pbizk.com/assets/import-bookmarks.gif)
+
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/plartworker/sky-glob-portal)
 
 One click: Cloudflare clones this repo, provisions KV + D1, and asks for your admin password. Static assets fall back to the canonical host until you upload your own.

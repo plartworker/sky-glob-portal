@@ -441,6 +441,7 @@ const ASSETS = {
     type: "image/jpeg",
   },
   "/assets/logo-mark.jpg": { type: "image/jpeg" },
+  "/assets/import-bookmarks.gif": { type: "image/gif" },
   "/assets/og-logo.jpg": { type: "image/jpeg" },
   "/assets/logo-mark-transparent.png": { type: "image/png" },
   "/assets/icon-192.png": {

@@ -9,6 +9,8 @@
 
 **在线演示：https://pbizk.com/**
 
+![收藏夹吃灰？一键变导航](https://pbizk.com/assets/import-bookmarks.gif)
+
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/plartworker/sky-glob-portal)
 
 一键部署：Cloudflare 自动克隆仓库、创建 KV + D1，并让你设置管理密码。静态资源在你上传自己的之前会回退到主站。
