@@ -2,7 +2,7 @@
 
 <p align="center"><img src="https://pbizk.com/assets/og-logo.jpg" alt="Sky Glob" width="420"></p>
 
-[![Sky Glob](https://pbizk.com/badge.svg?v=2)](https://pbizk.com/?utm_source=badge)
+[![Sky Glob](https://pbizk.com/badge.svg?v=3)](https://pbizk.com/?utm_source=badge)
 English · [简体中文](README.zh-CN.md)
 
 Your whole web, on one page. A personal start page running on Cloudflare Workers — single-file deployment, KV for config and assets, D1 for articles and stats.
