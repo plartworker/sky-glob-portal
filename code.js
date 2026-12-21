@@ -85,7 +85,7 @@ const DEFAULT_CONFIG = {
       url: "https://regex101.com/",
       category: "AI 与开发",
       badge: "REGX",
-      accent: "#f59e0b",
+      accent: "#c9a86a",
     },
     {
       title: "WeJSON",
@@ -119,7 +119,7 @@ const DEFAULT_CONFIG = {
       url: "https://dash.cloudflare.com/",
       category: "云与域名",
       badge: "CF",
-      accent: "#f59e0b",
+      accent: "#c9a86a",
     },
     {
       title: "Oracle Cloud",
@@ -442,6 +442,7 @@ const ASSETS = {
   },
   "/assets/logo-mark.jpg": { type: "image/jpeg" },
   "/assets/og-logo.jpg": { type: "image/jpeg" },
+  "/assets/logo-mark-transparent.png": { type: "image/png" },
   "/assets/icon-192.png": {
     type: "image/png",
   },
@@ -990,15 +991,15 @@ function simplePage(title, desc, canonical, bodyHtml, lang, opts) {
     "<meta property=\"og:image\" content=\"" + (opts.ogImage || "https://pbizk.com/assets/og-logo.jpg") + "\">" +
     "<meta name=\"twitter:card\" content=\"summary_large_image\">" +
     (opts.jsonLd ? "<script type=\"application/ld+json\">" + JSON.stringify(opts.jsonLd) + "</" + "script>" : "") +
-    "<style>body{margin:0;background:#070b14;color:#e8e4d8;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.75}" +
-    "main{max-width:920px;margin:0 auto;padding:40px 22px 72px}" +"body{background:radial-gradient(900px 500px at 80% -10%,rgba(245,158,11,.14),transparent 60%),radial-gradient(700px 420px at 0% 0%,rgba(56,189,248,.10),transparent 55%),#070b14;min-height:100vh}" +".lead{color:#c9cfda;font-size:16px}" +".toolbar2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:26px 0 18px}" +".chips{display:flex;flex-wrap:wrap;gap:8px}" +".chip{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:#e8e4d8;border-radius:999px;padding:7px 16px;font-size:14px;cursor:pointer;font-family:inherit}" +".chip:hover{border-color:#f59e0b}.chip.on{background:linear-gradient(120deg,#f59e0b,#fbbf24);color:#1a1205;font-weight:700;border-color:transparent}" +".gsearch{flex:1;min-width:180px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:9px 18px;color:#fff;font-size:14px;font-family:inherit;outline:none}" +".gsearch:focus{border-color:#f59e0b}" +".guide-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}" +".gcard{display:block;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);border-radius:18px;padding:20px;transition:transform .18s ease,border-color .18s ease}" +".gcard:hover{transform:translateY(-3px);border-color:rgba(245,158,11,.55);text-decoration:none}" +".gcard h2{font-size:18px;line-height:1.45;margin:10px 0 8px;color:#fff}" +".gcard p{color:#b9c0cd;font-size:14px;margin:0}" +".tag{display:inline-block;font-size:12px;font-weight:700;color:#fbbf24;border:1px solid rgba(245,158,11,.5);border-radius:999px;padding:2px 10px}" +".gmeta{display:flex;justify-content:space-between;align-items:center}" +".empty{color:#9aa3b2;padding:40px 0;text-align:center;display:none}" +"nav{position:sticky;top:0;z-index:10;margin:0 -22px 28px;padding:14px 22px;background:rgba(7,11,20,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}" +".backbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 22px}" +".backbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(245,158,11,.55);color:#fbbf24;border-radius:999px;padding:8px 18px;font-size:14px;font-weight:700}" +".backbtn:hover{background:rgba(245,158,11,.12);text-decoration:none}" +".backbtn.ghost{border-color:rgba(255,255,255,.18);color:#e8e4d8;font-weight:600}" +".prevnext{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:36px 0 8px}" +".pn{display:block;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:16px 18px}" +".pn:hover{border-color:rgba(245,158,11,.55);text-decoration:none}.pn .meta{display:block;margin-bottom:6px}.pn b{color:#fff;font-size:15px;line-height:1.5}" +".pn.next{text-align:right}@media(max-width:640px){.prevnext{grid-template-columns:1fr}}" +".foot{margin-top:44px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);color:#9aa3b2;font-size:14px}" +
-    "a{color:#fbbf24;text-decoration:none}a:hover{text-decoration:underline}" +
-    "h1{font-size:34px;line-height:1.25;background:linear-gradient(120deg,#fff,#fcd34d);-webkit-background-clip:text;-webkit-text-fill-color:transparent}" +
-    "h2{font-size:20px;margin-top:36px;color:#fff}.meta{color:#9aa3b2;font-size:13px}" +
-    ".visit{display:inline-block;margin:18px 0;padding:12px 26px;border-radius:999px;background:linear-gradient(120deg,#f59e0b,#fbbf24);color:#1a1205;font-weight:700}" +
-    ".card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:18px 20px;margin:12px 0}" +
+    "<style>body{margin:0;background:#f2f5f9;color:#243044;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.75}" +
+    "main{max-width:920px;margin:0 auto;padding:40px 22px 72px}" +"body{background:radial-gradient(900px 520px at 85% -10%,rgba(168,195,232,.35),transparent 60%),radial-gradient(760px 460px at 0% 0%,rgba(196,181,232,.28),transparent 55%),radial-gradient(600px 400px at 50% 110%,rgba(168,216,200,.22),transparent 60%),#f2f5f9;min-height:100vh}" +".lead{color:#5d6b82;font-size:16px}" +".toolbar2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:26px 0 18px}" +".chips{display:flex;flex-wrap:wrap;gap:8px}" +".chip{border:1px solid rgba(203,214,229,.85);background:rgba(255,255,255,.75);color:#243044;border-radius:999px;padding:7px 16px;font-size:14px;cursor:pointer;font-family:inherit}" +".chip:hover{border-color:#c9a86a}.chip.on{background:linear-gradient(120deg,#c9a86a,#e3c98f);color:#1a1205;font-weight:700;border-color:transparent}" +".gsearch{flex:1;min-width:180px;background:rgba(255,255,255,.85);border:1px solid rgba(203,214,229,.85);border-radius:999px;padding:9px 18px;color:#243044;font-size:14px;font-family:inherit;outline:none}" +".gsearch:focus{border-color:#c9a86a}" +".guide-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}" +".gcard{display:block;background:rgba(255,255,255,.72);border:1px solid rgba(203,214,229,.85);border-radius:18px;padding:20px;transition:transform .18s ease,border-color .18s ease}" +".gcard:hover{transform:translateY(-3px);border-color:rgba(245,158,11,.55);text-decoration:none}" +".gcard h2{font-size:18px;line-height:1.45;margin:10px 0 8px;color:#243044}" +".gcard p{color:#5d6b82;font-size:14px;margin:0}" +".tag{display:inline-block;font-size:12px;font-weight:700;color:#e3c98f;border:1px solid rgba(245,158,11,.5);border-radius:999px;padding:2px 10px}" +".gmeta{display:flex;justify-content:space-between;align-items:center}" +".empty{color:#93a1b5;padding:40px 0;text-align:center;display:none}" +"nav{position:sticky;top:0;z-index:10;margin:0 -22px 28px;padding:14px 22px;background:rgba(242,245,249,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(203,214,229,.55)}" +".backbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 22px}" +".backbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(245,158,11,.55);color:#e3c98f;border-radius:999px;padding:8px 18px;font-size:14px;font-weight:700}" +".backbtn:hover{background:rgba(245,158,11,.12);text-decoration:none}" +".backbtn.ghost{border-color:rgba(203,214,229,.85);color:#243044;font-weight:600}" +".prevnext{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:36px 0 8px}" +".pn{display:block;background:rgba(255,255,255,.72);border:1px solid rgba(203,214,229,.85);border-radius:16px;padding:16px 18px}" +".pn:hover{border-color:rgba(245,158,11,.55);text-decoration:none}.pn .meta{display:block;margin-bottom:6px}.pn b{color:#243044;font-size:15px;line-height:1.5}" +".pn.next{text-align:right}@media(max-width:640px){.prevnext{grid-template-columns:1fr}}" +".foot{margin-top:44px;padding-top:20px;border-top:1px solid rgba(203,214,229,.55);color:#93a1b5;font-size:14px}" +
+    "a{color:#5b84b8;text-decoration:none}a:hover{text-decoration:underline}" +
+    "h1{font-size:34px;line-height:1.25;background:linear-gradient(120deg,#243044,#7ea6d8 60%,#c9a86a);-webkit-background-clip:text;-webkit-text-fill-color:transparent}" +
+    "h2{font-size:20px;margin-top:38px;color:#243044;padding-left:14px;border-left:3px solid #c9a86a}.meta{color:#93a1b5;font-size:13px}" +
+    ".visit{display:inline-block;margin:18px 0;padding:12px 26px;border-radius:999px;background:linear-gradient(120deg,#c9a86a,#e3c98f);color:#1a1205;font-weight:700}" +
+    ".card{background:rgba(255,255,255,.72);border:1px solid rgba(203,214,229,.85);border-radius:16px;padding:18px 20px;margin:12px 0}" +
     "ul{padding-left:20px}li{margin:6px 0}nav{margin-bottom:28px;font-size:14px}nav a{margin-right:16px}" +
-    ".ok{color:#34d399}.bad{color:#f87171}</style></head><body><main>" +
+    ".ok{color:#2e7d5b}.bad{color:#c0392b}.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:16px 0}.contact-card{display:block;background:rgba(255,255,255,.78);border:1px solid rgba(203,214,229,.9);border-radius:18px;padding:18px 20px;box-shadow:0 8px 24px rgba(100,116,139,.10)}.contact-card:hover{border-color:rgba(126,166,216,.6);text-decoration:none;transform:translateY(-2px)}.contact-card .ck{font-size:12px;font-weight:800;letter-spacing:.08em;color:#93a1b5}.contact-card .cv{display:block;margin-top:6px;font-size:clamp(12px,1.35vw,16px);font-weight:800;color:#243044;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.contact-card .cd{display:block;margin-top:4px;font-size:13px;color:#5d6b82}</style></head><body><main>" +
     (en ? "<nav><a href=\"/\">← Sky Glob</a><a href=\"/en/guides\">Guides</a><a href=\"/en/novel\">Novel</a><a href=\"/about\">About</a>" + (showAlt ? "<a href=\"" + altHref + "\" onclick=\"try{localStorage.setItem(\\\"sky_glob_lang\\\",\\\"zh\\\")}catch(e){}\">中文</a>" : "") + "</nav>"
     : "<nav><a href=\"/\">← Sky Glob 导航台</a><a href=\"/guides\">指南</a><a href=\"/novel\">小说</a><a href=\"/about\">关于</a><a href=\"/status\">状态</a><a href=\"/changelog\">更新日志</a>" + (showAlt ? "<a href=\"" + altHref + "\" onclick=\"try{localStorage.setItem(\\\"sky_glob_lang\\\",\\\"en\\\")}catch(e){}\">English</a>" : "") + "</nav>") +
     bodyHtml +
@@ -1206,7 +1207,7 @@ export default {
         scope: "/",
         display: "standalone",
         background_color: "#070b14",
-        theme_color: "#f59e0b",
+        theme_color: "#c9a86a",
         icons: [
           { src: "/assets/icon-192.png?v=10", sizes: "192x192", type: "image/png", purpose: "any" },
           { src: "/assets/icon-512.jpg", sizes: "512x512", type: "image/jpeg", purpose: "any" },
@@ -1433,7 +1434,7 @@ export default {
         const cat = cats.includes(body.category) ? body.category : (cats[0] || "实用工具");
         if (!cfg.links.some((l) => l.url === item.url)) {
           await backupConfig(env);
-          cfg.links.push({ title: item.title, desc: item.desc || item.title, url: item.url, category: cat, badge: "新", accent: "#fbbf24" });
+          cfg.links.push({ title: item.title, desc: item.desc || item.title, url: item.url, category: cat, badge: "新", accent: "#e3c98f" });
           cfg._updatedAt = new Date().toISOString();
           await kv.put(KV_KEYS.config, JSON.stringify(cfg));
           await sendTelegram(env, "✅ 已收录推荐站点：" + item.title + "（" + cat + "）").catch(() => {});
@@ -1690,8 +1691,8 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
         ? "<h1>Deployment Service</h1>" +
           "<p>Want a start page or domain-monitoring system like this one, running on your own domain with zero server cost? I deploy it for you on Cloudflare Workers + KV + D1, in your own account.</p>" +
           "<h2>Live demos</h2><ul><li>Start page: <a href=\"https://pbizk.com/\">pbizk.com</a> (this site)</li>" +
-          "<li>Domain probe monitoring: <a href=\"https://est.tst.loc.cc/\" target=\"_blank\" rel=\"noopener\">est.tst.loc.cc</a></li>" +
-          "<li>Open source: <a href=\"https://github.com/plartworker/sky-glob-portal\" target=\"_blank\" rel=\"noopener\">github.com/plartworker/sky-glob-portal</a></li></ul>" +
+          "<li>Domain probe monitoring: <a href=\"https://est.tst.loc.cc/\" target=\"_blank\" rel=\"noopener\">https://est.tst.loc.cc</a></li>" +
+          "<li>Open source: <a href=\"https://github.com/plartworker/sky-glob-portal\" target=\"_blank\" rel=\"noopener\">https://github.com/plartworker/sky-glob-portal</a></li></ul>" +
           "<h2>What you get (live proof)</h2><ul><li>This site: 44 curated sites, 13 languages, 11 skins, health patrol every 6 hours with auto dead-link removal</li><li>Sky Glob IP: purity score, DNS leak and WebRTC checks, toolbox</li><li>Domain probe: layered DNS/TCP/TLS/HTTP monitoring with Telegram alerts</li><li>Edge extension submitted to Microsoft Store</li></ul>" +
           "<h2>Pricing</h2>" +
           "<div class=\"card\"><p><strong>Basic ¥150</strong> — deploy the start page or probe monitor, bound to your domain, HTTPS ready.</p>" +
@@ -1706,8 +1707,8 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
         : "<h1>代部署服务</h1>" +
           "<p>想要同款导航站或域名探针监控，跑在你自己的域名上、零服务器成本？我帮你部署到 Cloudflare Workers + KV + D1，部署在你自己的账号里。</p>" +
           "<h2>在线演示</h2><ul><li>导航站：<a href=\"https://pbizk.com/\">pbizk.com</a>（本站）</li>" +
-          "<li>域名探针监控：<a href=\"https://est.tst.loc.cc/\" target=\"_blank\" rel=\"noopener\">est.tst.loc.cc</a></li>" +
-          "<li>开源代码：<a href=\"https://github.com/plartworker/sky-glob-portal\" target=\"_blank\" rel=\"noopener\">github.com/plartworker/sky-glob-portal</a></li></ul>" +
+          "<li>域名探针监控：<a href=\"https://est.tst.loc.cc/\" target=\"_blank\" rel=\"noopener\">https://est.tst.loc.cc</a></li>" +
+          "<li>开源代码：<a href=\"https://github.com/plartworker/sky-glob-portal\" target=\"_blank\" rel=\"noopener\">https://github.com/plartworker/sky-glob-portal</a></li></ul>" +
           "<h2>交付效果（在线实证）</h2><ul><li>本站：44 个精选站点、13 种语言、11 套皮肤、每 6 小时巡检自动清死链</li><li>Sky Glob IP：纯净度评分、DNS 泄露与 WebRTC 检测、工具箱</li><li>域名探针：DNS/TCP/TLS/HTTP 分层监控 + Telegram 告警</li><li>Edge 浏览器扩展已提交微软商店审核</li></ul>" +
           "<h2>价格</h2>" +
           "<div class=\"card\"><p><strong>基础版 ¥150</strong>：导航站或探针监控部署上线，绑好你的域名，HTTPS 就绪。</p>" +
@@ -1767,33 +1768,35 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
 
     if ((url.pathname === "/about" || url.pathname === "/en/about") && (method === "GET" || method === "HEAD")) {
       const en = url.pathname.startsWith("/en/");
-      const person = { "@context": "https://schema.org", "@type": "Person", name: "plart",
+      const person = { "@context": "https://schema.org", "@type": "Person", name: "拾光 Shiguang",
         url: "https://pbizk.com/about", jobTitle: "Software Development Engineer",
         sameAs: ["https://github.com/plartworker"] };
       const body = en
         ? "<h1>About Sky Glob</h1>" +
           "<p class=\"lead\">Sky Glob is a personal start page running on Cloudflare's edge network — 43 curated sites in five categories, command search, health patrol, original guides and a serialized novel, all on the free tier.</p>" +
-          "<h2>The author</h2><p>I'm <strong>plart</strong>, a software development engineer. My day-job background is mobile-banking intermediary business — transfer and payment systems built from scratch — and my stack is Java, Python, JavaScript, Linux and Cloudflare Workers. Sky Glob and the domain probe below are my side projects: small, sharp tools that run themselves.</p>" +
+          "<h2>The author</h2><p>I'm <strong>Shiguang</strong>, a software development engineer. My day-job background is mobile-banking intermediary business — transfer and payment systems built from scratch — and my stack is Java, Python, JavaScript, Linux and Cloudflare Workers. Sky Glob and the domain probe below are my side projects: small, sharp tools that run themselves.</p>" +
           "<h2>Projects</h2><ul>" +
-          "<li><strong>Sky Glob</strong> (this site) — open source, one-click deploy to your own Cloudflare account: <a href=\"https://github.com/plartworker/sky-glob-portal\">github.com/plartworker/sky-glob-portal</a></li>" +
-          "<li><strong>Domain probe</strong> — layered DNS/TCP/TLS/TTFB monitoring with Telegram alerts: <a href=\"https://est.tst.loc.cc/\">est.tst.loc.cc</a></li>" +
+          "<li><strong>Sky Glob</strong> (this site) — open source, one-click deploy to your own Cloudflare account: <a href=\"https://github.com/plartworker/sky-glob-portal\">https://github.com/plartworker/sky-glob-portal</a></li>" +
+          "<li><strong>Sky Glob IP</strong> — IP purity score, DNS/port checks, AI toolbox: <a href=\"https://ip.pbizk.com\">https://ip.pbizk.com</a></li>" +
+          "<li><strong>Domain probe</strong> — layered DNS/TCP/TLS/TTFB monitoring with Telegram alerts: <a href=\"https://est.tst.loc.cc/\">https://est.tst.loc.cc</a></li>" +
           "<li><strong>Guides &amp; novel</strong> — <a href=\"/en/guides\">11 site-building guides</a> and the serial <a href=\"/en/novel\">Awakening Protocol</a>, written from real deployment experience</li></ul>" +
           "<h2>Work with me</h2><p>Want your own start page or domain monitor without the hassle? I offer a <a href=\"/en/service\">deployment service</a> — your account, your credentials, I just build it.</p>" +
-          "<h2>Contact</h2><p>Email j2eework@hotmail.com · Telegram @SKY_GLOB · GitHub <a href=\"https://github.com/plartworker\">@plartworker</a></p>" +
+          "<h2>Contact</h2><div class=\"contact-grid\"><a class=\"contact-card\" href=\"mailto:j2eework@hotmail.com\"><span class=\"ck\">EMAIL</span><span class=\"cv\">j2eework@hotmail.com</span><span class=\"cd\">Collaboration & deployment</span></a><a class=\"contact-card\" href=\"https://t.me/SKY_GLOB\" target=\"_blank\" rel=\"noopener\"><span class=\"ck\">TELEGRAM</span><span class=\"cv\">https://t.me/SKY_GLOB</span><span class=\"cd\">Fastest reply</span></a><a class=\"contact-card\" href=\"https://github.com/plartworker\" target=\"_blank\" rel=\"noopener\"><span class=\"ck\">GITHUB</span><span class=\"cv\">https://github.com/plartworker</span><span class=\"cd\">Open source & projects</span></a></div>" +
           "<p><a href=\"/\">Back to the start page →</a></p>"
         : "<h1>关于 Sky Glob</h1>" +
           "<p class=\"lead\">Sky Glob 是跑在 Cloudflare 边缘网络上的个人导航台：43 个精选站点、五大分类、命令搜索、健康巡检、原创指南与连载小说，全部运行在免费额度上。</p>" +
-          "<h2>作者</h2><p>我是 <strong>plart</strong>，软件开发工程师。本职做手机银行中间业务——转账与支付系统，从零开始搭建；技术栈 Java、Python、JavaScript、Linux 与 Cloudflare Workers。Sky Glob 和下面的域名探针是我的业余作品：小而锋利、能自己运转的工具。</p>" +
+          "<h2>作者</h2><p>我是 <strong>拾光</strong>（Shiguang），软件开发工程师。本职做手机银行中间业务——转账与支付系统，从零开始搭建；技术栈 Java、Python、JavaScript、Linux 与 Cloudflare Workers。Sky Glob 和下面的域名探针是我的业余作品：小而锋利、能自己运转的工具。</p>" +
           "<h2>作品</h2><ul>" +
-          "<li><strong>Sky Glob 导航台</strong>（本站）——开源，一键部署到你自己的 Cloudflare 账号：<a href=\"https://github.com/plartworker/sky-glob-portal\">github.com/plartworker/sky-glob-portal</a></li>" +
-          "<li><strong>域名探针监控</strong>——DNS/TCP/TLS/TTFB 分层判定 + Telegram 告警：<a href=\"https://est.tst.loc.cc/\">est.tst.loc.cc</a></li>" +
+          "<li><strong>Sky Glob 导航台</strong>（本站）——开源，一键部署到你自己的 Cloudflare 账号：<a href=\"https://github.com/plartworker/sky-glob-portal\">https://github.com/plartworker/sky-glob-portal</a></li>" +
+          "<li><strong>Sky Glob IP 检测</strong>——IP 纯净度评分、DNS/端口检测、AI 工具箱：<a href=\"https://ip.pbizk.com\">https://ip.pbizk.com</a></li>" +
+          "<li><strong>域名探针监控</strong>——DNS/TCP/TLS/TTFB 分层判定 + Telegram 告警：<a href=\"https://est.tst.loc.cc/\">https://est.tst.loc.cc</a></li>" +
           "<li><strong>指南与小说</strong>——<a href=\"/guides\">11 篇建站指南</a>与连载小说<a href=\"/novel\">《觉醒协议》</a>，都来自真实部署经验</li></ul>" +
           "<h2>合作</h2><p>想要同款导航站或域名监控、懒得自己折腾？看<a href=\"/service\">代部署服务</a>——账号和密钥都在你手里，我只负责搭好。</p>" +
-          "<h2>联系</h2><p>邮箱 j2eework@hotmail.com · Telegram @SKY_GLOB · GitHub <a href=\"https://github.com/plartworker\">@plartworker</a></p>" +
+          "<h2>联系</h2><div class=\"contact-grid\"><a class=\"contact-card\" href=\"mailto:j2eework@hotmail.com\"><span class=\"ck\">邮箱 EMAIL</span><span class=\"cv\">j2eework@hotmail.com</span><span class=\"cd\">合作与代部署咨询</span></a><a class=\"contact-card\" href=\"https://t.me/SKY_GLOB\" target=\"_blank\" rel=\"noopener\"><span class=\"ck\">TELEGRAM</span><span class=\"cv\">https://t.me/SKY_GLOB</span><span class=\"cd\">回复最快</span></a><a class=\"contact-card\" href=\"https://github.com/plartworker\" target=\"_blank\" rel=\"noopener\"><span class=\"ck\">GITHUB</span><span class=\"cv\">https://github.com/plartworker</span><span class=\"cd\">开源代码与作品</span></a></div>" +
           "<p><a href=\"/\">回到导航台 →</a></p>";
       return new Response(simplePage(en ? "About Sky Glob" : "关于 Sky Glob 导航台",
-        en ? "Sky Glob is a personal start page on Cloudflare Workers by plart, a software engineer building small self-running tools."
-           : "Sky Glob 是软件工程师 plart 做的个人导航台，跑在 Cloudflare Workers 上；含作者介绍、作品与代部署服务。",
+        en ? "Sky Glob is a personal start page on Cloudflare Workers by Shiguang, a software engineer building small self-running tools."
+           : "Sky Glob 是软件工程师拾光做的个人导航台，跑在 Cloudflare Workers 上；含作者介绍、作品与代部署服务。",
         "https://pbizk.com" + (en ? "/en/about" : "/about"), body, en ? "en" : "zh", { jsonLd: person }),
         { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
     }
@@ -1819,11 +1822,11 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
         '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
         '<stop offset="0" stop-color="' + bg1 + '"/><stop offset="1" stop-color="' + bg2 + '"/></linearGradient></defs>' +
         '<rect width="240" height="56" rx="12" fill="url(#g)"/>' +
-        '<circle cx="28" cy="28" r="13" fill="#f59e0b"/><circle cx="28" cy="28" r="13" fill="none" stroke="#fbbf24" stroke-width="1.5"/>' +
+        '<circle cx="28" cy="28" r="13" fill="#c9a86a"/><circle cx="28" cy="28" r="13" fill="none" stroke="#e3c98f" stroke-width="1.5"/>' +
         '<text x="28" y="34" text-anchor="middle" font-size="15" fill="#78350f" font-family="sans-serif" font-weight="bold">✦</text>' +
         '<text x="50" y="25" font-size="15" fill="' + fg + '" font-family="sans-serif" font-weight="bold">Sky Glob</text>' +
         '<text x="50" y="43" font-size="11" fill="' + sub + '" font-family="sans-serif">' + n + ' sites · edge start page</text>' +
-        '<text x="228" y="25" text-anchor="end" font-size="10" fill="#f59e0b" font-family="sans-serif">pbizk.com</text></svg>';
+        '<text x="228" y="25" text-anchor="end" font-size="10" fill="#c9a86a" font-family="sans-serif">pbizk.com</text></svg>';
       return new Response(method === "HEAD" ? null : svg, { headers: {
         "content-type": "image/svg+xml; charset=utf-8",
         "cache-control": "public, max-age=3600",
@@ -2070,7 +2073,7 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
     if (url.pathname !== "/" && url.pathname !== "/index.html" && !categoryPage && !enPage) {
       return new Response(
         "<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>404 · Sky Glob</title>" +
-        "<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#070b14;color:#f3efe6;font-family:system-ui,sans-serif;text-align:center}h1{font-size:64px;margin:0;background:linear-gradient(120deg,#fff,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent}a{color:#fbbf24}</style></head>" +
+        "<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#070b14;color:#f3efe6;font-family:system-ui,sans-serif;text-align:center}h1{font-size:64px;margin:0;background:linear-gradient(120deg,#fff,#e3c98f);-webkit-background-clip:text;-webkit-text-fill-color:transparent}a{color:#e3c98f}</style></head>" +
         "<body><main><h1>404</h1><p>这片星域没有页面。</p><p><a href=\"/\">回到导航台 →</a></p></main></body></html>",
         { status: 404, headers: { "content-type": "text/html; charset=utf-8", ...securityHeaders } }
       );

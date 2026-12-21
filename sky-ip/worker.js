@@ -26,7 +26,7 @@ details p{margin:10px 0 2px}
 <h2>域名解析</h2><p><code>GET https://ip.pbizk.com/api/dns?name=pbizk.com</code></p>
 <h2>端口检测</h2><p><code>GET https://ip.pbizk.com/api/port?host=8.8.8.8&port=53</code></p>
 <p><a href="/">← 回到 Sky Glob IP</a></p></body></html>`;
-const VERSION = "1797733172";
+const VERSION = "1797838182";
 const HTML = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sky Glob IP · IP 地址查询 / 纯净度检测</title>
@@ -62,7 +62,30 @@ button:hover{background:#3d6d91}.ip{font-size:36px;font-weight:800;color:#23405c
 .aff{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .aff a{background:#fff;border:1px solid #e2eaf2;border-radius:14px;padding:16px;color:#2c3e50;text-decoration:none}
 .aff a:hover{border-color:#bcd2e4}.aff b{display:flex;align-items:center;gap:8px;margin-bottom:4px;color:#23405c}.aff img{width:20px;height:20px;border-radius:5px}.aff span{color:#93a5b8;font-size:13px}
-footer{text-align:center;color:#a3b3c4;font-size:13px;margin-top:20px}footer a{color:#7a9ab5;text-decoration:none}
+footer a{text-decoration:none}
+footer{margin-top:36px;padding:0;border:none}
+.foot-card{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(238,246,251,.92));border:1px solid #dbe7f1;border-radius:24px;padding:34px 36px 24px;box-shadow:0 18px 44px rgba(35,64,92,.08);text-align:left}
+.foot-card::before{content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(74,127,165,.16),transparent 68%)}
+.foot-grid{position:relative;display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:28px}
+.foot-brand{justify-content:flex-start;font-size:20px;margin-left:-6px}
+.foot-brand img{width:54px;height:54px}
+.foot-tag{line-height:1.8;max-width:300px}
+.foot-col h4{margin:4px 0 12px;color:#23405c;font-size:14px;letter-spacing:.06em}
+.foot-col a{display:block;color:#5c7186;font-size:13.5px;line-height:2.15}
+.foot-col a:hover{color:#2f6f9f;transform:translateX(2px)}
+.foot-bottom{position:relative;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid #e2eaf2;margin-top:26px;padding-top:16px;color:#93a5b8;font-size:12.5px;line-height:1.8}
+@media(max-width:900px){.foot-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.foot-grid{grid-template-columns:1fr}.foot-card{padding:26px 22px 20px}}
+@media(prefers-color-scheme:dark){.foot-card{background:linear-gradient(135deg,rgba(24,36,48,.94),rgba(18,32,42,.94));border-color:#26384a}.foot-col h4{color:#e6f0f8}.foot-bottom{border-color:#26384a}}
+.foot-brand{display:flex;align-items:center;justify-content:flex-start;gap:10px;font-size:17px;font-weight:800;color:#23405c;letter-spacing:.02em}
+.foot-brand img{width:42px;height:42px}
+.foot-tag{color:#93a5b8;font-size:13px;margin-top:6px}
+.foot-links{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0 4px}
+.foot-links a{padding:7px 16px;border:1px solid #dbe7f1;border-radius:999px;background:#fff;color:#4a7fa5;font-size:13px;font-weight:700}
+.foot-links a:hover{background:#4a7fa5;color:#fff}
+.foot-meta{color:#a3b3c4;font-size:12.5px;line-height:1.9;margin-top:12px}
+@media(prefers-color-scheme:dark){footer{border-color:#26384a}.foot-brand{color:#e6f0f8}.foot-links a{background:#1b2b3a;border-color:#2c4256;color:#9db8cc}}
+
 .ok{color:#3d9970}.warn{color:#d98a41}
 .dns-row{display:flex;justify-content:space-between;gap:16px;padding:9px 12px;background:#f4f8fb;border-radius:10px;margin-top:8px;flex-wrap:wrap}
 .dns-ip{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;color:#23405c;word-break:break-all}
@@ -107,7 +130,7 @@ details p{margin:10px 0 2px}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></head>
 <body><div class="wrap">
-<header><h1><span class="star">✦</span> Sky Glob IP</h1>
+<header><h1><img src="https://pbizk.com/assets/logo-mark-transparent.png" alt="Sky Glob" width="38" height="38" style="border-radius:50%;vertical-align:-9px;margin-right:8px">Sky Glob IP</h1>
 <p class="sub">IP 查询 · 纯净度检测 · 泄露检查 &nbsp;|&nbsp; <a href="https://pbizk.com" target="_blank" rel="noopener">Sky Glob 导航台</a> &nbsp;|&nbsp; <a href="#" onclick="toggleLang();return false" id="langbtn">EN</a></p></header>
 <nav class="topnav">
 <button class="tab active" onclick="switchTop(this,'ip')">IP 检测</button>
@@ -260,7 +283,18 @@ details p{margin:10px 0 2px}
 </div></div>
 
 </aside></div>
-<footer>数据来源：Cloudflare 边缘 · ip.sb · 五大 DNS 黑名单，仅供参考 · © Sky Glob · <a href="https://pbizk.com">pbizk.com</a> · <a href="https://t.me/sky_glob_off">Telegram 频道</a> · <a href="/api-doc">免费 API</a> · <span id="todaycount"></span></footer>
+<footer><div class="foot-card">
+<div class="foot-grid">
+<div>
+<div class="foot-brand"><img src="https://pbizk.com/assets/logo-mark-transparent.png" alt="Sky Glob">Sky Glob IP</div>
+<div class="foot-tag">IP 查询 · 纯净度检测 · 泄露检查<br>轻、快、随处可达，跑在 Cloudflare 边缘。</div>
+</div>
+<nav class="foot-col"><h4>检测</h4><a href="/">IP 纯净度</a><a href="/dns">DNS 解析</a><a href="/port">端口检测</a><a href="/speed">下载测速</a></nav>
+<nav class="foot-col"><h4>工具</h4><a href="/tools">工具箱</a><a href="/tools/ai">AI 工具</a><a href="/tools/short">短链接</a><a href="/api-doc">免费 API</a></nav>
+<nav class="foot-col"><h4>Sky Glob</h4><a href="https://pbizk.com">导航台</a><a href="https://pbizk.com/guides">建站指南</a><a href="https://pbizk.com/novel">连载小说</a><a href="https://t.me/sky_glob_off">Telegram 频道</a></nav>
+</div>
+<div class="foot-bottom"><span>数据来源：Cloudflare 边缘 · ip.sb · 五大 DNS 黑名单，仅供参考 · <span id="todaycount"></span></span><span>© 2026 Sky Glob · Logo 与品牌资产保留所有权利，未经许可不得使用</span></div>
+</div></footer>
 </div><script>
 function rows(el,d){var en=(typeof langZh!=="undefined"&&!langZh);var items=[["国家 / 地区",en?(d.country_en||d.country):d.country],["城市",en?(d.city_en||d.city):d.city],["ASN",d.asn],["运营商 / 组织",en?(d.org_en||d.org):d.org],["IP 类型",d.type],["时区",en?(d.timezone_en||d.timezone):d.timezone],["经纬度",d.latlon],["Cloudflare 节点",en?(d.colo_en||d.colo):d.colo],["DNS 黑名单",d.blacklist],["反向 DNS",d.ptr]];
 el.innerHTML=items.filter(function(x){return x[1]}).map(function(x){

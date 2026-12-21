@@ -1,5 +1,7 @@
 # Sky Glob · Edge Hub
 
+<p align="center"><img src="https://pbizk.com/assets/og-logo.jpg" alt="Sky Glob" width="420"></p>
+
 [![Sky Glob](https://pbizk.com/badge.svg)](https://pbizk.com/?utm_source=badge)
 [English](README.md) · 简体中文
 
@@ -13,14 +15,14 @@
 
 ## 功能
 
-- 43 个精选站点，5 个分类（AI 与开发 / 云与域名 / 网络与代理 / 实用工具 / 创作与灵感），站点详情页、分类落地页
+- 47 个精选站点，5 个分类（AI 与开发 / 云与域名 / 网络与代理 / 实用工具 / 创作与灵感），站点详情页、分类落地页
 - 命令面板（Ctrl+K）、搜索建议、bang 命令（!gh / !yt / !bd…）、拼音首字母与模糊搜索
 - 常用直达 Dock（热度排序 + 置顶）、星标/热度/最近访问 KV 云端同步
 - 11 套皮肤 + 夜间自动切换、13 种语言（新访客默认英文）
 - 小工具抽屉（二维码/密码/时间戳/JSON/Base64/颜色）、番茄钟、便签、分享图
 - 域名探针与 Nezha 节点状态联动、美元汇率、世界时钟、三天天气预报
 - 管理后台：站点增删、导入导出（JSON/Chrome 书签）、版本历史、TOTP 两步验证、登录限流与日志
-- 原创内容：建站指南 10 篇（中英双语）、连载小说《觉醒协议》、访客来源统计（来源/国家/设备/UV）、代部署落地页；每 6 小时站点巡检，连续 3 次打不开自动废弃并 Telegram 通知
+- 原创内容：建站指南 11 篇（中英双语）、连载小说《觉醒协议》6 章、访客来源统计（来源/国家/设备/UV）、代部署落地页；每 6 小时站点巡检，连续 3 次打不开自动废弃并 Telegram 通知
 - SEO/GEO：sitemap、llms.txt、JSON-LD、IndexNow 自动推送、RSS
 - PWA + 新标签页扩展（extension/ 目录）、全设备响应式（手机/平板/电脑）
 
@@ -44,3 +46,13 @@ Telegram `@SKY_GLOB` · 邮箱 `j2eework@hotmail.com`
 - `extension/` — Chrome/Edge 新标签页扩展
 - `PRODUCT.md` / `PROMOTION.md` — 产品化与推广笔记
 - `patches/` — 历次功能补丁脚本（开发记录）
+
+## 作者
+
+拾光（Shiguang）· 邮箱 j2eework@hotmail.com · Telegram https://t.me/SKY_GLOB · GitHub https://github.com/plartworker
+
+IP 检测：https://ip.pbizk.com · 域名探针：https://est.tst.loc.cc
+
+## 品牌资产
+
+Sky Glob 名称、月环 Logo、金鲤图标等品牌资产 © 2026 Sky Glob，保留所有权利，不随代码开源，未经许可不得使用。
