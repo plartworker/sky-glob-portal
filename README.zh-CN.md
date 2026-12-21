@@ -1,13 +1,20 @@
+<div align="center">
+
 # Sky Glob · Edge Hub
 
-<p align="center"><img src="https://pbizk.com/assets/og-logo.jpg" alt="Sky Glob" width="420"></p>
+<img src="https://pbizk.com/assets/og-logo.jpg" alt="Sky Glob" width="420">
 
-[![Sky Glob](https://pbizk.com/badge.svg?v=3)](https://pbizk.com/?utm_source=badge)
-[English](README.md) · 简体中文
+**收藏夹吃灰？一键变导航**
+
+[![Sky Glob](https://pbizk.com/badge.svg?v=3)](https://pbizk.com/?utm_source=badge) &nbsp; [English](README.md) · 简体中文
 
 把常用的互联网，收进一页。一个跑在 Cloudflare Workers 上的个人导航台，单文件部署，KV 存配置与素材、D1 存文章与统计。
 
-**在线演示：https://pbizk.com/**
+**在线演示：https://pbizk.com/** · **IP 检测：https://ip.pbizk.com/**
+
+</div>
+
+---
 
 ![收藏夹吃灰？一键变导航](https://pbizk.com/assets/import-bookmarks.gif)
 
