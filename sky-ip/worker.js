@@ -26,12 +26,12 @@ details p{margin:10px 0 2px}
 <h2>域名解析</h2><p><code>GET https://ip.pbizk.com/api/dns?name=pbizk.com</code></p>
 <h2>端口检测</h2><p><code>GET https://ip.pbizk.com/api/port?host=8.8.8.8&port=53</code></p>
 <p><a href="/">← 回到 Sky Glob IP</a></p></body></html>`;
-const VERSION = "1797838182";
+const VERSION = "1797859111";
 const HTML = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sky Glob IP · IP 地址查询 / 纯净度检测</title>
 <meta name="description" content="清新淡雅的 IP 检测：IP 地址、地理位置、ASN、机房/家宽、纯净度评分、DNS 黑名单、WebRTC 泄露、延迟测试。">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="alternate" hreflang="zh-CN" href="https://ip.pbizk.com/"><link rel="alternate" hreflang="en" href="https://ip.pbizk.com/en"><link rel="alternate" hreflang="x-default" href="https://ip.pbizk.com/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
 <style>
 *{box-sizing:border-box}body{margin:0;color:#2c3e50;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
@@ -999,17 +999,39 @@ export default {
       return Response.json({ day, count: n });
     }
     if (url.pathname === "/api/version") return new Response(VERSION, { headers: { "cache-control": "no-store" } });
-    if (url.pathname === "/robots.txt") return new Response("User-agent: *\nAllow: /\n", { headers: { "content-type": "text/plain" } });
-    if (url.pathname === "/api-doc") return new Response(API_DOC, { headers: { "content-type": "text/html; charset=utf-8" } });
+    if (url.pathname === "/sitemap.xml") {
+      const pages = ["/", "/dns", "/port", "/speed", "/tools", "/tools/ai", "/tools/short",
+        "/tools/json", "/tools/qr", "/tools/subnet", "/tools/codec", "/tools/password", "/api-doc"];
+      const base = "https://ip.pbizk.com";
+      const entry = (loc, zh, en, priority) =>
+        "  <url>\n    <loc>" + loc + "</loc>\n" +
+        '    <xhtml:link rel="alternate" hreflang="zh-CN" href="' + zh + '"/>\n' +
+        '    <xhtml:link rel="alternate" hreflang="en" href="' + en + '"/>\n' +
+        '    <xhtml:link rel="alternate" hreflang="x-default" href="' + zh + '"/>\n' +
+        "    <lastmod>2026-12-21</lastmod>\n    <changefreq>weekly</changefreq>\n" +
+        "    <priority>" + priority + "</priority>\n  </url>";
+      const urls = [];
+      for (const p of pages) {
+        const zh = base + p;
+        const en = base + (p === "/" ? "/en" : "/en" + p);
+        const priority = p === "/" ? "1.0" : (p === "/tools" || p === "/dns" ? "0.9" : "0.8");
+        urls.push(entry(zh, zh, en, priority), entry(en, zh, en, priority));
+      }
+      const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
+        urls.join("\n") + "\n</urlset>\n";
+      return new Response(req.method === "HEAD" ? null : xml,
+        { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
+    }
+    if (url.pathname === "/robots.txt") return new Response("User-agent: *\nAllow: /\nSitemap: https://ip.pbizk.com/sitemap.xml\n", { headers: { "content-type": "text/plain" } });
+    if (url.pathname === "/api-doc" || url.pathname === "/en/api-doc") return new Response(API_DOC, { headers: { "content-type": "text/html; charset=utf-8" } });
     if (url.pathname === "/manifest.webmanifest") return Response.json({
       name: "Sky Glob IP", short_name: "Sky IP", start_url: "/", display: "standalone",
       background_color: "#f2f7fb", theme_color: "#4a7fa5",
       icons: [{ src: "https://pbizk.com/favicon.svg", sizes: "any", type: "image/svg+xml" }] },
       { headers: { "content-type": "application/manifest+json" } });
-    if (url.pathname === "/en") {
-      let html = HTML.replace("</script></body></html>", "toggleLang();</script></body></html>");
-      return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
-    }
+    const isEn = url.pathname === "/en" || url.pathname.startsWith("/en/");
+    const enPath = isEn ? (url.pathname.slice(3) || "/") : url.pathname;
     const toolPages = { "/dns": ["dns", "域名解析查询", "免费域名解析查询：A / AAAA / MX / TXT / NS / CNAME 记录一键查询。"],
       "/port": ["port", "端口开放检测", "免费端口检测：输入 IP 或域名和端口，立即检测端口是否开放。"],
       "/speed": ["speed", "下载速度测试", "免费下载测速：基于 Cloudflare 边缘节点测试你的下载带宽。"],
@@ -1022,8 +1044,8 @@ export default {
       "/tools/codec": ["tools", "Base64 编解码", "免费 Base64 / URL 编解码与时间戳转换工具。", "tool-codec"],
       "/tools/password": ["tools", "强密码生成器", "免费强密码与 UUID 生成器，浏览器本地生成不上传。", "tool-gen"] };
     let html = HTML;
-    if (toolPages[url.pathname]) {
-      const [tab, title, desc, anchor] = toolPages[url.pathname];
+    if (toolPages[enPath]) {
+      const [tab, title, desc, anchor] = toolPages[enPath];
       html = html.replace("<title>Sky Glob IP · IP 地址查询 / 纯净度检测</title>",
         "<title>" + title + " · Sky Glob IP</title>")
         .replace('content="清新淡雅的 IP 检测：IP 地址、地理位置、ASN、机房/家宽、纯净度评分、DNS 黑名单、WebRTC 泄露、延迟测试。"',
@@ -1031,11 +1053,18 @@ export default {
         .replace("</script></body></html>", "initTab(\"" + tab + "\");" +
           (anchor ? "setTimeout(function(){var el=document.getElementById(\"" + anchor + "\");if(el){el.scrollIntoView({behavior:\"smooth\"});el.style.outline=\"2px solid #d9a441\"}},300);" : "") +
           "</script></body></html>");
-    } else if (/^\/[0-9]{1,3}(\.[0-9]{1,3}){3}$/.test(url.pathname)) {
-      const ip = url.pathname.slice(1);
+    } else if (/^\/[0-9]{1,3}(\.[0-9]{1,3}){3}$/.test(enPath)) {
+      const ip = enPath.slice(1);
       html = html.replace("<title>Sky Glob IP · IP 地址查询 / 纯净度检测</title>",
         "<title>" + ip + " IP 查询 · Sky Glob IP</title>")
         .replace("</script></body></html>", "initIp(\"" + ip + "\");</script></body></html>");
+    }
+    if (isEn) {
+      html = html.replace('<html lang="zh-CN">', '<html lang="en">')
+        .replace("<title>Sky Glob IP · IP 地址查询 / 纯净度检测</title>", "<title>Sky Glob IP · IP Lookup / Purity Check</title>")
+        .replace('content="清新淡雅的 IP 检测：IP 地址、地理位置、ASN、机房/家宽、纯净度评分、DNS 黑名单、WebRTC 泄露、延迟测试。"',
+          'content="IP lookup and purity check: location, ASN, datacenter/residential, purity score, DNS blacklist, WebRTC leak and latency tests."')
+        .replace("</script></body></html>", "toggleLang();</script></body></html>");
     }
     return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
   },
