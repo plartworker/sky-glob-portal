@@ -36,3 +36,8 @@
 - sitemap 同步 GSC/Bing：门户 168 页成功、IP 站 https://ip.pbizk.com/sitemap.xml 26 页成功
 - PH 2026-12-22 16:01 CST 上线，画廊 7 项（GIF 第一）
 - 推广红线：不带定价/收费/接单话术；用各渠道短链接（见 SHORT-LINKS.md）
+
+
+## Sky Glob IP — IP 检测网站
+
+**https://ip.pbizk.com**（英文版 https://ip.pbizk.com/en）— IP 纯净度评分、DNS 泄漏检测、端口扫描、测速、工具箱（JSON / 二维码 / 子网 / 编解码 / 密码 / 短链接）与 AI 工具，中英双语，自带 sitemap（26 条）。源码在 `sky-ip/`。

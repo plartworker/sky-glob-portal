@@ -29,3 +29,8 @@
 ## 安全规则
 - 买家自己创建并保管密码与 Token，交付后建议立即更换
 - 不代管买家账号，不留后门
+
+
+## Sky Glob IP — IP 检测网站
+
+**https://ip.pbizk.com**（英文版 https://ip.pbizk.com/en）— IP 纯净度评分、DNS 泄漏检测、端口扫描、测速、工具箱（JSON / 二维码 / 子网 / 编解码 / 密码 / 短链接）与 AI 工具，中英双语，自带 sitemap（26 条）。源码在 `sky-ip/`。

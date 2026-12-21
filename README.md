@@ -63,3 +63,8 @@ By **Shiguang** — Sky Glob IP checker: https://ip.pbizk.com · Domain probe: h
 ## Brand assets
 
 The Sky Glob name, moon-wreath logo, golden-koi icon, and other brand assets are © 2026 Sky Glob, all rights reserved. They are **not** covered by the open-source license of the code in this repository and may not be used without prior written permission.
+
+
+## Sky Glob IP — IP Checker
+
+**https://ip.pbizk.com** (English: https://ip.pbizk.com/en) — IP purity score, DNS leak check, port scan, speed test, toolbox (JSON / QR / subnet / codec / password / short links) and AI tools, bilingual with its own sitemap (26 URLs). Source in `sky-ip/`.
