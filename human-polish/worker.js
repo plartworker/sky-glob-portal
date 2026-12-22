@@ -28,6 +28,7 @@ function buildPrompt(body, experiences) {
     "平台要求：" + PLATFORMS[platform],
     "语气：" + (toneMap[body.tone] || toneMap.calm) + "；强度：" + (body.strength === "light" ? "轻润色（保留结构，只改口吻）" : "深度重写（可重组结构）") + "；长度：" + (lenMap[body.length] || lenMap.medium),
     "作者的真实经验（只能用这些，不要编造其他经历）：\n" + expText,
+    body.style ? "作者的风格要求（在不违反硬规则前提下尽量满足）：" + String(body.style).slice(0, 500) : "作者未提额外风格要求。",
     body.scene ? "本次真实场景/数据（作者提供，可直接使用）：" + String(body.scene).slice(0, 1500) : "本次未提供额外场景数据。",
     "AI 草稿原文：\n" + String(body.text || "").slice(0, 3000),
     '输出 JSON 格式：{"versions":[{"label":"稳重版","text":"..."},{"label":"口语版","text":"..."},{"label":"犀利版","text":"..."}],"changes":["改了什么，一句话一条，最多4条"],"missing":["还缺什么真实细节，一句话能答的问题，最多3个，没有则空数组"],"checklist":{"scene":true,"data":true,"opinion":true,"tradeoff":true,"hook":true}}',
@@ -94,7 +95,22 @@ export default {
       if (path === "/sitemap.xml") {
         return new Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://human.pbizk.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url></urlset>', { headers: { "content-type": "application/xml" } });
       }
+      if (path === "/api/quota") {
+        const ip = req.headers.get("cf-connecting-ip") || "unknown";
+        const day = new Date().toISOString().slice(0, 10);
+        const used = parseInt((await env.HUMAN_KV.get("human:rl:" + day + ":" + ip)) || "0", 10);
+        return json({ used, remaining: Math.max(0, 10 - used), limit: 10 });
+      }
       if (path === "/api/version") return new Response(VERSION, { headers: { "cache-control": "no-store" } });
+      if (path === "/api/prompt" && req.method === "POST") {
+        const origin = req.headers.get("origin") || "";
+        if (origin && !origin.startsWith("https://human.pbizk.com")) return json({ error: "来源不允许" }, 403);
+        const body = await req.json().catch(() => ({}));
+        if (body.website) return json({ error: "请求无效" }, 400);
+        const experiences = (Array.isArray(body.experiences) ? body.experiences : [])
+          .slice(0, 8).map((e) => String(e || "").slice(0, 300).trim()).filter(Boolean);
+        return json({ messages: buildPrompt(body, experiences) });
+      }
       if (path === "/api/polish" && req.method === "POST") {
         const origin = req.headers.get("origin") || "";
         if (origin && !origin.startsWith("https://human.pbizk.com")) return json({ error: "来源不允许" }, 403);
@@ -132,12 +148,12 @@ const PAGE = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>真人润色 - 把 AI 内容改成真人口吻，带个人经验和场景数据 | Sky Glob</title>
+<title>真人润色 - AI 内容真人口吻，带个人经验和场景数据 | Sky Glob</title>
 <meta name="description" content="免费 AI 润色工具：粘贴 AI 草稿，填入你自己的真实经验和实测数据，一次生成稳重、口语、犀利三个真人口吻版本。支持 HN 英文评论、知乎、掘金、X、公众号。绝不编造经历与数字，缺数据留占位追问。">
 <link rel="canonical" href="https://human.pbizk.com/">
 <link rel="icon" type="image/png" href="/favicon.png">
 <meta property="og:image" content="https://human.pbizk.com/logo.png">
-<meta property="og:title" content="真人润色 - AI 内容改真人口吻">
+<meta property="og:title" content="真人润色 - AI 内容真人口吻">
 <meta property="og:description" content="带个人经验、场景数据的高质量润色，三个版本一次出。">
 <meta property="og:url" content="https://human.pbizk.com/">
 <meta property="og:type" content="website">
@@ -150,12 +166,38 @@ a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .logo{font-size:20px;font-weight:700;display:flex;align-items:center;gap:9px}.logo img{width:34px;height:34px;border-radius:9px}.logo{color:#23405c}.logo span{background:linear-gradient(100deg,#23405c 20%,#4a7fa5 55%,#d9a441 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
 nav a{margin-left:16px;color:var(--muted);font-size:14px}
-.hero{margin:28px 0 18px}.hero h1{font-size:32px;margin:0 0 8px;line-height:1.3;color:#23405c}.hero p{color:var(--muted);margin:0;line-height:1.7;max-width:760px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:880px){.grid{grid-template-columns:1fr}.hero h1{font-size:25px}}
+.modal-mask{position:fixed;inset:0;background:rgba(35,64,92,.45);display:flex;align-items:center;justify-content:center;z-index:2000;padding:16px}
+.modal-card{background:#fff;border-radius:18px;padding:20px 22px;width:min(560px,100%);max-height:90vh;overflow-y:auto;box-shadow:0 18px 50px rgba(35,64,92,.3)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:#23405c}
+.grid>div:first-child>.card:first-child{overflow:hidden}
+.hero{margin:22px 0 16px;background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(247,243,234,.9));border:1px solid var(--line);border-radius:18px;padding:24px 26px;box-shadow:0 6px 24px rgba(70,110,150,.07)}
+.hero-kicker{font-size:13px;font-weight:700;color:var(--acc2);letter-spacing:.08em;margin-bottom:8px}
+.hero h1{font-size:36px;margin:0 0 10px;line-height:1.25;color:#23405c}
+.hero h1 .grad{background:linear-gradient(100deg,#4a7fa5,#d9a441);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);margin:0 0 14px;line-height:1.7}
+.hero-chips{display:flex;gap:8px;flex-wrap:wrap}
+.hero-chips span{font-size:12.5px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:#456}
+.hero-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}@media(max-width:880px){.hero-steps{grid-template-columns:1fr}}
+.step{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.75);border:1px solid var(--line);border-radius:16px;padding:12px 16px;box-shadow:0 6px 24px rgba(70,110,150,.06)}
+.step b{flex:none;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#4a7fa5,#d9a441);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+.step strong{display:block;color:#23405c;font-size:15px}
+.step small{color:var(--muted);font-size:12.5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid>div:first-child>.card:first-child,.grid>div:last-child>.card{height:578px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#c3d4e4 transparent}
+.grid>div:first-child>.card:first-child::-webkit-scrollbar,.grid>div:last-child>.card::-webkit-scrollbar{width:8px}
+.grid>div:first-child>.card:first-child::-webkit-scrollbar-thumb,.grid>div:last-child>.card::-webkit-scrollbar-thumb{background:#c3d4e4;border-radius:8px}
+@media(max-width:880px){.grid>div:first-child>.card:first-child,.grid>div:last-child>.card{height:auto;overflow:visible}}
+.grid>div:last-child>.card{overflow:hidden}
+.grid>div:last-child>.card{display:flex;flex-direction:column}
+.grid>div:last-child>.card>.flex{margin-top:auto;padding-top:12px}
+#expList{max-height:302px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#c3d4e4 transparent;padding-right:4px}
+#expList::-webkit-scrollbar{width:8px}
+#expList::-webkit-scrollbar-thumb{background:#c3d4e4;border-radius:8px}
+@media(max-width:880px){#expList{max-height:320px}}@media(max-width:880px){.grid{grid-template-columns:1fr}.hero h1{font-size:25px}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 6px 24px rgba(70,110,150,.07);backdrop-filter:blur(6px)}
 .card h2{font-size:15px;margin:0 0 12px;color:#23405c;letter-spacing:.04em}
 label{font-size:13px;color:var(--muted);display:block;margin:12px 0 6px}
-textarea,input[type=text],select{width:100%;background:#fff;border:1px solid #d7e2ec;border-radius:12px;color:var(--text);padding:11px 13px;font-size:14px;line-height:1.6;box-shadow:0 4px 16px rgba(90,130,170,.08)}
+textarea,input[type=text],input[type=password],select{width:100%;background:#fff;border:1px solid #d7e2ec;border-radius:12px;color:var(--text);padding:11px 13px;font-size:14px;line-height:1.6;box-shadow:0 4px 16px rgba(90,130,170,.08)}
 textarea:focus,input:focus,select:focus{outline:none;border-color:#7fb2d9;box-shadow:0 0 0 3px rgba(127,178,217,.25)}
 .row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:560px){.row{grid-template-columns:repeat(2,1fr)}}
 .btn{background:#4a7fa5;color:#fff;border:0;border-radius:12px;padding:13px 18px;font-size:15px;font-weight:700;cursor:pointer;width:100%;margin-top:16px}.btn:hover{background:#3d6d91}
@@ -174,10 +216,20 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:#7fb2d9;box-sh
 .check{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 14px;font-size:13.5px;margin:8px 0}
 .check .y{color:var(--ok)}.check .n{color:var(--bad)}
 ul.tight{margin:6px 0;padding-left:18px;line-height:1.7;font-size:14px;color:var(--muted)}
-.err{color:var(--bad);font-size:14px;margin-top:10px;min-height:20px}
+.err{color:var(--bad);font-size:14px;margin-top:10px}.err:empty{display:none}
 .hist{border-top:1px solid var(--line);padding:10px 0;font-size:13.5px;color:var(--muted);cursor:pointer;line-height:1.6}
 .hist:hover{color:var(--text)}
-footer{margin-top:34px;color:var(--muted);font-size:13px;line-height:1.9;border-top:1px solid var(--line);padding-top:16px}
+footer{margin-top:26px}
+.foot-card{background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(247,243,234,.9));border:1px solid var(--line);border-radius:18px;padding:20px 24px;box-shadow:0 6px 24px rgba(70,110,150,.07)}
+.foot-brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.foot-brand img{width:40px;height:40px;border-radius:10px}
+.foot-brand strong{display:block;font-size:17px;color:#23405c}
+.foot-brand small{color:var(--muted);font-size:12.5px}
+.foot-links{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.foot-links a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13.5px;color:#456}
+.foot-links a:hover{border-color:var(--acc2);text-decoration:none}
+.foot-note{color:var(--muted);font-size:13px;line-height:1.8;margin:0 0 10px}
+.foot-copy{color:#9db0c2;font-size:12.5px;line-height:1.8;margin:0;border-top:1px dashed var(--line);padding-top:12px}
 .hp{position:absolute;left:-9999px;opacity:0}
 .flex{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 </style>
@@ -189,14 +241,21 @@ footer{margin-top:34px;color:var(--muted);font-size:13px;line-height:1.9;border-
   <nav><a href="https://pbizk.com">导航台</a><a href="https://ip.pbizk.com">IP 检测</a><a href="https://ip.pbizk.com/tools/ai">AI 工具箱</a></nav>
 </header>
 <section class="hero">
-  <h1>AI 写的东西，一眼就被看出来？<br>加上你的真实经验和数据，就像你自己写的。</h1>
-  <p>粘贴 AI 草稿，勾选你自己的真实经验，一次出稳重、口语、犀利三版。只用你给的经验和数据，<b>绝不编造</b>；缺数据会留占位追问你。经验库和历史只存在你自己的浏览器里，服务端不保存正文。免费，每人每天 10 次。</p>
+  <div class="hero-kicker">✍️ AI 草稿 → 真人口吻</div>
+  <h1>AI 写的稿子，<span class="grad">也有人味。</span></h1>
+  <p>把你的真实经验和实测数据织进去，一次出<b>稳重 · 口语 · 犀利</b>三版。只用你给的素材，<b>绝不编造</b>；缺数据留占位追问你。</p>
+  <div class="hero-chips"><span>🚫 不编造经历</span><span>🔒 只存本机浏览器</span><span id="quotaChip">🎁 免费 · 每天 10 次</span></div>
+  <div class="hero-steps">
+    <div class="step"><b>1</b><div><strong>粘贴草稿</strong><small>AI 生成的原文</small></div></div>
+    <div class="step"><b>2</b><div><strong>勾选经验</strong><small>你的真实经历与数据</small></div></div>
+    <div class="step"><b>3</b><div><strong>拿走三版</strong><small>挑一版，润两句就能发</small></div></div>
+  </div>
 </section>
 <div class="grid">
   <div>
     <div class="card">
       <h2>1. 粘贴 AI 草稿</h2>
-      <textarea id="input" rows="9" placeholder="把 AI 生成的内容粘贴到这里（最多 3000 字）"></textarea>
+      <textarea id="input" rows="8" placeholder="把 AI 生成的内容粘贴到这里（最多 3000 字）"></textarea>
       <input class="hp" type="text" id="website" tabindex="-1" autocomplete="off">
       <div class="row">
         <div><label>平台</label><select id="platform">
@@ -210,9 +269,28 @@ footer{margin-top:34px;color:var(--muted);font-size:13px;line-height:1.9;border-
       <label>本次的真实场景 / 数据（可选，越具体越像真人）</label>
       <textarea id="scene" rows="3" placeholder="例：上周上线后首日 PV 3200，缓存命中率从 61% 提到 89%，凌晨还崩了一次"></textarea>
       <div class="flex"><button class="btn2" id="exampleBtn" type="button">填入示例试试</button></div>
+      <div class="flex"><button class="btn2" id="aiCfgBtn" type="button">⚙️ 自定义 AI</button></div>
+      <div class="modal-mask" id="aiModal" style="display:none">
+        <div class="modal-card">
+          <div class="modal-head"><strong>⚙️ 自定义 AI</strong><button class="btn2" id="aiModalClose" type="button">✕ 关闭</button></div>
+        <label>接口地址（OpenAI 兼容，如 DeepSeek / 通义 / Kimi）</label>
+        <input type="text" id="aiBase" placeholder="https://api.deepseek.com/v1">
+        <label>API Key（只存你浏览器本地，不上传本站）</label>
+        <input type="password" id="aiKey" placeholder="sk-..." autocomplete="off">
+        <label>模型名</label>
+        <input type="text" id="aiModel" placeholder="deepseek-chat">
+        <label>我的风格要求（人设 / 口吻，免费模式也生效）</label>
+        <textarea id="stylePrompt" rows="2" placeholder="例：多用短句，带点自嘲，像跟朋友聊天，别端着"></textarea>
+        <p class="hint">填了 Key+模型就走你自己的 AI，不占每天 10 次免费额度；清空 Key 恢复免费模式。</p>
+      
+        </div>
+      </div>
     </div>
-    <div class="card" style="margin-top:16px">
-      <h2>2. 我的真实经验库</h2>
+
+  </div>
+  <div>
+    <div class="card">
+      <h2>2. 真实经验库</h2>
       <p class="hint">填你自己的经历，勾选本次能用的。写得越具体（年限、场景、数字、踩过的坑），润色越像你本人。只存在你的浏览器。</p>
       <div id="expList"></div>
       <div class="flex">
@@ -229,8 +307,8 @@ footer{margin-top:34px;color:var(--muted);font-size:13px;line-height:1.9;border-
       <div class="err" id="err"></div>
     </div>
   </div>
-  <div>
-    <div class="card">
+</div>
+    <div class="card" style="margin-top:16px">
       <h2>3. 润色结果 <span class="hint" id="remain"></span></h2>
       <div id="result"><p class="hint">结果会出现在这里：三个版本、质量检查清单、还缺什么真实细节。</p></div>
     </div>
@@ -239,15 +317,26 @@ footer{margin-top:34px;color:var(--muted);font-size:13px;line-height:1.9;border-
       <div id="history"><p class="hint">暂无记录。</p></div>
       <div class="flex"><button class="btn2" id="clearHist" type="button">清空历史</button></div>
     </div>
-  </div>
-</div>
 <footer>
-  真人润色是 <a href="https://pbizk.com">Sky Glob 导航台</a> 的工具之一，更多工具见 <a href="https://ip.pbizk.com/tools/ai">https://ip.pbizk.com/tools/ai</a>。<br>
-  请只填你自己的真实经验——编造的经历和数据，读者一眼就能看出来。
+  <div class="foot-card">
+    <div class="foot-links">
+      <a href="https://pbizk.com">🧭 Sky Glob 导航台</a>
+      <a href="https://ip.pbizk.com">🌐 IP 纯净度检测</a>
+      <a href="https://ip.pbizk.com/tools/ai">🧰 AI 工具箱</a>
+    </div>
+    <p class="foot-copy">© 2026 Sky Glob · 真人润色（https://human.pbizk.com）。本站名称、Logo 与页面设计版权归 Sky Glob 所有，未经许可请勿复制或冒用；润色结果版权归使用者本人。</p>
+  </div>
 </footer>
 </div>
 <script>
 function $(id){return document.getElementById(id)}
+function setQuota(used){const c=$("quotaChip");if(c)c.textContent="🎁 免费 · 每天 10 次 · 已用 "+used+" 次";}
+$("aiCfgBtn").onclick=function(){$("aiModal").style.display="flex"};
+$("aiModalClose").onclick=function(){$("aiModal").style.display="none"};
+$("aiModal").onclick=function(e){if(e.target===$("aiModal"))$("aiModal").style.display="none"};
+var aiCfg={};try{aiCfg=JSON.parse(localStorage.getItem("human_ai")||"{}")}catch(e){}
+["aiBase","aiKey","aiModel","stylePrompt"].forEach(function(id){var el=$(id);if(!el)return;el.value=aiCfg[id]||"";el.oninput=function(){aiCfg[id]=el.value.trim();try{localStorage.setItem("human_ai",JSON.stringify(aiCfg))}catch(e){}}});
+fetch("/api/quota").then(r=>r.json()).then(d=>{if(typeof d.used==="number")setQuota(d.used);}).catch(()=>{});
 function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -310,31 +399,64 @@ $("importGo").onclick=function(){
     save("human_exp",experiences);renderExp();$("importBox").style.display="none";$("err").textContent="导入成功，共 "+experiences.length+" 条。";
   }catch(e){$("err").textContent="JSON 格式不对，检查一下。"}
 };
+var EXAMPLES=[
+ {platform:"juejin",text:"随着云计算技术的不断发展，越来越多的开发者开始使用边缘计算平台来部署自己的应用。值得注意的是，缓存策略对于提升系统性能具有重要意义。综上所述，合理使用缓存和数据库可以显著优化用户体验，赋能业务增长。",
+  exp:"（示例，请改成你自己的）我运营一个小网站，高峰期缓存读取量冲到免费额度的约一半，后来加了 60 秒内存缓存并迁移到数据库"},
+ {platform:"zhihu",text:"在当今快节奏的生活中，时间管理对于每个人来说都至关重要。合理规划时间不仅能够提高工作效率，还能够让生活更加充实。总而言之，掌握时间管理的方法，是实现个人成长的关键所在。",
+  exp:"（示例，请改成你自己的）我以前每天加班到十点，后来把任务按重要程度排，晚上十一点前能睡，坚持了三个月"},
+ {platform:"wechat",text:"随着科技的不断发展，人工智能已经深入到我们生活的方方面面。值得注意的是，AI 工具的合理使用可以极大地提升内容创作的效率。综上所述，拥抱 AI 是每一个创作者的必由之路。",
+  exp:"（示例，请改成你自己的）我用 AI 写公众号初稿，自己改三遍，上周一篇阅读量从 200 涨到 3000"}
+];
+var lastExample=-1;
 $("exampleBtn").onclick=function(){
-  $("input").value="随着云计算技术的不断发展，越来越多的开发者开始使用边缘计算平台来部署自己的应用。值得注意的是，缓存策略对于提升系统性能具有重要意义。综上所述，合理使用缓存和数据库可以显著优化用户体验，赋能业务增长。";
-  $("platform").value="juejin";
-  if(!experiences.length){experiences=[{text:"（示例，请改成你自己的）我运营一个小网站，高峰期缓存读取量冲到免费额度的约一半，后来加了 60 秒内存缓存并迁移到数据库",on:true}];save("human_exp",experiences);renderExp()}
+  var i;do{i=Math.floor(Math.random()*EXAMPLES.length)}while(EXAMPLES.length>1&&i===lastExample);
+  lastExample=i;var ex=EXAMPLES[i];
+  $("input").value=ex.text;$("platform").value=ex.platform;
+  experiences=experiences.filter(function(e){return e.text.indexOf("（示例")!==0});
+  experiences.unshift({text:ex.exp,on:true});
+  save("human_exp",experiences);renderExp();
 };
 $("clearHist").onclick=function(){histList=[];save("human_hist",histList);renderHist()};
 $("go").onclick=async function(){
   var text=$("input").value.trim();$("err").textContent="";
   if(!text){$("err").textContent="先粘贴 AI 草稿。";return}
-  var btn=$("go");btn.disabled=true;btn.textContent="润色中…（约 10-30 秒）";
+  var btn=$("go");btn.disabled=true;
+  var cd=30;btn.textContent="润色中… 预计还需 "+cd+" 秒";
+  var cdTimer=setInterval(function(){cd--;btn.textContent=cd>0?"润色中… 预计还需 "+cd+" 秒":"润色中… 快好了，再等一下";},1000);
   try{
-    var r=await fetch("/api/polish",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({
-      text:text,platform:$("platform").value,tone:$("tone").value,strength:$("strength").value,length:$("length").value,
-      scene:$("scene").value,website:$("website").value,
-      experiences:experiences.filter(function(e){return e.on}).map(function(e){return e.text})
-    })});
-    var data=await r.json();
-    if(!r.ok)throw new Error(data.error||"请求失败");
+    var payload={text:text,platform:$("platform").value,tone:$("tone").value,strength:$("strength").value,length:$("length").value,
+      scene:$("scene").value,website:$("website").value,style:$("stylePrompt").value,
+      experiences:experiences.filter(function(e){return e.on}).map(function(e){return e.text})};
+    var data;
+    if(aiCfg.aiKey&&aiCfg.aiModel){
+      var pr=await fetch("/api/prompt",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
+      var pj=await pr.json();if(!pr.ok)throw new Error(pj.error||"请求失败");
+      var base=(aiCfg.aiBase||"https://api.openai.com/v1");while(base.endsWith("/"))base=base.slice(0,-1);
+      var cr=await fetch(base+"/chat/completions",{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+aiCfg.aiKey},
+        body:JSON.stringify({model:aiCfg.aiModel,messages:pj.messages,temperature:0.75,max_tokens:3000})});
+      var cj=await cr.json().catch(function(){return{}});
+      if(!cr.ok)throw new Error("自定义 AI 请求失败（"+cr.status+"）："+((cj.error&&cj.error.message)||"检查接口地址/Key/模型名"));
+      var content=cj.choices&&cj.choices[0]&&cj.choices[0].message&&cj.choices[0].message.content||"";
+      var a=content.indexOf("{"),b=content.lastIndexOf("}");
+      if(a<0||b<=a)throw new Error("自定义 AI 返回格式不对，换个模型试试");
+      data=JSON.parse(content.slice(a,b+1));
+      if(!data.versions||!data.versions.length)throw new Error("自定义 AI 没返回版本，换个模型试试");
+      data.checklist=data.checklist||{};data.changes=data.changes||[];data.missing=data.missing||[];
+      $("remain").textContent="（自定义 AI · 不占免费次数）";
+    }else{
+      var r=await fetch("/api/polish",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
+      data=await r.json();
+      if(!r.ok)throw new Error(data.error||"请求失败");
+    }
     showResult(data);
-    if(typeof data.remaining==="number")$("remain").textContent="（今日还剩 "+data.remaining+" 次）";
+    if(typeof data.remaining==="number"){$("remain").textContent="（今日还剩 "+data.remaining+" 次）";setQuota(10-data.remaining);}
     histList.unshift({ts:Date.now(),platform:$("platform").value,input:text,scene:$("scene").value,result:data});
     histList=histList.slice(0,30);save("human_hist",histList);renderHist();
   }catch(e){$("err").textContent=e.message||"失败了，重试一下。"}
-  btn.disabled=false;btn.textContent="开始润色";
+  clearInterval(cdTimer);btn.disabled=false;btn.textContent="开始润色";
 };
+experiences=experiences.filter(function(e){return e.text.indexOf("（示例")!==0});
+save("human_exp",experiences);
 renderExp();renderHist();
 </script>
 </body>
