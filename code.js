@@ -475,8 +475,8 @@ const ASSETS = {
   "/assets/og-seo-indexing-guide.png": { type: "image/png" },
   "/assets/og-telegram-alert-bot.png": { type: "image/png" },
   "/assets/og-vps-buying-guide.png": { type: "image/png" },
-  "/assets/site-v170.css": { type: "text/css; charset=utf-8" },
-  "/assets/app-v170.js": { type: "text/javascript; charset=utf-8" },
+  "/assets/site-v171.css": { type: "text/css; charset=utf-8" },
+  "/assets/app-v171.js": { type: "text/javascript; charset=utf-8" },
   "/assets/icon-180.png": {
     type: "image/png",
   },
@@ -1227,7 +1227,7 @@ export default {
 
     if (url.pathname === "/sw.js" && (method === "GET" || method === "HEAD")) {
       const sw = [
-        "const CACHE='sky-glob-v170';",
+        "const CACHE='sky-glob-v171';",
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/assets/icon-192.png?v=10','/assets/hero-poster.jpg'])).then(()=>self.skipWaiting()))});",
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
         "self.addEventListener('fetch',e=>{",
@@ -2263,8 +2263,8 @@ function renderHTML(config, edge, cloud) {
       } catch (e) {}
     })();
   </script>
-  <link rel="preload" href="/assets/site-v170.css" as="style" />
-  <link rel="stylesheet" href="/assets/site-v170.css" />
+  <link rel="preload" href="/assets/site-v171.css" as="style" />
+  <link rel="stylesheet" href="/assets/site-v171.css" />
 </head>
 <body>
   <div class="intro-overlay" id="introOverlay" aria-hidden="true">
@@ -2281,6 +2281,15 @@ function renderHTML(config, edge, cloud) {
   <canvas id="particles"></canvas>
 
   <main class="container">
+    <div class="ph-banner" id="phBanner">
+      <a class="ph-banner-link" href="https://www.producthunt.com/products/sky-glob?launch=sky-glob" target="_blank" rel="noopener">
+        <span class="ph-banner-badge" aria-hidden="true">P</span>
+        <span class="ph-banner-text">🚀 Sky Glob 今天上线 Product Hunt，欢迎来投一票、提反馈</span>
+        <span class="ph-banner-cta">去看看 →</span>
+      </a>
+      <button class="ph-banner-close" type="button" aria-label="关闭横幅" onclick="try{localStorage.setItem('sky_glob_ph_banner_closed','1')}catch(e){}document.getElementById('phBanner').style.display='none'">×</button>
+    </div>
+    <script>(function(){try{if(localStorage.getItem('sky_glob_ph_banner_closed')){document.getElementById('phBanner').style.display='none';}}catch(e){}})();</script>
     <header class="topbar">
       <div class="brand">
         <img class="brand-logo" src="/assets/logo-mark.jpg?v=2" alt="Sky Glob" width="34" height="34">
@@ -2699,7 +2708,7 @@ function renderHTML(config, edge, cloud) {
     let smartSort = loadJSON(STORAGE_KEYS.sortMode, true);
     let activeCategory = ${JSON.stringify(page ? page.cat : "全部")};
   </script>
-  <script src="/assets/app-v170.js"></script>
+  <script src="/assets/app-v171.js"></script>
 </body>
 </html>`;
 }

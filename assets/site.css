@@ -2083,3 +2083,14 @@ html[data-mode="lite"] .en-sub { margin-left: 120px; }
 
     /* 点分类标签：隐藏 Hero，只看该分类站点；点「全部」恢复 */
     body.cat-focus .hero { display: none !important; }
+
+    /* Product Hunt 上线横幅 */
+    .ph-banner { position: relative; z-index: 65; display: flex; align-items: center; gap: 8px; margin-bottom: 16px; padding: 10px 14px; border-radius: 16px; border: 1px solid rgba(218,85,47,.45); background: linear-gradient(120deg, rgba(218,85,47,.16), rgba(245,158,11,.10) 55%, rgba(255,255,255,.06)); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .ph-banner-link { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; text-decoration: none; color: var(--text-main); font-size: 14.5px; font-weight: 650; line-height: 1.45; }
+    .ph-banner-link:hover .ph-banner-cta { text-decoration: underline; }
+    .ph-banner-badge { flex: none; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #da552f; color: #fff; font-weight: 800; font-size: 15px; }
+    .ph-banner-text { min-width: 0; }
+    .ph-banner-cta { flex: none; color: #da552f; font-weight: 800; white-space: nowrap; }
+    .ph-banner-close { flex: none; border: 0; background: transparent; color: var(--text-sub); font-size: 20px; line-height: 1; cursor: pointer; padding: 4px 6px; border-radius: 8px; }
+    .ph-banner-close:hover { color: var(--text-main); background: var(--tag-bg); }
+    @media (max-width: 640px) { .ph-banner { padding: 9px 10px; } .ph-banner-link { font-size: 13.5px; gap: 8px; } }

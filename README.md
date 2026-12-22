@@ -8,6 +8,8 @@
 
 [![Sky Glob](https://pbizk.com/badge.svg?v=3)](https://pbizk.com/?utm_source=badge) &nbsp; English · [简体中文](README.zh-CN.md)
 
+[![Product Hunt](https://img.shields.io/badge/Product%20Hunt-Live%20today-DA552F?style=for-the-badge&logo=producthunt&logoColor=white)](https://www.producthunt.com/products/sky-glob?launch=sky-glob)
+
 Your whole web, on one page. A personal start page running on Cloudflare Workers — single-file deployment, KV for config and assets, D1 for articles and stats.
 
 **Live demo: https://pbizk.com/** · **IP checker: https://ip.pbizk.com/**
@@ -30,7 +32,7 @@ One click: Cloudflare clones this repo, provisions KV + D1, and asks for your ad
 - 11 skins + night auto-switch, 2 languages (Chinese / English) (English by default for new visitors)
 - Toolbox drawer (QR code / password / timestamp / JSON / Base64 / color), Pomodoro, sticky note, share image
 - Domain-probe and Nezha node status, USD exchange rates, world clock, 3-day weather forecast
-- Original content: 11 site-building guides (zh/en) and a serialized novel (7 chapters), visitor analytics (source / country / device / UV), a deployment-service landing page; health patrol every 6 hours, sites unreachable 3 times in a row are auto-discarded with a Telegram alert
+- Original content: 11 site-building guides (zh/en) and a serialized novel (8 chapters), visitor analytics (source / country / device / UV), a deployment-service landing page; health patrol every 6 hours, sites unreachable 3 times in a row are auto-discarded with a Telegram alert
 - Admin panel: site CRUD, import/export (JSON / Chrome bookmarks), version history, TOTP 2FA, login rate-limiting and logs
 - SEO/GEO: sitemap, llms.txt, JSON-LD, IndexNow auto-push, RSS
 - PWA + new-tab extension (extension/), fully responsive (phone / tablet / desktop)

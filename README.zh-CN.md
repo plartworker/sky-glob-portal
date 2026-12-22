@@ -8,6 +8,8 @@
 
 [![Sky Glob](https://pbizk.com/badge.svg?v=3)](https://pbizk.com/?utm_source=badge) &nbsp; [English](README.md) · 简体中文
 
+[![Product Hunt](https://img.shields.io/badge/Product%20Hunt-Live%20today-DA552F?style=for-the-badge&logo=producthunt&logoColor=white)](https://www.producthunt.com/products/sky-glob?launch=sky-glob)
+
 把常用的互联网，收进一页。一个跑在 Cloudflare Workers 上的个人导航台，单文件部署，KV 存配置与素材、D1 存文章与统计。
 
 **在线演示：https://pbizk.com/** · **IP 检测：https://ip.pbizk.com/**
@@ -31,7 +33,7 @@
 - 小工具抽屉（二维码/密码/时间戳/JSON/Base64/颜色）、番茄钟、便签、分享图
 - 域名探针与 Nezha 节点状态联动、美元汇率、世界时钟、三天天气预报
 - 管理后台：站点增删、导入导出（JSON/Chrome 书签）、版本历史、TOTP 两步验证、登录限流与日志
-- 原创内容：建站指南 11 篇（中英双语）、连载小说《觉醒协议》7 章、访客来源统计（来源/国家/设备/UV）、代部署落地页；每 6 小时站点巡检，连续 3 次打不开自动废弃并 Telegram 通知
+- 原创内容：建站指南 11 篇（中英双语）、连载小说《觉醒协议》8 章、访客来源统计（来源/国家/设备/UV）、代部署落地页；每 6 小时站点巡检，连续 3 次打不开自动废弃并 Telegram 通知
 - SEO/GEO：sitemap、llms.txt、JSON-LD、IndexNow 自动推送、RSS
 - PWA + 新标签页扩展（extension/ 目录）、全设备响应式（手机/平板/电脑）
 
