@@ -2280,8 +2280,7 @@ function renderHTML(config, edge, cloud) {
   <div class="grid-overlay"></div>
   <canvas id="particles"></canvas>
 
-  <main class="container">
-    <div class="ph-banner" id="phBanner">
+    <div class="ph-banner" id="phBanner" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:999;width:min(1180px,calc(100% - 32px))">
       <a class="ph-banner-link" href="https://www.producthunt.com/products/sky-glob?launch=sky-glob" target="_blank" rel="noopener">
         <span class="ph-banner-badge" aria-hidden="true">P</span>
         <span class="ph-banner-text">🚀 Sky Glob 今天上线 Product Hunt，欢迎来投一票、提反馈</span>
@@ -2289,7 +2288,8 @@ function renderHTML(config, edge, cloud) {
       </a>
       <button class="ph-banner-close" type="button" aria-label="关闭横幅" onclick="try{localStorage.setItem('sky_glob_ph_banner_closed','1')}catch(e){}document.getElementById('phBanner').style.display='none'">×</button>
     </div>
-    <script>(function(){try{if(localStorage.getItem('sky_glob_ph_banner_closed')){document.getElementById('phBanner').style.display='none';}}catch(e){}})();</script>
+  <main class="container">
+<script>(function(){try{if(localStorage.getItem('sky_glob_ph_banner_closed')){document.getElementById('phBanner').style.display='none';}}catch(e){}})();</script>
     <header class="topbar">
       <div class="brand">
         <img class="brand-logo" src="/assets/logo-mark.jpg?v=2" alt="Sky Glob" width="34" height="34">
@@ -2380,7 +2380,7 @@ function renderHTML(config, edge, cloud) {
           </div>
           <div class="probe-strip">
             <span class="live-dot"></span>
-            <span>真人润色 <strong>AI 改真人口吻</strong></span>
+            <span>真人润色 <strong>AI 真人口吻</strong></span>
             <a href="https://human.pbizk.com/" target="_blank" rel="noopener">去润色 →</a>
           </div>
         </div>
@@ -2466,7 +2466,7 @@ function renderHTML(config, edge, cloud) {
 
 
   <div class="modal-mask" id="submitModal" aria-hidden="true">
-    <div class="modal-card" style="max-width:440px;">
+    <div class="modal-card" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:999;width:min(1180px,calc(100% - 32px))">
       <div class="modal-head"><h3>推荐站点 / 报告失效</h3><button class="mini-btn" type="button" id="submitClose">关闭</button></div>
       <div class="form-row" style="flex-direction:column;align-items:stretch;">
         <select class="field" id="submitType"><option value="site">推荐新站点</option><option value="report">报告失效链接</option></select>
@@ -2498,7 +2498,7 @@ function renderHTML(config, edge, cloud) {
         <div class="admin-section-title">管理员登录</div>
         <div class="form-row">
           <input class="field" id="adminPwdInput" type="password" placeholder="输入 ADMIN_PASSWORD" />
-          <input class="field" id="adminTotpInput" inputmode="numeric" maxlength="6" placeholder="二步验证码（启用后填）" style="max-width:170px;" />
+          <input class="field" id="adminTotpInput" inputmode="numeric" maxlength="6" placeholder="二步验证码（启用后填）" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:999;width:min(1180px,calc(100% - 32px))" />
           <button class="search-btn" type="button" id="loginBtn">解锁</button>
         </div>
       </div>
@@ -2522,7 +2522,7 @@ function renderHTML(config, edge, cloud) {
           <div class="admin-section-title">分类管理</div>
           <div id="catList"></div>
           <div class="form-row">
-            <input class="field" id="newCatInput" placeholder="新分类名" style="max-width:220px;" />
+            <input class="field" id="newCatInput" placeholder="新分类名" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:999;width:min(1180px,calc(100% - 32px))" />
             <button class="mini-btn" type="button" id="addCatBtn">添加分类</button>
           </div>
         </div>
@@ -2531,7 +2531,7 @@ function renderHTML(config, edge, cloud) {
           <div class="admin-section-title">联动与安全设置</div>
           <div class="form-row">
             <input class="field" id="tgTokenInput" placeholder="Telegram Bot Token（留空不改）" />
-            <input class="field" id="tgChatInput" placeholder="Telegram Chat ID" style="max-width:200px;" />
+            <input class="field" id="tgChatInput" placeholder="Telegram Chat ID" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:999;width:min(1180px,calc(100% - 32px))" />
           </div>
           <div class="form-row">
             <button class="search-btn" type="button" id="saveSettingsBtn">保存设置</button>
@@ -2555,7 +2555,7 @@ function renderHTML(config, edge, cloud) {
           <div class="form-row">
             <button class="mini-btn" type="button" id="genTotpBtn">生成二步验证密钥</button>
             <input class="field" id="totpSecretInput" placeholder="密钥（生成后填入验证器 App）" />
-            <input class="field" id="totpCodeInput" inputmode="numeric" maxlength="6" placeholder="6 位验证码" style="max-width:130px;" />
+            <input class="field" id="totpCodeInput" inputmode="numeric" maxlength="6" placeholder="6 位验证码" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:999;width:min(1180px,calc(100% - 32px))" />
             <button class="mini-btn" type="button" id="enableTotpBtn">启用二步验证</button>
             <button class="mini-btn" type="button" id="disableTotpBtn">停用</button>
           </div>
@@ -2577,7 +2577,7 @@ function renderHTML(config, edge, cloud) {
           <div class="form-row">
             <input class="field" id="newDesc" placeholder="简介" />
             <input class="field" id="newCat" placeholder="分类名" />
-            <input class="field" id="newBadge" placeholder="角标" style="max-width:90px;" />
+            <input class="field" id="newBadge" placeholder="角标" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:999;width:min(1180px,calc(100% - 32px))" />
             <button class="search-btn" type="button" id="addLinkBtn">插入</button>
           </div>
         </div>
