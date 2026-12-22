@@ -443,7 +443,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const body = {
         tgToken: document.getElementById("tgTokenInput").value.trim(),
         tgChatId: document.getElementById("tgChatInput").value.trim(),
-        nezhaToken: document.getElementById("nezhaTokenInput").value.trim(),
         ...(document.getElementById("sponsorTitleInput").dataset.loaded ? {
           sponsorTitle: document.getElementById("sponsorTitleInput").value.trim(),
           sponsorText: document.getElementById("sponsorTextInput").value.trim(),
@@ -624,7 +623,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     syncThemeButton();
     syncSortButton();
-    engineSelect.value = CONFIG.defaultSearchEngine || "google";
+    engineSelect.value = (() => { try { return localStorage.getItem("sky_glob_engine") || "site"; } catch (e) { return "site"; } })();
+    if (engineSelect.value === "site") searchInput.placeholder = sitePlaceholder();
 
     function syncStats() {
       const linksEl = document.getElementById("statLinks");
@@ -650,8 +650,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         btn.innerHTML = "<span>" + escapeHtml(label) + '</span><span class="tab-count">' + count + "</span>";
         btn.addEventListener("click", () => {
           activeCategory = cat;
+          document.body.classList.toggle("cat-focus", cat !== "全部");
           renderTabs();
           renderCards();
+          window.scrollTo({ top: 0, behavior: "smooth" });
         });
         tabsEl.appendChild(btn);
       });
@@ -811,12 +813,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return false;
     }
 
+    function isSiteSearch() { return engineSelect && engineSelect.value === "site"; }
+    function sitePlaceholder() {
+      let lang = "zh";
+      try { lang = localStorage.getItem("sky_glob_lang") || "en"; } catch (e) {}
+      const zh = "搜索站内 " + CONFIG.links.length + " 个站点（名称 / 描述 / 拼音首字母）";
+      searchInput.setAttribute("data-i18n-ph", zh);
+      return lang === "zh" ? zh : "Search " + CONFIG.links.length + " sites here (name / description / pinyin initials)";
+    }
+
     function renderCards() {
       const q = searchQuery.trim().toLowerCase();
       const indexed = CONFIG.links.map((item, idx) => ({ item, idx }));
       const filtered = indexed.filter(({ item }) => {
         const isStarred = starredSet.has(item.url);
-        const matchCat = activeCategory === "全部" || (activeCategory === FAV_TAB ? isStarred : item.category === activeCategory);
+        const matchCat = (isSiteSearch() && q) || activeCategory === "全部" || (activeCategory === FAV_TAB ? isStarred : item.category === activeCategory);
         const matchText = matchItem(item, q);
         return matchCat && matchText;
       });
@@ -835,7 +846,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       cardsEl.innerHTML = "";
       if (!filtered.length) {
-        const msg = activeCategory === FAV_TAB ? "还没有星标收藏站点，点击卡片右上角 ☆ 即可置顶。" : "没有匹配的书签，按 Enter 可直接搜索网页。";
+        const msg = isSiteSearch() && q ? "站内没有匹配的站点，换个关键词，或切到 Google 搜网页。" : activeCategory === FAV_TAB ? "还没有星标收藏站点，点击卡片右上角 ☆ 即可置顶。" : "没有匹配的书签，按 Enter 可直接搜索网页。";
         cardsEl.innerHTML = '<div class="empty-state">' + msg + "</div>";
         return;
       }
@@ -901,6 +912,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     searchInput.addEventListener("input", (e) => { searchQuery = e.target.value; renderCards(); });
+    if (engineSelect) engineSelect.addEventListener("change", () => {
+      try { localStorage.setItem("sky_glob_engine", engineSelect.value); } catch (e) {}
+      searchInput.placeholder = isSiteSearch()
+        ? sitePlaceholder()
+        : "搜索站点（支持拼音首字母、!gh 命令），Enter 打开首个结果";
+      renderCards();
+      if (isSiteSearch()) searchInput.focus();
+    });
     const BANGS = {
       gh: "https://github.com/search?q=", g: "https://www.google.com/search?q=",
       b: "https://www.bing.com/search?q=", yt: "https://www.youtube.com/results?search_query=",
@@ -920,6 +939,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return;
       }
       const q = raw.toLowerCase();
+      if (isSiteSearch()) {
+        searchQuery = raw;
+        renderCards();
+        cardsEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
       const first = CONFIG.links.find((item) => matchItem(item, q));
       if (first && !e.altKey) {
         recordClick(first.url);
@@ -1282,20 +1307,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         colorShow("#B8860B");
       })();
 
-      // Nezha 状态带
-      new Promise(function(r){("requestIdleCallback" in window)?requestIdleCallback(r,{timeout:3000}):setTimeout(r,900);}).then(function(){return fetch("/api/nezha-summary");}).then((r) => r.json()).then((d) => {
-        const strip = document.getElementById("nezhaStrip");
-        const text = document.getElementById("nezhaStripText");
-        if (!strip || !text || !d.ok) return;
-        if (d.configured) {
-          text.innerHTML = "Nezha 节点 <strong>" + d.online + "/" + d.total + " 在线</strong>" +
-            (d.avgCpu != null ? " · 平均 CPU <strong>" + d.avgCpu + "%</strong>" : "");
-          if (d.online < d.total) strip.classList.add("alert");
-        } else {
-          text.innerHTML = "Nezha 面板 <strong>Sky-Glob</strong>（后台填 API Token 后显示节点状态）";
-        }
-        strip.hidden = false;
-      }).catch(() => {});
 
       // 探针异常时状态带变红
       setTimeout(() => {
@@ -1327,7 +1338,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 ;
   (function () {
     var DICT = [];
-    var DICT_VER = "v154";
+    var DICT_VER = "v170";
     var dictCache = {};
     function loadDict(l, cb) {
       if (l === "zh") { DICT = []; cb && cb(); return; }
@@ -1378,7 +1389,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
         acceptNode: function (node) {
           var p = node.parentNode;
-          if (!p || p.tagName === "SCRIPT" || p.tagName === "STYLE" || p.tagName === "OPTION") return NodeFilter.FILTER_REJECT;
+          if (!p || p.tagName === "SCRIPT" || p.tagName === "STYLE") return NodeFilter.FILTER_REJECT;
           return /[一-鿿]/.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
         }
       });
@@ -1498,7 +1509,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var phrases = ["搜索站点（支持拼音首字母、!gh 命令），Enter 打开首个结果", "试试输入 !yt 搜视频，!gh 搜代码…", "想找什么？星探帮你巡天…", "输入拼音首字母也能找，比如 ymz…"];
     var pi = 0;
     setInterval(function () {
-      if (document.activeElement === input || input.value) return;
+      var eng = document.getElementById("engineSelect");
+      if (document.activeElement === input || input.value || (eng && eng.value === "site")) return;
       pi = (pi + 1) % phrases.length; input.placeholder = phrases[pi];
     }, 4500);
   }
@@ -2240,7 +2252,26 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   if (searchForm && searchInput) {
     var pop = document.createElement("div");
     pop.className = "suggest-pop";
-    searchForm.appendChild(pop);
+    document.body.appendChild(pop);
+    function sgPlace() {
+      var r = searchForm.getBoundingClientRect();
+      pop.style.setProperty("position", "fixed", "important");
+      pop.style.setProperty("left", r.left + "px", "important");
+      pop.style.setProperty("top", (r.bottom + 8) + "px", "important");
+      pop.style.setProperty("width", r.width + "px", "important");
+      pop.style.setProperty("right", "auto", "important");
+      pop.style.setProperty("z-index", "2000", "important");
+    }
+    window.addEventListener("scroll", function () { if (sgOpen) sgPlace(); }, true);
+    window.addEventListener("resize", function () { if (sgOpen) sgPlace(); });
+    function sgSolidBg() {
+      var bg = "";
+      try { bg = getComputedStyle(document.documentElement).getPropertyValue("--bg-base").trim(); } catch (e) {}
+      pop.style.setProperty("background-color", bg || "#141a24", "important");
+      pop.style.setProperty("background-image", "none", "important");
+      pop.style.setProperty("opacity", "1", "important");
+    }
+    sgSolidBg();
     var sgItems = [], sgSel = -1, sgOpen = false;
     var BANG_HINTS = [
       ["!gh ", "GitHub 搜代码"], ["!g ", "Google 搜索"], ["!b ", "Bing 搜索"],
@@ -2299,6 +2330,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       });
       if (!sgItems.length) { sgClose(); return; }
       pop.innerHTML = html;
+      sgSolidBg();
+      sgPlace();
       pop.classList.add("open"); sgOpen = true;
       $all(".suggest-item", pop).forEach(function (el) {
         el.addEventListener("mousedown", function (e) {
@@ -2343,7 +2376,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
     searchForm.addEventListener("submit", sgClose);
     document.addEventListener("click", function (e) {
-      if (sgOpen && !searchForm.contains(e.target)) sgClose();
+      if (sgOpen && !searchForm.contains(e.target) && !pop.contains(e.target)) sgClose();
     });
   }
 })();

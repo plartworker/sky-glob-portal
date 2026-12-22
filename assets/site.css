@@ -1737,7 +1737,7 @@ a:visited { color: inherit; }
     img, video, canvas { max-width: 100%; }
     body { -webkit-tap-highlight-color: transparent; }
     .container { box-sizing: border-box; }
-    .card-title, .card-desc, .card-domain, .desc, .edge-loc, .probe-strip, .nezha-strip {
+    .card-title, .card-desc, .card-domain, .desc, .edge-loc, .probe-strip {
       overflow-wrap: break-word; word-break: break-word; }
     /* 华为/小米旧内核兜底：color-mix 不支持时容器有实色底 */
     .container { background-color: var(--glass-bg); }
@@ -2068,3 +2068,18 @@ html[data-mode="lite"] .en-sub { margin-left: 120px; }
 .brand-logo{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none}
 .footer-logo{display:flex;align-items:center;gap:10px}
 .footer-logo-img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+
+    /* 站内搜索置顶：紧贴边缘状态条下方 */
+    .hero-main .search-box { margin: 14px 0 2px; }
+    /* 搜索建议下拉：实底，避免大标题透字 */
+    .suggest-pop {
+      background: color-mix(in srgb, var(--bg-base) 90%, var(--text-main) 10%);
+      box-shadow: 0 28px 64px rgba(0,0,0,0.45), 0 0 0 1px var(--card-border);
+    }
+    .suggest-item { font-weight: 600; }
+    .suggest-pop { background-color: var(--bg-base) !important; background-image: none !important; opacity: 1 !important; }
+    /* 搜索框置顶后须压过大标题，避免建议下拉被标题文字覆盖 */
+    .hero-main .search-box { position: relative; z-index: 60; }
+
+    /* 点分类标签：隐藏 Hero，只看该分类站点；点「全部」恢复 */
+    body.cat-focus .hero { display: none !important; }
