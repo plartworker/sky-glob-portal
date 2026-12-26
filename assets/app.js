@@ -28,19 +28,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const loginBtn = document.getElementById("loginBtn");
     const configEditor = document.getElementById("configEditor");
 
-    window.skyToast = function (msg, ok = true) {
+    window.skyToast = function (msg, ok = true, dur = 3500) {
       let toast = document.getElementById("skyToast");
       if (!toast) {
         toast = document.createElement("div");
         toast.id = "skyToast";
-        toast.style.cssText = "position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-16px);z-index:9999;padding:12px 22px;border-radius:14px;background:rgba(20,30,45,.82);backdrop-filter:blur(14px);color:#fff;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transition:all .35s;pointer-events:none;max-width:88vw;text-align:center";
+        toast.style.cssText = "position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-16px);z-index:9999;padding:14px 28px;border-radius:16px;border:2px solid rgba(87,199,155,.95);background:rgba(20,30,45,.82);backdrop-filter:blur(14px);color:#fff;font-size:17px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transition:all .35s;pointer-events:none;max-width:88vw;text-align:center";
         document.body.appendChild(toast);
       }
       toast.textContent = (ok ? "✓ " : "⚠ ") + msg;
       toast.style.background = ok ? "rgba(16,60,44,.88)" : "rgba(80,26,26,.9)";
       requestAnimationFrame(() => { toast.style.opacity = "1"; toast.style.transform = "translateX(-50%) translateY(0)"; });
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => { toast.style.opacity = "0"; toast.style.transform = "translateX(-50%) translateY(-16px)"; }, 2500);
+      toast._t = setTimeout(() => { toast.style.opacity = "0"; toast.style.transform = "translateX(-50%) translateY(-16px)"; }, dur);
     };
     function setAdminTip(msg, ok = true) {
       adminStatus.innerHTML = '<span class="' + (ok ? "status-ok" : "status-err") + '">' + escapeHtml(msg) + "</span>";
@@ -48,7 +48,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!toast) {
         toast = document.createElement("div");
         toast.id = "skyToast";
-        toast.style.cssText = "position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-16px);z-index:9999;padding:12px 22px;border-radius:14px;background:rgba(20,30,45,.82);backdrop-filter:blur(14px);color:#fff;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transition:all .35s;pointer-events:none;max-width:88vw;text-align:center";
+        toast.style.cssText = "position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-16px);z-index:9999;padding:14px 28px;border-radius:16px;border:2px solid rgba(87,199,155,.95);background:rgba(20,30,45,.82);backdrop-filter:blur(14px);color:#fff;font-size:17px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transition:all .35s;pointer-events:none;max-width:88vw;text-align:center";
         document.body.appendChild(toast);
       }
       toast.textContent = (ok ? "✓ " : "⚠ ") + msg;
@@ -69,6 +69,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       { id: "mist", name: "雾青山水", icon: "🌫", swatch: "linear-gradient(135deg,#dfece5,#6fa08f)" },
       { id: "plain", name: "晨雾米白", icon: "🕊", swatch: "linear-gradient(135deg,#f6f3ee,#cbbfa8)" },
       { id: "dusk", name: "夜幕灰蓝", icon: "🌆", swatch: "linear-gradient(135deg,#475569,#141a24)" },
+      { id: "dataglass", name: "数据星图", icon: "📊", swatch: "linear-gradient(135deg,#1f8a6d,#c96a1e 38%,#2f6fd0 68%,#c44d82)" },
       { id: "auto", name: "跟随系统", icon: "◑", swatch: "linear-gradient(135deg,#f2f5f9 50%,#070512 50%)" },
     ];
     const themeMenu = document.getElementById("themeMenu");
@@ -79,7 +80,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     function currentTheme() {
       const pref = htmlEl.getAttribute("data-theme-pref") || htmlEl.getAttribute("data-theme");
-      return THEMES.find((t) => t.id === pref) || THEMES.find((t) => t.id === "dusk") || THEMES[0];
+      return THEMES.find((t) => t.id === pref) || THEMES.find((t) => t.id === "dataglass") || THEMES[0];
     }
 
     function renderThemeMenu() {
@@ -1068,19 +1069,76 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const g = document.getElementById("greeting");
       if (g) g.textContent = greet + " · 边缘在线";
 
-      new Promise(function(r){("requestIdleCallback" in window)?requestIdleCallback(r,{timeout:3000}):setTimeout(r,900);}).then(function(){return fetch("/api/probe-summary");})
-        .then((r) => r.json())
-        .then((d) => {
-          if (!d.ok) return;
-          const strip = document.getElementById("probeStrip");
-          const text = document.getElementById("probeStripText");
-          if (!strip || !text) return;
-          text.innerHTML =
-            "域名探针 <strong>" + d.online + "/" + d.total + " 在线</strong>" +
-            (d.avgLatencyMs != null ? " · 平均延迟 <strong>" + d.avgLatencyMs + "ms</strong>" : "");
-          strip.hidden = false;
-        })
-        .catch(() => {});
+      // ---------- 刷新反馈：已刷新提示 + 数据更新时间 + 手动刷新 ----------
+      function isEn() { try { return (localStorage.getItem("sky_glob_lang") || "en") !== "zh"; } catch (e) { return false; } }
+      function fmtClock(d) {
+        const p = (n) => String(n).padStart(2, "0");
+        return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+      }
+      function shakePage() {
+        try {
+          if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        } catch (e) {}
+        const main = document.querySelector("main.container");
+        if (!main) return;
+        main.classList.remove("refresh-shake");
+        void main.offsetWidth;
+        main.classList.add("refresh-shake");
+        main.addEventListener("animationend", function onEnd() {
+          main.classList.remove("refresh-shake");
+          main.removeEventListener("animationend", onEnd);
+        });
+      }
+      function markRefreshed(showToast) {
+        window.scrollTo(0, 0);
+        shakePage();
+        const t = fmtClock(new Date());
+        const el = document.getElementById("dataUpdated");
+        if (el) {
+          el.textContent = (isEn() ? "Updated " : "数据更新 ") + t;
+          el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+        }
+        if (showToast && window.skyToast) window.skyToast((isEn() ? "Refreshed · " : "已刷新 · ") + t, true, 900);
+        return t;
+      }
+      function loadProbe() {
+        return fetch("/api/probe-summary", { cache: "no-store" })
+          .then((r) => r.json())
+          .then((d) => {
+            if (!d.ok) return;
+            const strip = document.getElementById("probeStrip");
+            const text = document.getElementById("probeStripText");
+            if (!strip || !text) return;
+            text.innerHTML =
+              "域名探针 <strong>" + d.online + "/" + d.total + " 在线</strong>" +
+              (d.avgLatencyMs != null ? " · 平均延迟 <strong>" + d.avgLatencyMs + "ms</strong>" : "");
+            strip.hidden = false;
+          })
+          .catch(() => {});
+      }
+      try{if('scrollRestoration' in history)history.scrollRestoration='manual';var _nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if(!_nav||_nav.type==='reload'){var _top=function(){window.scrollTo(0,0);if(document.documentElement)document.documentElement.scrollTop=0;if(document.body)document.body.scrollTop=0};_top();[0,60,200,400,800,1500].forEach(function(ms){setTimeout(_top,ms)});window.addEventListener('load',_top)}}catch(e){}
+      setTimeout(() => markRefreshed(true), 80);
+      loadProbe().then(() => {
+        const el = document.getElementById("dataUpdated");
+        if (el) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+      });
+      const refreshBtn = document.getElementById("refreshBtn");
+      if (refreshBtn) refreshBtn.addEventListener("click", async () => {
+        if (refreshBtn.classList.contains("spinning")) return;
+        refreshBtn.classList.add("spinning");
+        try {
+          await Promise.all([
+            fetch("/api/state", { cache: "no-store" }).then((r) => r.json()).catch(() => null),
+            loadProbe(),
+          ]);
+          renderTabs(); renderCards();
+          markRefreshed(true);
+        } catch (e) {
+          if (window.skyToast) window.skyToast(isEn() ? "Refresh failed, try again" : "刷新失败，再试一次", false);
+        } finally {
+          refreshBtn.classList.remove("spinning");
+        }
+      });
 
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("/sw.js").catch(() => {});
@@ -1316,7 +1374,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           const m = t.textContent.match(/(\d+)\/(\d+) 在线/);
           if (m && m[1] !== m[2]) strip.classList.add("alert");
         }
-      }, 2500);
+      }, 3500);
 
       pullAutoSync();
 
@@ -1338,7 +1396,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 ;
   (function () {
     var DICT = [];
-    var DICT_VER = "v171";
+    var DICT_VER = "v193";
     var dictCache = {};
     function loadDict(l, cb) {
       if (l === "zh") { DICT = []; cb && cb(); return; }
@@ -1708,7 +1766,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var nSites = sitesCache ? sitesCache.length : 40;
     g.fillStyle = "rgba(255,255,255,0.78)";
     g.font = "500 30px system-ui, sans-serif";
-    g.fillText(nSites + " 精选站点 · 5 分类 · 11 套皮肤 · 2 种语言", 84, 512);
+    g.fillText(nSites + " 精选站点 · 5 分类 · 12 套皮肤 · 2 种语言", 84, 512);
     g.fillStyle = "#fcd34d";
     g.font = "700 34px ui-monospace, Menlo, monospace";
     g.fillText("pbizk.com", 84, 572);
@@ -2161,7 +2219,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // ---------- 6. 夜间自动皮肤 ----------
   var nightBtn = panelBtn(viewPanel, "🌙 夜间自动", "nightAutoBtn");
   var THEME_NAMES = { moonlight: "月白清晖", nebula: "星云幻境", quantum: "量子深蓝", aurora: "极光边境",
-    ink: "宣纸淡墨", monet: "莫奈花园", ukiyo: "浮世绘", mist: "雾青山水", plain: "晨雾米白", dusk: "夜幕灰蓝", auto: "跟随系统" };
+    ink: "宣纸淡墨", monet: "莫奈花园", ukiyo: "浮世绘", mist: "雾青山水", plain: "晨雾米白", dusk: "夜幕灰蓝", dataglass: "数据星图", auto: "跟随系统" };
   function nightOn() { try { return localStorage.getItem("sky_glob_night_auto") === "1"; } catch (e) { return false; } }
   function isNight() { var h = new Date().getHours(); return h >= 19 || h < 7; }
   function applyNight() {
@@ -2403,10 +2461,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       var aff = (d && d.affiliate) || {};
       var affItems = [
-        ["vultr", "Vultr", "全球 VPS", "https://www.vultr.com/"],
-        ["racknerd", "RackNerd", "高性价比 VPS", "https://www.racknerd.com/"],
-        ["namecheap", "Namecheap", "域名注册", "https://www.namecheap.com/"],
-        ["bandwagon", "搬瓦工", "CN2 GIA 线路 VPS", "https://bandwagonhost.com/"]
+        ["vultr", "Vultr", "全球 VPS", "https://www.vultr.com/", "https://www.vultr.com/favicon.ico", "V", "#007bfc"],
+        ["racknerd", "RackNerd", "高性价比 VPS", "https://www.racknerd.com/", "https://www.racknerd.com/favicon.png", "R", "#e63b2e"],
+        ["namecheap", "Namecheap", "域名注册", "https://www.namecheap.com/", "https://www.namecheap.com/favicon.ico", "N", "#de3723"],
+        ["bandwagon", "搬瓦工", "CN2 GIA 线路 VPS", "https://bandwagonhost.com/", "https://bandwagonhost.com/templates/organicbandwagon/images/logo.png", "搬", "#f59e0b"]
       ];
       var spCard = document.querySelector(".sponsor-card");
       if (spCard && !document.querySelector(".affiliate-card")) {
@@ -2415,7 +2473,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         af.innerHTML = '<div class="af-title">🤝 精选推荐</div><div class="af-grid">' +
           affItems.map(function (it) {
             var u = aff[it[0]] && String(aff[it[0]]).startsWith("https://") ? aff[it[0]] : it[3];
-            return '<a href="' + esc(u) + '" target="_blank" rel="sponsored noopener">' + it[1] + '<span>' + it[2] + '</span></a>';
+            return '<a href="' + esc(u) + '" target="_blank" rel="sponsored noopener">' +
+              '<span class="af-logo"><b style="background:' + it[6] + '">' + it[5] + '</b>' +
+              '<img src="' + it[4] + '" alt="" loading="lazy" onload="this.previousSibling.style.display=\'none\'" onerror="this.remove()"></span>' +
+              '<span class="af-txt">' + it[1] + '<span>' + it[2] + '</span></span></a>';
           }).join("") +
           '</div><div class="af-note">通过推荐链接注册，你的价格不变，站长可能获得返佣</div>';
         var tabsEl = document.getElementById("categoryTabs");

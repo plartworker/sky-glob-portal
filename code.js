@@ -12,7 +12,7 @@ const DEFAULT_CONFIG = {
   brandTag: "EDGE NAVIGATION",
   headline: "把常用的互联网，收进一页。",
   description:
-    "收藏夹吃灰？一键变导航。Sky Glob 是运行在 Cloudflare 边缘网络上的个人导航台：导入浏览器收藏夹，AI 与开发、云与域名、网络代理、实用工具、创作灵感，一页直达。站点全部实测清理，星标与热度云端同步，十一套皮肤随心切换——打开即用，不绕路。",
+    "收藏夹吃灰？一键变导航。Sky Glob 是运行在 Cloudflare 边缘网络上的个人导航台：导入浏览器收藏夹，AI 与开发、云与域名、网络代理、实用工具、创作灵感，一页直达。站点全部实测清理，星标与热度云端同步，十二套皮肤随心切换——打开即用，不绕路。",
   footerNote: "Sky Glob · Powered by Cloudflare Workers & KV — 轻、快、随处可达",
   defaultSearchEngine: "site",
   searchEngines: {
@@ -475,8 +475,8 @@ const ASSETS = {
   "/assets/og-seo-indexing-guide.png": { type: "image/png" },
   "/assets/og-telegram-alert-bot.png": { type: "image/png" },
   "/assets/og-vps-buying-guide.png": { type: "image/png" },
-  "/assets/site-v171.css": { type: "text/css; charset=utf-8" },
-  "/assets/app-v171.js": { type: "text/javascript; charset=utf-8" },
+  "/assets/site-v193.css": { type: "text/css; charset=utf-8" },
+  "/assets/app-v193.js": { type: "text/javascript; charset=utf-8" },
   "/assets/icon-180.png": {
     type: "image/png",
   },
@@ -1060,6 +1060,13 @@ function classifySource(request) {
     return host.slice(0, 60);
   } catch (e) { return "direct"; }
 }
+// 访问分段（2026-12-25 四站统一真实/爬虫/自测）：新表 portal_visit_* 按 Asia/Shanghai 记账，
+// 旧 stats/visitors/analytics（UTC）继续写，后台弹窗不受影响。历史数据无法回溯分段，新口径上线起计。
+// 爬虫判定含机房 IP 启发式名单（Google Cloud 34./35.、Googlebot 66.249.、GCP 104.154/104.196/104.198、
+// 2606:54c1: 扫描段）：走机房代理的少量真人可能被误判爬虫，如实标注。
+const PORTAL_BOT_UA = /bot|crawler|spider|slurp|bingpreview|facebookexternalhit|headless|lighthouse|pingdom|uptimerobot|curl\/|wget\/|python|node-fetch|undici|axios|got\/|httpie|postman|insomnia|okhttp|go-http-client|java\/|libwww|scrapy|selenium|webdriver|playwright|puppeteer|jsdom|phantomjs|aiohttp|httpx|mechanize|apache-httpclient|restsharp|faraday|reqwest/i;
+const PORTAL_DC_PREFIX = ["34.", "35.", "66.249.", "104.154.", "104.196.", "104.198.", "2606:54c1:"];
+function portalShDay() { try { return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" }); } catch (e) { return new Date(Date.now() + 28800000).toISOString().slice(0, 10); } }
 async function trackVisit(env, path, request) {
   const day = new Date().toISOString().slice(0, 10);
   if (env.SKY_GLOB_DB) {
@@ -1071,23 +1078,87 @@ async function trackVisit(env, path, request) {
       ];
       if (request) {
         const ua = request.headers.get("user-agent") || "";
-        const isBot = /bot|crawl|spider|slurp|headless|curl|wget|python|go-http/i.test(ua);
-        const device = isBot ? "bot" : (/mobile|android|iphone|ipad/i.test(ua) ? "mobile" : "desktop");
+        const isBotUa = /bot|crawl|spider|slurp|headless|curl|wget|python|go-http/i.test(ua);
+        const device = isBotUa ? "bot" : (/mobile|android|iphone|ipad/i.test(ua) ? "mobile" : "desktop");
         const country = (request.cf && request.cf.country) || "??";
         const ipRaw = request.headers.get("cf-connecting-ip") || "";
         const ipMasked = ipRaw.includes(":") ? ipRaw.split(":").slice(0, 3).join(":") + "::" : ipRaw.split(".").slice(0, 3).join(".") + ".*";
         const browser = /edg\//i.test(ua) ? "Edge" : /chrome/i.test(ua) ? "Chrome" : /firefox/i.test(ua) ? "Firefox" : /safari/i.test(ua) ? "Safari" : "其他";
         const os = /windows/i.test(ua) ? "Windows" : /android/i.test(ua) ? "Android" : /iphone|ipad|ios/i.test(ua) ? "iOS" : /mac/i.test(ua) ? "macOS" : /linux/i.test(ua) ? "Linux" : "其他";
         const hour = String((new Date().getUTCHours() + 8) % 24).padStart(2, "0") + ":00";
-        const dims = [["source", classifySource(request)], ["country", country], ["device", device], ["ip", ipMasked], ["client", browser + " / " + os], ["hour", hour]];
+        const source = classifySource(request);
+        const dims = [["source", source], ["country", country], ["device", device], ["ip", ipMasked], ["client", browser + " / " + os], ["hour", hour]];
+        const nowSec = Math.floor(Date.now() / 1000);
+        const shDay = portalShDay();
+        const ipBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("portal|" + (ipRaw || "unknown")));
+        const ipHash = [...new Uint8Array(ipBuf)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+        await env.SKY_GLOB_DB.batch([
+          env.SKY_GLOB_DB.prepare("CREATE TABLE IF NOT EXISTS portal_visit_log(id INTEGER PRIMARY KEY AUTOINCREMENT,ts INTEGER NOT NULL,day TEXT NOT NULL,segment TEXT NOT NULL,source TEXT NOT NULL,country TEXT NOT NULL,device TEXT NOT NULL,path TEXT NOT NULL,ip_masked TEXT NOT NULL,client TEXT NOT NULL,count INTEGER NOT NULL DEFAULT 1)"),
+          env.SKY_GLOB_DB.prepare("CREATE TABLE IF NOT EXISTS portal_visit_daily(day TEXT NOT NULL,segment TEXT NOT NULL,pv INTEGER NOT NULL DEFAULT 0,uv INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(day,segment))"),
+          env.SKY_GLOB_DB.prepare("CREATE TABLE IF NOT EXISTS portal_visit_uv(day TEXT NOT NULL,segment TEXT NOT NULL,ip_hash TEXT NOT NULL,PRIMARY KEY(day,segment,ip_hash))"),
+          env.SKY_GLOB_DB.prepare("CREATE TABLE IF NOT EXISTS portal_visit_dim(day TEXT NOT NULL,segment TEXT NOT NULL,kind TEXT NOT NULL,value TEXT NOT NULL,count INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(day,segment,kind,value))"),
+          env.SKY_GLOB_DB.prepare("CREATE TABLE IF NOT EXISTS portal_visit_pages(day TEXT NOT NULL,segment TEXT NOT NULL,path TEXT NOT NULL,count INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(day,segment,path))"),
+          env.SKY_GLOB_DB.prepare("CREATE TABLE IF NOT EXISTS portal_visit_pv_dedup(segment TEXT NOT NULL,path TEXT NOT NULL,ip_hash TEXT NOT NULL,last_at INTEGER NOT NULL,PRIMARY KEY(segment,path,ip_hash))"),
+          env.SKY_GLOB_DB.prepare("CREATE TABLE IF NOT EXISTS portal_bot_ips(ip_hash TEXT PRIMARY KEY,until INTEGER NOT NULL)"),
+          env.SKY_GLOB_DB.prepare("CREATE TABLE IF NOT EXISTS portal_visit_activity(ip_hash TEXT NOT NULL,path TEXT NOT NULL,ts INTEGER NOT NULL)"),
+        ].filter(Boolean));
+        try { await env.SKY_GLOB_DB.prepare("ALTER TABLE portal_visit_log ADD COLUMN count INTEGER NOT NULL DEFAULT 1").run(); } catch (e) {}
+        // 分段判定：自测标记优先，其次爬虫（UA/无信号/机房 IP/高速遍历登记），其余真实
+        let segment = "real";
+        let q = null;
+        try { q = new URL(request.url).searchParams; } catch (e) {}
+        const fromParam = q ? (q.get("from") || "") : "";
+        const utmParam = q ? (q.get("utm_source") || "") : "";
+        const hasSignals = !!(request.headers.get("accept-language") || request.headers.get("sec-fetch-mode") || request.headers.get("sec-fetch-site") || request.headers.get("sec-fetch-dest") || request.headers.get("sec-ch-ua"));
+        if (q && (q.get("test") === "1" || q.get("portal_test") === "1" || /test/i.test(fromParam) || /test/i.test(utmParam))) segment = "test";
+        else if (PORTAL_BOT_UA.test(ua) || !ua.trim() || !hasSignals || PORTAL_DC_PREFIX.some((pre) => ipRaw.startsWith(pre))) segment = "bot";
+        else {
+          const brow = await env.SKY_GLOB_DB.prepare("SELECT until FROM portal_bot_ips WHERE ip_hash=?").bind(ipHash).first();
+          if (brow && brow.until > nowSec) segment = "bot";
+          else {
+            await env.SKY_GLOB_DB.prepare("INSERT INTO portal_visit_activity(ip_hash,path,ts) VALUES(?,?,?)").bind(ipHash, path, nowSec).run();
+            const act = await env.SKY_GLOB_DB.prepare("SELECT COUNT(DISTINCT path) n FROM portal_visit_activity WHERE ip_hash=? AND ts>=?").bind(ipHash, nowSec - 60).first();
+            if (act && act.n >= 10) {
+              segment = "bot";
+              await env.SKY_GLOB_DB.prepare("INSERT INTO portal_bot_ips(ip_hash,until) VALUES(?,?) ON CONFLICT(ip_hash) DO UPDATE SET until=excluded.until").bind(ipHash, nowSec + 86400).run();
+            }
+            if (Math.random() < 0.02) stmts.push(env.SKY_GLOB_DB.prepare("DELETE FROM portal_visit_activity WHERE ts<?").bind(nowSec - 3600));
+          }
+        }
+        const segDevice = segment === "bot" ? "bot" : (/mobile|android|iphone|ipad/i.test(ua) ? "mobile" : "desktop");
+        // PV 去重：同段同 IP 哈希同页 10 分钟内不重复计 PV，访客日志合并 count+1
+        const dedup = await env.SKY_GLOB_DB.prepare("SELECT last_at FROM portal_visit_pv_dedup WHERE segment=? AND path=? AND ip_hash=?").bind(segment, path, ipHash).first();
+        const dedupHit = !!(dedup && nowSec - dedup.last_at < 600);
+        const existLog = await env.SKY_GLOB_DB.prepare(
+          "SELECT id FROM portal_visit_log WHERE ip_masked=? AND path=? AND segment=? AND ts>=? ORDER BY ts DESC LIMIT 1"
+        ).bind(ipMasked, path, segment, nowSec - 600).first();
+        if (existLog) {
+          stmts.push(env.SKY_GLOB_DB.prepare(
+            "UPDATE portal_visit_log SET ts=?,day=?,segment=?,source=?,country=?,device=?,client=?,count=count+1 WHERE id=?"
+          ).bind(nowSec, shDay, segment, source, country, segDevice, browser + " / " + os, existLog.id));
+        } else {
+          stmts.push(env.SKY_GLOB_DB.prepare(
+            "INSERT INTO portal_visit_log(ts,day,segment,source,country,device,path,ip_masked,client,count) VALUES(?,?,?,?,?,?,?,?,?,1)"
+          ).bind(nowSec, shDay, segment, source, country, segDevice, path, ipMasked, browser + " / " + os));
+        }
+        if (!dedupHit) {
+          await env.SKY_GLOB_DB.prepare("INSERT INTO portal_visit_pv_dedup(segment,path,ip_hash,last_at) VALUES(?,?,?,?) ON CONFLICT(segment,path,ip_hash) DO UPDATE SET last_at=excluded.last_at").bind(segment, path, ipHash, nowSec).run();
+          const uvRes = await env.SKY_GLOB_DB.prepare("INSERT OR IGNORE INTO portal_visit_uv(day,segment,ip_hash) VALUES(?,?,?)").bind(shDay, segment, ipHash).run();
+          const newUv = uvRes && uvRes.meta && uvRes.meta.changes ? 1 : 0;
+          stmts.push(env.SKY_GLOB_DB.prepare("INSERT INTO portal_visit_daily(day,segment,pv,uv) VALUES(?,?,1,?) ON CONFLICT(day,segment) DO UPDATE SET pv=pv+1,uv=uv+excluded.uv").bind(shDay, segment, newUv));
+          stmts.push(env.SKY_GLOB_DB.prepare("INSERT INTO portal_visit_pages(day,segment,path,count) VALUES(?,?,?,1) ON CONFLICT(day,segment,path) DO UPDATE SET count=count+1").bind(shDay, segment, path));
+          for (const [kind, value] of [["source", source], ["country", country], ["device", segDevice], ["ip", ipMasked]]) {
+            stmts.push(env.SKY_GLOB_DB.prepare("INSERT INTO portal_visit_dim(day,segment,kind,value,count) VALUES(?,?,?,?,1) ON CONFLICT(day,segment,kind,value) DO UPDATE SET count=count+1").bind(shDay, segment, kind, value));
+          }
+        }
+        if (Math.random() < 0.02) stmts.push(env.SKY_GLOB_DB.prepare("DELETE FROM portal_visit_log WHERE ts<?").bind(nowSec - 30 * 86400));
         for (const [dim, val] of dims) {
           stmts.push(env.SKY_GLOB_DB.prepare(
             "INSERT INTO analytics(day,dim,val,n) VALUES(?,?,?,1) ON CONFLICT(day,dim,val) DO UPDATE SET n=n+1"
           ).bind(day, dim, val));
         }
-        if (!isBot) {
-          const ip = request.headers.get("cf-connecting-ip") || "";
-          const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(day + "|" + ip + "|" + ua));
+        if (!isBotUa) {
+          const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(day + "|" + ipRaw + "|" + ua));
           const hash = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
           stmts.push(env.SKY_GLOB_DB.prepare(
             "INSERT OR IGNORE INTO visitors(day,hash) VALUES(?,?)"
@@ -1190,7 +1261,7 @@ export default {
         "",
         "> Sky Glob 是一个部署在 Cloudflare 边缘网络上的个人导航台（https://pbizk.com/），",
         "> 汇总 AI 与开发、云与域名、网络与代理、实用工具、创作与灵感五类精选站点，",
-        "> 支持命令搜索（!gh/!b/!yt）、拼音首字母筛选、11 套皮肤、PWA、多设备同步。",
+        "> 支持命令搜索（!gh/!b/!yt）、拼音首字母筛选、12 套皮肤、PWA、多设备同步。",
         "",
         "## 分类页",
         "- [AI 与开发](https://pbizk.com/ai): ChatGPT、Claude、DeepSeek、GitHub 等",
@@ -1231,7 +1302,7 @@ export default {
 
     if (url.pathname === "/sw.js" && (method === "GET" || method === "HEAD")) {
       const sw = [
-        "const CACHE='sky-glob-v171';",
+        "const CACHE='sky-glob-v193';",
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/assets/icon-192.png?v=10','/assets/hero-poster.jpg'])).then(()=>self.skipWaiting()))});",
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
         "self.addEventListener('fetch',e=>{",
@@ -1699,7 +1770,7 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
           "<h2>Live demos</h2><ul><li>Start page: <a href=\"https://pbizk.com/\">pbizk.com</a> (this site)</li>" +
           "<li>Domain probe monitoring: <a href=\"https://est.tst.loc.cc/\" target=\"_blank\" rel=\"noopener\">https://est.tst.loc.cc</a></li>" +
           "<li>Open source: <a href=\"https://github.com/plartworker/sky-glob-portal\" target=\"_blank\" rel=\"noopener\">https://github.com/plartworker/sky-glob-portal</a></li></ul>" +
-          "<h2>What you get (live proof)</h2><ul><li>This site: 44 curated sites, 2 languages, 11 skins, health patrol every 6 hours with auto dead-link removal</li><li>Sky Glob IP: purity score, DNS leak and WebRTC checks, toolbox</li><li>Domain probe: layered DNS/TCP/TLS/HTTP monitoring with Telegram alerts</li><li>Edge extension submitted to Microsoft Store</li></ul>" +
+          "<h2>What you get (live proof)</h2><ul><li>This site: 44 curated sites, 2 languages, 12 skins, health patrol every 6 hours with auto dead-link removal</li><li>Sky Glob IP: purity score, DNS leak and WebRTC checks, toolbox</li><li>Domain probe: layered DNS/TCP/TLS/HTTP monitoring with Telegram alerts</li><li>Edge extension submitted to Microsoft Store</li></ul>" +
           "<h2>Pricing</h2>" +
           "<div class=\"card\"><p><strong>Basic ¥150</strong> — deploy the start page or probe monitor, bound to your domain, HTTPS ready.</p>" +
           "<p><strong>Standard ¥350</strong> — deployment + custom site list + Telegram alerts configured and tested.</p>" +
@@ -1715,7 +1786,7 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
           "<h2>在线演示</h2><ul><li>导航站：<a href=\"https://pbizk.com/\">pbizk.com</a>（本站）</li>" +
           "<li>域名探针监控：<a href=\"https://est.tst.loc.cc/\" target=\"_blank\" rel=\"noopener\">https://est.tst.loc.cc</a></li>" +
           "<li>开源代码：<a href=\"https://github.com/plartworker/sky-glob-portal\" target=\"_blank\" rel=\"noopener\">https://github.com/plartworker/sky-glob-portal</a></li></ul>" +
-          "<h2>交付效果（在线实证）</h2><ul><li>本站：44 个精选站点、2 种语言、11 套皮肤、每 6 小时巡检自动清死链</li><li>Sky Glob IP：纯净度评分、DNS 泄露与 WebRTC 检测、工具箱</li><li>域名探针：DNS/TCP/TLS/HTTP 分层监控 + Telegram 告警</li><li>Edge 浏览器扩展已提交微软商店审核</li></ul>" +
+          "<h2>交付效果（在线实证）</h2><ul><li>本站：44 个精选站点、2 种语言、12 套皮肤、每 6 小时巡检自动清死链</li><li>Sky Glob IP：纯净度评分、DNS 泄露与 WebRTC 检测、工具箱</li><li>域名探针：DNS/TCP/TLS/HTTP 分层监控 + Telegram 告警</li><li>Edge 浏览器扩展已提交微软商店审核</li></ul>" +
           "<h2>价格</h2>" +
           "<div class=\"card\"><p><strong>基础版 ¥150</strong>：导航站或探针监控部署上线，绑好你的域名，HTTPS 就绪。</p>" +
           "<p><strong>标准版 ¥350</strong>：部署 + 站点清单定制 + Telegram 告警调通并实测。</p>" +
@@ -2186,7 +2257,7 @@ function renderHTML(config, edge, cloud) {
     : "Sky Glob 导航台 · AI工具/云服务/开发者站点导航";
   const pageDesc = page
     ? page.desc
-    : "Sky Glob 是部署在 Cloudflare 边缘网络的个人导航台，汇总 AI 与开发、云与域名、网络与代理、实用工具、创作与灵感五类精选站点，支持命令搜索、拼音筛选、11 套皮肤与多设备同步。";
+    : "Sky Glob 是部署在 Cloudflare 边缘网络的个人导航台，汇总 AI 与开发、云与域名、网络与代理、实用工具、创作与灵感五类精选站点，支持命令搜索、拼音筛选、12 套皮肤与多设备同步。";
   const canonical = "https://pbizk.com" + (page ? page.path : "/");
   const jsonLd = JSON.stringify({
     "@context": "https://schema.org",
@@ -2211,7 +2282,7 @@ function renderHTML(config, edge, cloud) {
   const locationText = edge.city ? `${edge.city}，${countryZh[edge.country] || edge.country}` : (countryZh[edge.country] || edge.country);
 
   return `<!DOCTYPE html>
-<html lang="en" data-theme="dusk">
+<html lang="en" data-theme="dataglass">
 <head>
   <meta charset="UTF-8" />
   <meta name="impact-site-verification" value="e2a5e1a9-f6a5-4f7a-9e12-acf43c10accb" />
@@ -2257,7 +2328,7 @@ function renderHTML(config, edge, cloud) {
         }
         document.documentElement.setAttribute("data-mode", mode);
         var saved = localStorage.getItem("sky_glob_theme");
-        var skins = ["moonlight", "nebula", "quantum", "aurora", "ink", "monet", "ukiyo", "mist", "plain", "dusk", "auto"];
+        var skins = ["moonlight", "nebula", "quantum", "aurora", "ink", "monet", "ukiyo", "mist", "plain", "dusk", "dataglass", "auto"];
         if (skins.indexOf(saved) !== -1) {
           var resolved = saved === "auto"
             ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "nebula" : "moonlight")
@@ -2265,14 +2336,14 @@ function renderHTML(config, edge, cloud) {
           document.documentElement.setAttribute("data-theme", resolved);
           document.documentElement.setAttribute("data-theme-pref", saved);
         } else {
-          document.documentElement.setAttribute("data-theme", "dusk");
-          document.documentElement.setAttribute("data-theme-pref", "dusk");
+          document.documentElement.setAttribute("data-theme", "dataglass");
+          document.documentElement.setAttribute("data-theme-pref", "dataglass");
         }
       } catch (e) {}
     })();
   </script>
-  <link rel="preload" href="/assets/site-v171.css" as="style" />
-  <link rel="stylesheet" href="/assets/site-v171.css" />
+  <link rel="preload" href="/assets/site-v193.css" as="style" />
+  <link rel="stylesheet" href="/assets/site-v193.css" />
 </head>
 <body>
   <div class="intro-overlay" id="introOverlay" aria-hidden="true">
@@ -2347,12 +2418,12 @@ function renderHTML(config, edge, cloud) {
         <h1>${(() => { const parts = escapeHtml(config.headline).split("，"); return parts.length > 1
           ? '<span class="h1-a">' + parts[0] + '</span><span class="h1-b"><span class="en-one">ONE</span><span class="en-page">P<span class="en-star">✦</span>GE</span><span class="en-sub">for the whole web · ' + parts.slice(1).join("，").replace("。","") + '</span></span>'
           : escapeHtml(config.headline); })()}</h1>
-        <p class="desc">${escapeHtml(config.description.replace("十套皮肤", "十一套皮肤"))}</p>
+        <p class="desc">${escapeHtml(config.description.replace("十套皮肤", "十二套皮肤").replace("十一套皮肤", "十二套皮肤"))}</p>
         <div class="hero-meta" id="heroMeta"></div>
         <div class="hero-stats">
           <div class="stat"><span class="stat-num" id="statLinks">–</span><span class="stat-label">精选站点</span></div>
           <div class="stat"><span class="stat-num" id="statCats">–</span><span class="stat-label">分类页签</span></div>
-          <div class="stat"><span class="stat-num">11</span><span class="stat-label">套皮肤</span></div>
+          <div class="stat"><span class="stat-num">12</span><span class="stat-label">套皮肤</span></div>
           <div class="stat"><span class="stat-num" id="statKv">${cloud.kvEnabled ? "KV" : "本地"}</span><span class="stat-label">云端同步</span></div>
         </div>
       </div>
@@ -2361,7 +2432,7 @@ function renderHTML(config, edge, cloud) {
         <div class="fun-card"><div class="fun-big" id="funVisitors">--</div><div class="fun-label">今日访客</div></div>
         <div class="fun-card"><div class="fun-big">44</div><div class="fun-label">精选站点</div></div>
         <div class="fun-card"><div class="fun-big">2</div><div class="fun-label">种语言</div></div>
-        <div class="fun-card"><div class="fun-big">11</div><div class="fun-label">套皮肤</div></div>
+        <div class="fun-card"><div class="fun-big">12</div><div class="fun-label">套皮肤</div></div>
         <div class="fun-card fun-wide">星尘与光轨 · 都是路标</div>
       </div>
       <aside class="edge-card video-faded" aria-label="边缘节点状态">
@@ -2371,7 +2442,7 @@ function renderHTML(config, edge, cloud) {
         <div class="edge-shade"></div>
         <div class="orbit orbit-a"></div>
         <div class="orbit orbit-b"></div>
-        <div class="edge-card-head"><span>边缘节点</span><span class="mono" id="heroClock">--:--:--</span></div>
+        <div class="edge-card-head"><span>边缘节点</span><span class="edge-head-right"><span class="edge-updated" id="dataUpdated">数据更新 --:--:--</span><button type="button" class="edge-refresh" id="refreshBtn" title="刷新数据" aria-label="刷新数据">↻</button><span class="mono" id="heroClock">--:--:--</span></span></div>
         <div class="edge-colo">${escapeHtml(edge.colo)}</div>
         <div class="edge-loc">${escapeHtml(locationText)} · Cloudflare 边缘节点</div>
         <span class="edge-replay">↻ 点击重播光轨</span>
@@ -2390,6 +2461,11 @@ function renderHTML(config, edge, cloud) {
             <span class="live-dot"></span>
             <span>真人润色 <strong>AI 真人口吻</strong></span>
             <a href="https://human.pbizk.com/" target="_blank" rel="noopener">去润色 →</a>
+          </div>
+          <div class="probe-strip">
+            <span class="live-dot"></span>
+            <span>墨海书阁 <strong>原创小说漫画</strong></span>
+            <a href="https://mohai.pbizk.com/" target="_blank" rel="noopener">去看书 →</a>
           </div>
         </div>
         <div class="edge-rows">
@@ -2465,6 +2541,7 @@ function renderHTML(config, edge, cloud) {
           <a href="/en">English</a>
         </nav>
       </div>
+      <div class="sky-crosslink"><style>.sky-crosslink{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start;margin:12px 0 2px;max-width:840px;width:100%}.sky-card{flex:1 1 150px;display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:14px;text-decoration:none;color:#33524a;background:rgba(255,255,255,.26);border:1px solid rgba(255,255,255,.45);box-shadow:0 3px 12px rgba(70,110,95,.06),inset 0 1px 0 rgba(255,255,255,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .18s ease,background .18s ease,box-shadow .18s ease;text-align:left}.sky-card:hover{transform:translateY(-2px);background:rgba(255,255,255,.52);box-shadow:0 8px 20px rgba(70,110,95,.12),inset 0 1px 0 rgba(255,255,255,.7)}.sky-card-ic{flex:none;width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 42%,#fff),color-mix(in srgb,var(--c) 20%,#fff));box-shadow:none}.sky-card-tx{display:flex;flex-direction:column;gap:1px;min-width:0}.sky-card-tx b{font-size:13px;font-weight:600;line-height:1.2}.sky-card-tx b span{opacity:.7;font-weight:500}.sky-card-tx small{font-size:11px;opacity:.5;line-height:1.3}.sky-card-cur{outline:1px solid color-mix(in srgb,var(--c) 45%,transparent);outline-offset:-1px}@media(max-width:560px){.sky-card{flex:1 1 42%}}</style><a class="sky-card sky-card-cur" href="https://pbizk.com" style="--c:#1f8a6d"><span class="sky-card-ic">🧭</span><span class="sky-card-tx"><b>导航台<span style="font-size:10px;background:#1f8a6d;color:#fff;border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:2px">当前</span></b><small>收藏夹一键变导航</small></span></a><a class="sky-card" href="https://ip.pbizk.com" style="--c:#2f6fd0"><span class="sky-card-ic">🌐</span><span class="sky-card-tx"><b>IP 检测</b><small>纯净度与归属地</small></span></a><a class="sky-card" href="https://human.pbizk.com" style="--c:#c44d82"><span class="sky-card-ic">✍️</span><span class="sky-card-tx"><b>真人润色</b><small>AI 稿子也有人味</small></span></a><a class="sky-card" href="https://mohai.pbizk.com" style="--c:#c96a1e"><span class="sky-card-ic">📚</span><span class="sky-card-tx"><b>墨海书阁</b><small>原创小说与漫画</small></span></a></div>
       <div class="footer-bottom">
         <span>© 2026 Sky Glob · pbizk.com · Logo 与品牌资产保留所有权利，未经许可不得使用 · <a href="https://pbizk.com/s/xdzv6d" target="_blank" rel="noopener">计算服务由雨云提供</a></span>
         <span class="mono" id="clock">--:--:--</span>
@@ -2716,7 +2793,7 @@ function renderHTML(config, edge, cloud) {
     let smartSort = loadJSON(STORAGE_KEYS.sortMode, true);
     let activeCategory = ${JSON.stringify(page ? page.cat : "全部")};
   </script>
-  <script src="/assets/app-v171.js"></script>
+  <script src="/assets/app-v193.js"></script>
 </body>
 </html>`;
 }

@@ -370,6 +370,45 @@ a:visited { color: inherit; }
       --modal-backdrop: rgba(2, 6, 23, 0.68);
     }
 
+
+    /* 数据星图：取自统计站 https://stats.pbizk.com 的浅色毛玻璃皮肤语言 */
+    html[data-theme="dataglass"] {
+      --bg-base: #eef7f1;
+      --text-main: #1e3a33;
+      --text-sub: #4c6259;
+      --text-muted: #93a89e;
+      --glass-bg: rgba(255, 255, 255, 0.55);
+      --glass-strong: rgba(255, 255, 255, 0.82);
+      --glass-border: rgba(255, 255, 255, 0.75);
+      --card-bg: rgba(255, 255, 255, 0.55);
+      --card-hover-bg: rgba(255, 255, 255, 0.85);
+      --card-border: rgba(255, 255, 255, 0.75);
+      --card-hover-border: rgba(47, 111, 208, 0.55);
+      --line-soft: rgba(150, 190, 170, 0.4);
+      --pill-bg: rgba(255, 255, 255, 0.62);
+      --active-tab-bg: linear-gradient(135deg, #2f6fd0, #c44d82);
+      --active-tab-text: #ffffff;
+      --btn-grad-start: #1f8a6d;
+      --btn-grad-end: #2f6fd0;
+      --btn-text: #ffffff;
+      --title-grad-1: #1f8a6d;
+      --title-grad-2: #2f6fd0;
+      --title-grad-3: #c44d82;
+      --tag-bg: rgba(47, 111, 208, 0.12);
+      --tag-border: rgba(47, 111, 208, 0.4);
+      --tag-text: #2f6fd0;
+      --star-active: #c96a1e;
+      --grid-line: rgba(150, 190, 170, 0.12);
+      --aurora-1: rgba(74, 197, 160, 0.5);
+      --aurora-2: rgba(120, 175, 245, 0.5);
+      --aurora-3: rgba(244, 160, 195, 0.5);
+      --particle-rgb: 47, 111, 208;
+      --live-dot: #1f8a6d;
+      --shadow-main: 0 18px 42px rgba(70, 110, 95, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --shadow-card: 0 10px 32px rgba(70, 110, 95, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --modal-backdrop: rgba(30, 58, 51, 0.35);
+    }
+
     /* 新皮肤细节：宣纸淡墨用衬线标题，星云/极光微光晕（无大面积模糊） */
     html[data-theme="ink"] h1, html[data-theme="ink"] .brand-name,
     html[data-theme="ink"] .group-title {
@@ -382,6 +421,48 @@ a:visited { color: inherit; }
     html[data-theme="quantum"] .edge-colo { filter: drop-shadow(0 0 14px rgba(34, 211, 238, 0.45)); }
     html[data-theme="ukiyo"] .card { border-radius: 12px; }
     html[data-theme="plain"] .aurora, html[data-theme="dusk"] .aurora { opacity: 0.55; }
+    /* 数据星图细节：统计站同款三色渐变底 + 大圆角毛玻璃卡 */
+    html[data-theme="dataglass"] body {
+      background: linear-gradient(160deg, #eef7f1 0%, #eaf2f8 45%, #f6eef5 100%);
+      background-attachment: fixed;
+    }
+    html[data-theme="dataglass"] .card { border-radius: 22px; }
+    html[data-theme="dataglass"] .container { border-radius: 22px; }
+    /* 数据星图大标题：字母直接落在页面背景上，去掉一切底色/光晕/投影底块 */
+    html[data-theme="dataglass"] h1,
+    html[data-theme="dataglass"] h1 .h1-a,
+    html[data-theme="dataglass"] h1 .h1-b,
+    html[data-theme="dataglass"] .en-one,
+    html[data-theme="dataglass"] .en-page,
+    html[data-theme="dataglass"] .en-star,
+    html[data-theme="dataglass"] .en-sub {
+      filter: none; text-shadow: none; box-shadow: none;
+    }
+    html[data-theme="dataglass"] h1 .h1-b::after { content: none; }
+    /* 数据星图大标题：只用统计站四色平滑渐变，去掉 --text-main 深色原色段 */
+    html[data-theme="dataglass"] .en-page {
+      background: linear-gradient(100deg, #1f8a6d 0%, #2f6fd0 34%, #c44d82 67%, #c96a1e 100%);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    html[data-theme="dataglass"] .en-star {
+      background: linear-gradient(180deg, #f2a65a, #c96a1e);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    html[data-theme="dataglass"] .en-one {
+      -webkit-text-stroke: 2px rgba(47, 111, 208, 0.72);
+    }
+    /* 数据星图搜索按钮：统计站导航站卡同款青绿，盖掉通用橙→蓝渐变 */
+    html[data-theme="dataglass"] .hero-main .search-box .search-btn {
+      background: linear-gradient(135deg, #1f8a6d, #2e9e7b);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(31, 138, 109, 0.35);
+    }
+    /* 数据星图常用直达页签：与搜索按钮同款青绿，盖掉通用橙→蓝渐变 */
+    html[data-theme="dataglass"] .quick-row .quick-title {
+      background: linear-gradient(135deg, #1f8a6d, #2e9e7b);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(31, 138, 109, 0.35);
+    }
 
 
     .theme-wrap { position: relative; }
@@ -871,6 +952,30 @@ a:visited { color: inherit; }
     .probe-strip strong { color: var(--text-main); }
     .probe-strip a { flex-basis: 100%; text-align: right; margin-left: auto; color: var(--tag-text); text-decoration: none; font-weight: 600; }
     .probe-strip a:hover { text-decoration: underline; }
+    .edge-head-right { display: inline-flex; align-items: center; gap: 8px; }
+    .edge-updated { font-size: 11px; letter-spacing: 0.02em; opacity: 0.85; white-space: nowrap; }
+    .edge-updated.flash { animation: edgeUpdatedFlash 1.2s ease; }
+    @keyframes edgeUpdatedFlash { 0% { opacity: 0.2; } 30% { opacity: 1; } 100% { opacity: 0.85; } }
+    .edge-refresh {
+      width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--card-border);
+      background: var(--card-bg); color: inherit; cursor: pointer; font-size: 14px; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center; padding: 0;
+    }
+    .edge-refresh:hover { border-color: var(--card-hover-border); }
+    .edge-refresh.spinning { animation: spin 0.8s linear infinite; pointer-events: none; opacity: 0.7; }
+    /* 刷新抖动：主内容区短促轻微抖一下，配合已刷新提示 */
+    main.container.refresh-shake { animation: refreshShake 0.8s cubic-bezier(.22,.61,.36,1); will-change: transform; }
+    @keyframes refreshShake {
+      0% { transform: translateX(0); }
+      18% { transform: translateX(-5px); }
+      38% { transform: translateX(4px); }
+      58% { transform: translateX(-2.5px); }
+      78% { transform: translateX(1.2px); }
+      100% { transform: translateX(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      main.container.refresh-shake { animation: none; }
+    }
     .recent-row {
       display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 10px;
       scrollbar-width: thin;
@@ -1714,9 +1819,13 @@ a:visited { color: inherit; }
     .affiliate-card{position:relative;margin-top:12px;padding:14px 16px;border-radius:16px;background:var(--card-bg);border:1px solid var(--border);box-shadow:var(--shadow-sm)}
     .affiliate-card .af-title{font-weight:700;font-size:14px;margin-bottom:8px}
     .affiliate-card .af-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-    .affiliate-card a{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 9px;border-radius:10px;border:1px solid var(--border);text-decoration:none;color:inherit;font-size:12.5px;font-weight:600;letter-spacing:-0.02em;transition:transform .15s ease,border-color .15s ease}
+    .affiliate-card a{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;padding:8px 9px;border-radius:10px;border:1px solid var(--border);text-decoration:none;color:inherit;font-size:12.5px;font-weight:600;letter-spacing:-0.02em;transition:transform .15s ease,border-color .15s ease}
     .affiliate-card a:hover{transform:translateY(-1px);border-color:var(--accent)}
-    .affiliate-card a span{display:block;font-size:11px;font-weight:400;opacity:.72;margin-top:2px}
+    .affiliate-card .af-logo{position:relative;flex:none;min-width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+    .affiliate-card .af-logo b{position:absolute;inset:0;width:22px;height:22px;border-radius:6px;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+    .affiliate-card .af-logo img{position:relative;width:22px;height:22px;object-fit:cover;object-position:left center;border-radius:6px;background:#fff}
+    .affiliate-card .af-txt{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .affiliate-card .af-txt span{display:block;font-size:11px;font-weight:400;opacity:.72;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .affiliate-card .af-note{font-size:11px;opacity:.6;margin-top:8px}
     /* ---------- 赞助位卡 ---------- */
     .sponsor-card { margin: 10px 0 2px; padding: 12px 14px; border-radius: 14px; border: 1px dashed var(--border, rgba(251,191,36,.45)); background: var(--card-bg); font-size: 12.5px; line-height: 1.65; box-sizing: border-box; width: 100%; }
