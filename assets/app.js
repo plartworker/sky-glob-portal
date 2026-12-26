@@ -1397,7 +1397,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 ;
   (function () {
     var DICT = [];
-    var DICT_VER = "v194";
+    var DICT_VER = "v198";
     var dictCache = {};
     function loadDict(l, cb) {
       if (l === "zh") { DICT = []; cb && cb(); return; }
