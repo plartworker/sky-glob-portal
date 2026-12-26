@@ -475,8 +475,8 @@ const ASSETS = {
   "/assets/og-seo-indexing-guide.png": { type: "image/png" },
   "/assets/og-telegram-alert-bot.png": { type: "image/png" },
   "/assets/og-vps-buying-guide.png": { type: "image/png" },
-  "/assets/site-v193.css": { type: "text/css; charset=utf-8" },
-  "/assets/app-v193.js": { type: "text/javascript; charset=utf-8" },
+  "/assets/site-v194.css": { type: "text/css; charset=utf-8" },
+  "/assets/app-v194.js": { type: "text/javascript; charset=utf-8" },
   "/assets/icon-180.png": {
     type: "image/png",
   },
@@ -1302,7 +1302,7 @@ export default {
 
     if (url.pathname === "/sw.js" && (method === "GET" || method === "HEAD")) {
       const sw = [
-        "const CACHE='sky-glob-v193';",
+        "const CACHE='sky-glob-v194';",
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/assets/icon-192.png?v=10','/assets/hero-poster.jpg'])).then(()=>self.skipWaiting()))});",
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
         "self.addEventListener('fetch',e=>{",
@@ -1338,12 +1338,15 @@ export default {
         });
         const data = await res.json();
         const probes = Array.isArray(data.probes) ? data.probes : [];
-        const online = probes.filter((x) => x.status === "online");
-        const lat = online.map((x) => x.recentLatencyMs).filter((x) => typeof x === "number");
+        const strictOnline = probes.filter((x) => x.status === "online");
+        const degraded = probes.filter((x) => x.status === "degraded").length;
+        // 与探针页口径一致：degraded 能打开，算在线；平均延迟仍只算严格 online
+        const lat = strictOnline.map((x) => x.recentLatencyMs).filter((x) => typeof x === "number");
         return jsonRes({
           ok: true,
           total: probes.length,
-          online: online.length,
+          online: strictOnline.length + degraded,
+          degraded,
           avgLatencyMs: lat.length ? Math.round(lat.reduce((a, b) => a + b, 0) / lat.length) : null,
           domains: probes.map((x) => ({ domain: x.domain, status: x.status, latencyMs: x.recentLatencyMs ?? null })),
         });
@@ -1996,8 +1999,11 @@ if ((url.pathname === "/service" || url.pathname === "/en/service") && (method =
         const res = await fetch("https://est.tst.loc.cc/api/probes", { signal: AbortSignal.timeout(5000) });
         const data = await res.json();
         const probes = data.probes || [];
-        const online = probes.filter((x) => x.status === "online").length;
-        probeText = en ? online + "/" + probes.length + " domains online" : online + "/" + probes.length + " 个域名在线";
+        const degraded = probes.filter((x) => x.status === "degraded").length;
+        const online = probes.filter((x) => x.status === "online" || x.status === "degraded").length;
+        probeText = en
+          ? online + "/" + probes.length + " domains online" + (degraded ? " · " + degraded + " degraded" : "")
+          : online + "/" + probes.length + " 个域名在线" + (degraded ? " · " + degraded + " 降级" : "");
       } catch (e) { probeText = en ? "Probe temporarily unreachable" : "探针暂时不可达"; }
       const body = en
         ? "<h1>System Status</h1>" +
@@ -2342,8 +2348,8 @@ function renderHTML(config, edge, cloud) {
       } catch (e) {}
     })();
   </script>
-  <link rel="preload" href="/assets/site-v193.css" as="style" />
-  <link rel="stylesheet" href="/assets/site-v193.css" />
+  <link rel="preload" href="/assets/site-v194.css" as="style" />
+  <link rel="stylesheet" href="/assets/site-v194.css" />
 </head>
 <body>
   <div class="intro-overlay" id="introOverlay" aria-hidden="true">
@@ -2793,7 +2799,7 @@ function renderHTML(config, edge, cloud) {
     let smartSort = loadJSON(STORAGE_KEYS.sortMode, true);
     let activeCategory = ${JSON.stringify(page ? page.cat : "全部")};
   </script>
-  <script src="/assets/app-v193.js"></script>
+  <script src="/assets/app-v194.js"></script>
 </body>
 </html>`;
 }

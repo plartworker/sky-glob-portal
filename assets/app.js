@@ -1111,6 +1111,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             if (!strip || !text) return;
             text.innerHTML =
               "域名探针 <strong>" + d.online + "/" + d.total + " 在线</strong>" +
+              (d.degraded ? " · " + d.degraded + " 降级" : "") +
               (d.avgLatencyMs != null ? " · 平均延迟 <strong>" + d.avgLatencyMs + "ms</strong>" : "");
             strip.hidden = false;
           })
@@ -1396,7 +1397,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 ;
   (function () {
     var DICT = [];
-    var DICT_VER = "v193";
+    var DICT_VER = "v194";
     var dictCache = {};
     function loadDict(l, cb) {
       if (l === "zh") { DICT = []; cb && cb(); return; }
